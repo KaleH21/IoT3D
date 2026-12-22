@@ -1,0 +1,28 @@
+import {board,plate,spec,type Part} from '../model/lab.ts'
+import type {Point} from './layout.ts'
+
+export type Detail={title:string,text:string}
+export function pinInfo(part:Part,id:string):Detail {
+  const pin=spec(part).pins.find(x=>x.id===id)!
+  if(part.type===plate){
+    const holes=spec(part).internalGroups.find(group=>group.includes(id))!
+    return {title:'Lỗ '+id,text:'Các lỗ thông nhau: '+holes.join(', ')+'.'}
+  }
+  if(part.type!==board)return {title:part.id+'.'+id,text:part.type==='resistor'?'Chân điện trở không phân cực.':
+    id==='A'?'Anode · nối qua điện trở tới GPIO.':'Cathode · nối về GND trong bài LED.'}
+  const roles:Record<string,string>={
+    io:'Chân vào/ra số.', 'input-only':'Chỉ nhận tín hiệu, không có kéo lên hoặc kéo xuống nội.',
+    'flash-reserved':'Dành cho bộ nhớ flash. Không dùng làm GPIO trong lab.',
+    power:'Đường nguồn của bo.',ground:'Mốc 0 V chung của mạch.',enable:'Chân cho phép hoạt động và đặt lại chip.'
+  }
+  return {title:pin.id+' · '+pin.label,text:(pin.gpio!=null?'GPIO'+pin.gpio+' · ':'')+(roles[pin.role!]??'Xem sơ đồ J2 và J3 của Espressif.')}
+}
+
+// Regions match the parametric educational model, not a measured hardware footprint.
+export function boardInfo([x,,z]:Point):Detail|undefined {
+  if(Math.abs(x)<8&&z>=-20.35&&z<=-.65)return {title:'ESP32-WROOM-32E',text:'Mô-đun chứa chip ESP32, thực thi chương trình và điều khiển các chân GPIO.'}
+  if(Math.abs(x)<3&&Math.abs(z-12)<2.5)return {title:'Cầu USB–UART',text:'Chuyển dữ liệu giữa USB của máy tính và cổng nối tiếp của ESP32.'}
+  if(Math.abs(x)<=4&&z>=20.5)return {title:'Micro-USB',text:'Cổng cấp nguồn và trao đổi dữ liệu với máy tính.'}
+  if(Math.abs(Math.abs(x)-7)<=2&&Math.abs(z-22)<=2)return x<0?
+    {title:'EN',text:'Nút đặt lại ESP32.'}:{title:'BOOT',text:'Nút chọn chế độ nạp khi đặt lại bo.'}
+}

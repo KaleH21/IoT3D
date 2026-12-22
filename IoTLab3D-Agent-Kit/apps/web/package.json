@@ -1,0 +1,32 @@
+{
+  "name": "@iotlab/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/view": "^6.38.0",
+    "@ictrobot/c2wasm": "0.1.0",
+    "@micropython/micropython-webassembly-pyscript": "1.27.0",
+    "@react-three/fiber": "^9.4.0",
+    "codemirror": "^6.0.2",
+    "dexie": "^4.2.0",
+    "lucide-react": "^0.555.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.5",
+    "three": "~0.181.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "~0.181.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "vite": "^7.2.0"
+  }
+}

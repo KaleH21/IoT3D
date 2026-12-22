@@ -1,0 +1,181 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { circuit } from '../../packages/circuit/digital.ts'
+import {bands} from '../../packages/model/resistance.ts'
+import {center,place,placementIssue,removePart} from '../../packages/assembly-engine/place.ts'
+import {boardInfo,pinInfo} from '../../packages/scene-3d/inspect.ts'
+import {appendLog,monitorCsv,type LogLine} from '../../packages/runtime/session.ts'
+import { upgrade, validate, spec } from '../../packages/model/lab.ts'
+import { anchors } from '../../packages/scene-3d/layout.ts'
+import { switchLanguage } from '../../packages/model/language.ts'
+
+const read=(name:string)=>readFileSync(new URL('../../examples/blink/'+name,import.meta.url),'utf8')
+const demo=()=>upgrade(JSON.parse(read('project.json')),read('main.py'))
+test('Mở bản MicroPython cũ, giữ cả hai tệp khi chuyển ngôn ngữ và nhập lại',()=>{
+  const p=demo()
+  const py=p.program.source
+  switchLanguage(p,'c',read('main.c'))
+  assert.equal(validate(p).program.entry,'main.c')
+  p.program.source='int main(void) { return 0; }'
+  const copy=validate(JSON.parse(JSON.stringify(p)))
+  switchLanguage(copy,'micropython','')
+  assert.equal(copy.program.source,py)
+  switchLanguage(copy,'c','')
+  assert.equal(copy.program.source,p.program.source)
+  assert.throws(()=>validate({...p,program:{...p.program,entry:'main.py'}}))
+  assert.throws(()=>validate({...p,program:{...p.program,alternateSource:123}}))
+})
+test('Tín hiệu ảo theo mạng, từ chối lái chồng và reset',()=>{
+  const p=demo()
+  p.inputGpio=34
+  p.wires.push({id:'w3',from:'u1.J2-5',to:'u1.J2-10',color:'#000000'})
+  const sim=circuit(validate(p))
+  sim.setInput(1)
+  assert.equal(sim.read(26),1)
+  assert.throws(()=>sim.drive(26,0),/tín hiệu ảo/)
+  assert.equal(circuit(p).read(26),0)
+  assert.throws(()=>validate({...p,inputGpio:6}))
+})
+test('v1 → v2 giữ nguồn, nội dung và chân khi xuất nhập',()=>{
+  const p=demo()
+  assert.deepEqual(validate(JSON.parse(JSON.stringify(p))),p)
+  assert.equal(p.program.source,read('main.py'))
+  assert.equal(p.wires[1].id,'w1')
+  assert.equal(anchors(p).size,212)
+  for (const turn of [0,1,2,3]){
+    p.parts[1].turn=turn
+    const map=anchors(p)
+    assert.deepEqual(map.get('d1.A'),map.get('b1.D7'))
+  }
+})
+test('Từ chối tệp hỏng, vị trí vô hạn, đường dẫn lạ, chân bận và phiên bản mới',()=>{
+  const p=demo()
+  assert.throws(()=>validate({...p,schemaVersion:3}))
+  assert.throws(()=>validate({...p,program:{...p.program,entry:'../main.py'}}))
+  assert.throws(()=>validate({...p,program:{...p.program,source:'x'.repeat(32769)}}))
+  assert.throws(()=>validate({...p,wires:[...p.wires,{...p.wires[0],id:'other'}]}))
+  p.parts[0].positionMm[0]=Infinity
+  assert.throws(()=>validate(p))
+})
+test('Dòng qua LED, reset, đổi ID, vị trí, thứ tự, màu và nhóm tương đương',()=>{
+  const p=demo()
+  p.parts.reverse()
+  p.parts[0].id='light'
+  p.parts[3].positionMm=[1,0,0]
+  p.parts[3].turn=1
+  p.wires[0].to='b1.C3'
+  p.wires[0].color='#55ccdd'
+  for(const pair of p.insertions)pair[0]=pair[0].replace('d1','light')
+  const sim=circuit(validate(p))
+  sim.drive(25,1)
+  assert.equal(sim.snapshot().lights[0].ma.toFixed(2),'3.94')
+  sim.drive(25,0)
+  assert.equal(sim.snapshot().lights[0].ma,0)
+  assert.equal(circuit(p).snapshot().lights[0].ma,0)
+})
+test('GND hở, đảo LED, đổi GPIO, mất nguồn và chập nguồn',()=>{
+  const p=demo()
+  const wire=p.wires.pop()!
+  const off=()=>{const s=circuit(p);s.drive(25,1);assert.equal(s.snapshot().lights[0].ma,0)}
+  off()
+  p.wires.push(wire)
+  const s=circuit(p);s.drive(26,1);assert.equal(s.snapshot().lights[0].ma,0)
+  p.insertions[2][1]='b1.D8';p.insertions[3][1]='b1.D7'
+  off()
+  assert.match(circuit(p).snapshot().notes[0],/đảo cực/)
+  p.parts[0].power='off'
+  assert.throws(()=>circuit(p).drive(25,1),/đang tắt/)
+  p.parts[0].power='virtual-usb'
+  p.wires.push({id:'short',from:'u1.J2-1',to:'b1.B8',color:'#ff0000'})
+  assert.throws(()=>circuit(p).drive(25,1),/Chập nguồn/)
+})
+test('Đầu vào, thả nổi, chân flash và xung đột động',()=>{
+  const p=demo()
+  p.wires.push({id:'link',from:'u1.J2-5',to:'u1.J2-10',color:'#000000'})
+  const sim=circuit(p)
+  assert.throws(()=>sim.drive(34,1),/chỉ nhận/)
+  assert.throws(()=>sim.drive(7,1),/flash/)
+  assert.throws(()=>sim.read(34),/thả nổi/)
+  sim.drive(26,1)
+  assert.equal(sim.read(34),1)
+  p.wires[2].to='u1.J2-11';p.wires[2].from='u1.J2-10'
+  const other=circuit(p)
+  other.drive(26,1)
+  assert.throws(()=>other.drive(27,0),/Xung đột/)
+  assert.equal(other.read(27),1)
+})
+test('Hai LED có trạng thái độc lập',()=>{
+  const p=demo()
+  p.parts.push({...p.parts[2],id:'r2',ohms:1000},{...p.parts[3],id:'d2'})
+  for(const [from,to] of [['u1.J2-10','r2.1'],['r2.2','d2.A'],['d2.K','u1.J3-1']])
+    p.wires.push({id:'w'+p.wires.length,from,to,color:'#555555'})
+  const s=circuit(validate(p))
+  s.drive(26,1)
+  assert.deepEqual(s.snapshot().lights.map(l=>l.ma),[0,1.3])
+  s.drive(25,1);s.drive(26,0)
+  assert.deepEqual(s.snapshot().lights.map(l=>l.ma.toFixed(2)),['3.94','0.00'])
+})
+test('Màu điện trở 4 và 5 vòng giữ đúng giá trị',()=>{
+  const names=(n:number)=>bands(n).map(b=>b.name)
+  assert.deepEqual(names(1),['Nâu','Đen','Vàng kim','Vàng kim'])
+  assert.deepEqual(names(4700),['Vàng','Tím','Đỏ','Vàng kim'])
+  assert.deepEqual(names(123),['Nâu','Đỏ','Cam','Đen','Vàng kim'])
+  assert.deepEqual(names(10000000),['Nâu','Đen','Lam','Vàng kim'])
+  for(const r of [0,1234,2.5,1e8])assert.deepEqual(names(r),[])
+})
+test('Kéo breadboard giữ tất cả chân, dây và nhóm lỗ sau khi lưu',()=>{
+  const p=demo()
+  const old=anchors(p)
+  const next=place(p,p.parts[1],[31,0,-7])
+  const loaded=validate(JSON.parse(JSON.stringify(next)))
+  const moved=anchors(loaded)
+  assert.equal(moved.size,212)
+  for(const [id,[x,y,z]] of old){
+    const [a,b,c]=moved.get(id)!
+    const delta=id.startsWith('u1.')?[0,0]:[11,-7]
+    assert.ok(Math.abs(a-x-delta[0])<1e-6&&Math.abs(c-z-delta[1])<1e-6&&y===b,id)
+  }
+  assert.deepEqual(loaded.wires,p.wires)
+  assert.deepEqual(loaded.insertions,p.insertions)
+  assert.deepEqual(anchors(p),old)
+  assert.equal(removePart(loaded,loaded.parts[1]).insertions.length,0)
+})
+test('Tự cắm LED, rút và không chiếm lỗ đang dùng',()=>{
+  const p=demo()
+  const led={...p.parts[3],id:'d2'}
+  const at=center(p,p.parts[3])
+  const blocked=place(p,led,at)
+  assert.deepEqual(blocked.insertions,p.insertions)
+  assert.match(placementIssue(blocked,led.id)!,/lỗ trống/)
+  const next=validate(place(p,led,[at[0],0,at[2]+6*2.54]))
+  assert.equal(placementIssue(next,led.id),undefined)
+  assert.deepEqual(next.insertions.slice(-2),[['d2.A','b1.D13'],['d2.K','b1.D14']])
+  assert.deepEqual(place(next,next.parts.at(-1)!,[-10,0,0]).insertions,p.insertions)
+})
+test('Xóa và thêm lại bo giữ code, bỏ dây và tín hiệu cũ',()=>{
+  const p=demo()
+  p.inputGpio=34
+  const empty=validate(removePart(p,p.parts[0]))
+  assert.equal(empty.program.boardId,'')
+  assert.equal(empty.inputGpio,undefined)
+  assert.equal(empty.wires.length,0)
+  assert.throws(()=>circuit(empty).drive(25,1))
+  const restored=validate(place(empty,p.parts[0],[-45,0,0]))
+  assert.deepEqual(restored.program,p.program)
+})
+test('Tra cứu 212 điểm và năm vùng của bo',()=>{
+  const p=demo()
+  for(const a of p.parts)for(const pin of spec(a).pins)assert.ok(pinInfo(a,pin.id).text)
+  for(const [x,z] of [[0,-10],[0,12],[0,24],[-7,22],[7,22]])assert.ok(boardInfo([x,0,z]))
+  assert.equal(boardInfo([0,0,7]),undefined)
+})
+test('Monitor giới hạn riêng từng kênh, thoát dấu nháy và công thức CSV',()=>{
+  let lines:LogLine[]=[]
+  for(let i=0;i<110;i++)lines=appendLog(lines,{us:i,kind:'output',text:'ok'})
+  for(let i=0;i<125;i++)lines=appendLog(lines,{us:200+i,kind:'gpio',text:'on'})
+  assert.equal(lines.length,200)
+  assert.equal(lines[0].us,10)
+  assert.equal(lines[100].us,225)
+  assert.ok(monitorCsv([{us:12,kind:'output',text:'=1,"x"'}]).endsWith(`12,output,"'=1,""x"""`))
+})

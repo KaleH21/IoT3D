@@ -1,0 +1,37 @@
+{
+  "blink": {
+    "log": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 ON\n500 ms  GPIO25 → 0  d1 OFF\n1000 ms  GPIO25 → 1  d1 ON"
+  },
+  "fast": {
+    "log": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 ON\n100 ms  GPIO25 → 0  d1 OFF\n200 ms  GPIO25 → 1  d1 ON",
+    "messages": []
+  },
+  "asymmetric": {
+    "log": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 ON\n100 ms  GPIO25 → 0  d1 OFF\n600 ms  GPIO25 → 1  d1 ON",
+    "messages": []
+  },
+  "gpio26": {
+    "log": "0 ms  GPIO26 → 0  d1 OFF\n0 ms  GPIO26 → 1  d1 OFF\n500 ms  GPIO26 → 0  d1 OFF\n1000 ms  GPIO26 → 1  d1 OFF",
+    "messages": [
+      "d1 đang nối GPIO25. Kiểm tra Pin trong code."
+    ]
+  },
+  "noGnd": {
+    "log": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 OFF\n500 ms  GPIO25 → 0  d1 OFF\n1000 ms  GPIO25 → 1  d1 OFF",
+    "messages": [
+      "d1.K chưa nối GND. Kiểm tra đường về mass."
+    ]
+  },
+  "reverse": {
+    "log": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 OFF\n500 ms  GPIO25 → 0  d1 OFF\n1000 ms  GPIO25 → 1  d1 OFF",
+    "messages": [
+      "d1 đảo cực. Đổi chân A và K."
+    ]
+  },
+  "powerOff": {
+    "log": "Bấm Chạy để xem tín hiệu và print().",
+    "messages": [
+      "Nguồn USB ảo đang tắt. Hãy bật nguồn trước khi chạy."
+    ]
+  }
+}

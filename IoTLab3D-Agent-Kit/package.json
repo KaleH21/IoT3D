@@ -1,0 +1,24 @@
+{
+  "name": "iotlab-3d-agent-kit",
+  "private": true,
+  "packageManager": "pnpm@10.15.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "pnpm --filter @iotlab/web dev",
+    "build": "pnpm --filter @iotlab/web build",
+    "typecheck": "tsc -p apps/web",
+    "lint": "eslint apps/web/src packages tests",
+    "e2e": "playwright test",
+    "test": "node --test tests/blink.test.ts tests/catalog.test.ts tests/simulation/digital.test.ts",
+    "check": "node tools/quality/kit.mjs && node --test tests/blink.test.ts tests/catalog.test.ts tests/simulation/digital.test.ts",
+    "status": "node tools/quality/kit.mjs --status"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0"
+  }
+}

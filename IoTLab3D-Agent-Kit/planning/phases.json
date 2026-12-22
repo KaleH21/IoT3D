@@ -1,0 +1,90 @@
+[
+  {
+    "id": "M00",
+    "title": "Nền tảng và thử nghiệm runtime",
+    "prompt": "prompts/phases/M00-foundation.md",
+    "dependsOn": [],
+    "status": "done"
+  },
+  {
+    "id": "M01",
+    "title": "Bàn thực hành 3D",
+    "prompt": "prompts/phases/M01-scene.md",
+    "dependsOn": [
+      "M00"
+    ],
+    "status": "doing"
+  },
+  {
+    "id": "M02",
+    "title": "Lắp ráp và nối dây",
+    "prompt": "prompts/phases/M02-wiring.md",
+    "dependsOn": [
+      "M01"
+    ],
+    "status": "doing"
+  },
+  {
+    "id": "M03",
+    "title": "Chương trình điều khiển mạch",
+    "prompt": "prompts/phases/M03-runtime.md",
+    "dependsOn": [
+      "M02"
+    ],
+    "status": "doing"
+  },
+  {
+    "id": "M04",
+    "title": "Kho linh kiện và học viện MVP",
+    "prompt": "prompts/phases/M04-academy.md",
+    "dependsOn": [
+      "M03"
+    ],
+    "status": "todo"
+  },
+  {
+    "id": "M05",
+    "title": "Môi trường và IoT",
+    "prompt": "prompts/phases/M05-iot.md",
+    "dependsOn": [
+      "M04"
+    ],
+    "status": "todo"
+  },
+  {
+    "id": "M06",
+    "title": "Xe, drone và vật lý",
+    "prompt": "prompts/phases/M06-world.md",
+    "dependsOn": [
+      "M05"
+    ],
+    "status": "todo"
+  },
+  {
+    "id": "M07",
+    "title": "Đồng bộ và cộng đồng",
+    "prompt": "prompts/phases/M07-platform.md",
+    "dependsOn": [
+      "M06"
+    ],
+    "status": "todo"
+  },
+  {
+    "id": "M08",
+    "title": "Firmware và tùy chọn phần cứng",
+    "prompt": "prompts/phases/M08-firmware.md",
+    "dependsOn": [
+      "M07"
+    ],
+    "status": "todo"
+  },
+  {
+    "id": "M09",
+    "title": "Nghiệm thu và đóng gói",
+    "prompt": "prompts/phases/M09-release.md",
+    "dependsOn": [
+      "M08"
+    ],
+    "status": "todo"
+  }
+]

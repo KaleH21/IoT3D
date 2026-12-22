@@ -1,0 +1,111 @@
+import { buildConnectivity } from './connectivity.ts'
+import { board, catalog, spec, type Lab } from '../model/lab.ts'
+
+export type Snapshot = {
+  lights: { id: string, ma: number, gpio?: number }[]
+  notes: string[]
+  levels: Record<number, number>
+}
+
+export function circuit(p: Lab) {
+  const {connected, conflicts} = buildConnectivity(p,catalog)
+  const esp = p.parts.find(x => x.type === board)
+  if(!esp){
+    const message='Thêm ESP32 để chạy chương trình.'
+    const missing=():never=>{throw Error(message)}
+    return {errors:[message],read:missing,drive:missing,setInput:missing,
+      snapshot:():Snapshot=>({levels:{},lights:[],notes:[message]})}
+  }
+  const pins = spec(esp).pins.map(pin => ({...pin,key: esp.id+'.'+pin.id}))
+  const io = pins.filter(pin => pin.role === 'io' || pin.role === 'input-only')
+  const rails = pins.filter(pin => pin.role === 'power' || pin.role === 'ground')
+  const ground = rails.find(pin => pin.role === 'ground')!.key
+  const resistors = p.parts.filter(x => x.type === 'resistor')
+  const leds = p.parts.filter(x => x.type === 'led-red')
+  const errors: string[] = []
+  if (esp.power !== 'virtual-usb') errors.push('Nguồn USB ảo đang tắt. Hãy bật nguồn trước khi chạy.')
+  for (const pair of conflicts) errors.push('Chập nguồn giữa '+pair.join(' và ')+'. Rút dây xung đột.')
+  for (const pin of io) {
+    if (rails.some(r => r.label === '5V' && connected(pin.key,r.key)))
+      errors.push(pin.key+' đang nối thẳng với 5V. Hãy rút dây.')
+  }
+
+  // Only isolated GPIO → R → LED → GND branches are modeled.
+  const branches = leds.map(({id}) => {
+    const a = id+'.A', k = id+'.K'
+    const notes: string[] = []
+    const near = (node: string) => [...pins, ...leds.flatMap(d => [{key:d.id+'.A'},{key:d.id+'.K'}]),
+      ...resistors.flatMap(r => [{key:r.id+'.1'},{key:r.id+'.2'}])].filter(pin => connected(node,pin.key))
+    if (connected(a,ground) && !connected(k,ground)) notes.push(id+' đảo cực. Đổi chân A và K.')
+    else if (!connected(k,ground)) notes.push(k+' chưa nối GND. Kiểm tra đường về mass.')
+    if (connected(a,k)) notes.push(a+' và '+k+' đang chung một nhóm lỗ.')
+    if ([a,k].some(end => pins.some(pin => pin.role !== 'ground' && connected(end,pin.key))) &&
+        [a,k].some(end => connected(end,ground)))
+      errors.push(id+' nối trực tiếp, thiếu điện trở hạn dòng. Thêm điện trở nối tiếp.')
+    const rs = resistors.filter(r => connected(a,r.id+'.1') || connected(a,r.id+'.2'))
+    if (rs.length !== 1 || near(a).length !== 2) {
+      if (!notes.length) notes.push(a+' cần nối riêng với một đầu điện trở. Chưa hỗ trợ nhánh khác.')
+      return {id,notes}
+    }
+    const r = rs[0]
+    const other = r.id+(connected(a,r.id+'.1') ? '.2' : '.1')
+    const drivers = io.filter(pin => connected(other,pin.key))
+    if (drivers.length !== 1 || near(other).length !== 2 || drivers[0].role !== 'io') {
+      notes.push('Nối đầu còn lại của '+r.id+' với một GPIO xuất riêng.')
+      return {id,notes}
+    }
+    return {id,notes,gpio: drivers[0].gpio!,ohms:r.ohms!}
+  })
+
+  const outputs = new Map<number,number>()
+  const probe = io.find(pin=>pin.gpio===p.inputGpio)
+  let input = 0
+  if(probe && rails.some(r=>connected(probe.key,r.key)))
+    errors.push('Nguồn tín hiệu ảo đang nối với đường nguồn tại '+probe.key+'. Hãy ngắt một trong hai.')
+  function setInput(level:number) {
+    if (!probe || ![0,1].includes(level)) throw Error('Tín hiệu ảo không hợp lệ.')
+    input = level
+  }
+  const find = (n: number) => {
+    const pin = io.find(x => x.gpio === n)
+    if (!pin) throw Error('GPIO'+n+' không có hoặc dành cho flash.')
+    return pin
+  }
+  function read(n: number) {
+    const pin = find(n)
+    const drivers = io.filter(q => outputs.has(q.gpio!) && connected(pin.key,q.key))
+    const levels = new Set(drivers.map(d => outputs.get(d.gpio!)!))
+    if(probe && connected(pin.key,probe.key)) levels.add(input)
+    for (const rail of rails) if (connected(pin.key,rail.key)) levels.add(rail.role === 'ground' ? 0 : 1)
+    if (levels.size > 1) throw Error('Xung đột mức tại '+pin.key+'. Kiểm tra dây nguồn và GPIO.')
+    if (!levels.size) throw Error('GPIO'+n+' đang thả nổi.')
+    return [...levels][0]
+  }
+  function drive(n: number, value: number | null) {
+    if (errors.length) throw Error(errors[0])
+    const pin = find(n)
+    if (value === null) { outputs.delete(n); return }
+    if (pin.role !== 'io') throw Error('GPIO'+n+' chỉ nhận đầu vào.')
+    if (probe && connected(pin.key,probe.key)) throw Error('GPIO'+n+' đã có nguồn tín hiệu ảo. Hãy dùng Pin.IN.')
+    if (value !== 0 && value !== 1) throw Error('Cần mức 0 hoặc 1.')
+    const before = outputs.get(n)
+    outputs.set(n,value)
+    try { read(n) } catch (e) {
+      if (before === undefined) outputs.delete(n)
+      else outputs.set(n,before)
+      throw e
+    }
+  }
+  function snapshot(): Snapshot {
+    const notes = [...errors]
+    const lights = branches.map(({id,notes: issues,gpio,ohms}) => {
+      notes.push(...issues)
+      if (gpio !== undefined && !outputs.has(gpio) && outputs.size && !issues.length)
+        notes.push(id+' đang nối GPIO'+gpio+'. Kiểm tra Pin trong code.')
+      const on = !errors.length && !issues.length && gpio !== undefined && outputs.get(gpio) === 1
+      return {id,gpio,ma: on ? 1300/ohms! : 0}
+    })
+    return {lights,notes,levels:Object.fromEntries(outputs)}
+  }
+  return { errors, drive, read, snapshot, setInput }
+}

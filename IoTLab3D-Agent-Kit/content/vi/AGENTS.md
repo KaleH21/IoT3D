@@ -1,0 +1,1 @@
+Đọc [quy ước học viện](../../docs/academy.md). Mỗi bài có ví dụ thực thi, tình huống sai, gợi ý và nguồn. Viết lại theo cách hiểu của người mới và kiểm tra dấu tiếng Việt. Không đưa mã thực thi từ tài liệu cộng đồng vào MDX tin cậy.

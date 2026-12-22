@@ -1,0 +1,1 @@
+Áp dụng [quy trình catalog](../../docs/catalog.md). Xác định đúng biến thể trước khi tạo pinout. Giữ type và version cũ cho ví dụ. Chưa xác minh được thông số thì nêu rõ, không tạo dữ liệu giả để bật trạng thái hỗ trợ.

@@ -1,0 +1,16 @@
+{
+  "type": "led-red",
+  "version": 1,
+  "nameVi": "LED đỏ",
+  "pins": [
+    {
+      "id": "A",
+      "label": "Anode"
+    },
+    {
+      "id": "K",
+      "label": "Cathode"
+    }
+  ],
+  "internalGroups": []
+}

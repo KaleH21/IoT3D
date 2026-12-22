@@ -1,0 +1,1 @@
+Tách lớp thuần khỏi UI và API trình duyệt. Mỗi thay đổi về dữ liệu có test tương thích ngược hoặc migration. Mỗi hành vi mô phỏng có test đúng, sai và reset. Xem [hợp đồng](../docs/data-contracts.md) và [đồng hồ](../docs/runtime.md).

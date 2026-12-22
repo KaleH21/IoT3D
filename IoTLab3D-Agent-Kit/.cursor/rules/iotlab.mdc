@@ -1,0 +1,5 @@
+---
+description: Hướng dẫn thực thi dự án IoTLab 3D
+alwaysApply: true
+---
+Đọc AGENTS.md, PROMPT_IOTLAB_3D.md, STATUS.md ở gốc và prompt đúng mốc trong prompts/phases. Áp dụng hướng dẫn gần nơi sửa. Dùng npm run check cho phần nền và các lệnh chất lượng của ứng dụng khi đã triển khai. Ghi bằng chứng thật.

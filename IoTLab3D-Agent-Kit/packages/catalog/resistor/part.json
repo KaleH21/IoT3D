@@ -1,0 +1,14 @@
+{
+  "type": "resistor",
+  "version": 1,
+  "nameVi": "Điện trở",
+  "pins": [
+    {
+      "id": "1"
+    },
+    {
+      "id": "2"
+    }
+  ],
+  "internalGroups": []
+}

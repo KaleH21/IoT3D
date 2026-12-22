@@ -1,0 +1,84 @@
+[
+  {
+    "id": "blink-regular",
+    "highMs": 500,
+    "lowMs": 500,
+    "edgesUs": [
+      [
+        0,
+        1
+      ],
+      [
+        500000,
+        0
+      ],
+      [
+        1000000,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "blink-fast",
+    "highMs": 100,
+    "lowMs": 100,
+    "edgesUs": [
+      [
+        0,
+        1
+      ],
+      [
+        100000,
+        0
+      ],
+      [
+        200000,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "blink-asymmetric",
+    "highMs": 100,
+    "lowMs": 500,
+    "edgesUs": [
+      [
+        0,
+        1
+      ],
+      [
+        100000,
+        0
+      ],
+      [
+        600000,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "open-ground",
+    "change": "remove wire from u1.J2-14",
+    "expect": "LED off"
+  },
+  {
+    "id": "reversed",
+    "change": "swap d1.A and d1.K insertions",
+    "expect": "LED off and polarity diagnostic"
+  },
+  {
+    "id": "alternate",
+    "change": "move b1.A3 wire end to b1.C3",
+    "expect": "same behavior"
+  },
+  {
+    "id": "wrong-pin",
+    "change": "change Pin(25, Pin.OUT) to Pin(26, Pin.OUT) without moving the wire",
+    "expect": "d1 stays off"
+  },
+  {
+    "id": "short",
+    "change": "add wire from u1.J2-1 to b1.B8",
+    "expect": "power-up blocked"
+  }
+]

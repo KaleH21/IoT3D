@@ -1,0 +1,67 @@
+# IoTLab 3D · Phòng thực hành ESP32 trên trình duyệt
+
+**Có thể lắp mạch và chạy MicroPython hoặc C ngay trên trình duyệt.** Xem [hướng dẫn lắp](content/vi/lessons/blink.md), [C và Monitor](docs/c-monitor.md), [ảnh giao diện](docs/evidence/assembly.png) và [kế hoạch phát triển](plan/README.md).
+
+## Chạy trên máy
+
+Dùng Node.js 24 và pnpm 10.15.0. Mở terminal trong thư mục chứa tệp này.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Mở địa chỉ Vite in ra, thường là [http://localhost:5173](http://localhost:5173). Vào **Chạy mô phỏng**, quan sát LED và Serial. Thay hai số 500 bằng 100 rồi chạy lại. Rút dây GND bằng dấu × và thử lại. Dùng **Hoàn tác** để nối lại.
+
+- Bấm tên dự án để tạo mạch mới với một ESP32, nhân bản, xuất, nhập hoặc chuyển bản lưu. Các dự án được lưu trong IndexedDB riêng theo địa chỉ web, cổng và hồ sơ trình duyệt. Hãy xuất JSON để sao lưu hoặc chuyển máy.
+- Thử **LED theo tín hiệu ảo** trong cùng menu. Chạy rồi đổi mức GPIO34 trong **Kết nối**. [Bài thứ hai](examples/gpio-input/README.md) minh họa cách đọc đầu vào và phản hồi ngay khi chương trình đang chạy.
+- Kéo hình từ thư viện vào bàn trắng hoặc nhấn **+**. Mỗi dự án có tối đa một ESP32. Khi bo đã có trên bàn, kéo thẻ ESP32 để đặt lại vị trí. Kéo thân linh kiện để di chuyển. Các chân, dây và linh kiện đã cắm đi theo breadboard.
+- Ở góc **Từ trên**, thả LED vào giữa hai lỗ trống cùng cột cách nhau một hàng, ví dụ D7 và D8. Điện trở dùng khoảng cách bốn hàng, ví dụ B3 và B7. Để nối thủ công, đặt linh kiện ngoài bảng rồi chọn chân và lỗ trong **Kết nối**. Có thể kéo trực tiếp từ chân tới chân.
+- Thêm điện trở để nhập số Ω. Bấm thân điện trở và chọn **Đổi Ω** để sửa. Giá trị có tối đa ba chữ số có nghĩa dùng 4–5 vạch. Các số còn lại được giữ nguyên và hiển thị thân trơn. Bấm **Xóa** trong thanh phải hoặc nhấn Delete. Hoàn tác bằng Ctrl+Z.
+- Bật **Tra cứu** để xem chức năng chân. Bấm vào mô-đun, cầu USB–UART, cổng USB, EN hoặc BOOT để xem mô tả. Bấm Esc để nối dây trở lại. Xem [kế hoạch tra cứu ESP32](plan/05-esp32-inspector.md).
+- Viết code bên phải, chọn **C · WASM** để mở main.c. Hai bản mã được lưu riêng. Dùng **Hướng dẫn** để lấy code mẫu. Sau khi sửa mạch hoặc code, bấm chạy lại. Monitor dưới bàn hỗ trợ lọc và tải CSV. Dùng ba nút bố cục để thu gọn hai bên và Monitor. Kéo thanh chia ngang để đổi chiều cao Monitor.
+- Chỉ chạy mã đáng tin cậy. Đây là mô phỏng chức năng GPIO và LED cho học tập. Chưa có Arduino C++, firmware ESP32, điều khiển bo thật hoặc dịch vụ mạng IoT.
+
+## Kiểm tra và build
+
+```sh
+npm run check
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm exec playwright install chromium
+pnpm e2e
+pnpm --filter @iotlab/web preview
+```
+
+Nếu đã có Chrome, trong PowerShell có thể chạy `$env:IOTLAB_BROWSER='chrome'` trước `pnpm e2e` và bỏ bước cài Chromium. Preview dùng cổng 4173. Xem [cấu hình máy chủ và giới hạn](docs/web-lab.md) trước khi triển khai.
+
+## Hướng dẫn tiếp tục phát triển
+
+**Mở cả thư mục này trong Codex, Claude Code, Cursor hoặc IDE bạn dùng.** Thư mục gốc chứa [prompt chính](PROMPT_IOTLAB_3D.md), [quy ước](AGENTS.md) và [tiến độ](STATUS.md). Dán yêu cầu ngắn sau vào Agent khi muốn triển khai trọn dự án.
+
+> Đọc AGENTS.md, PROMPT_IOTLAB_3D.md và STATUS.md tại thư mục gốc. Kiểm tra repo, chạy npm run check rồi thực thi prompt chính từ mốc chưa đạt đầu tiên. Hãy viết code, tự chạy và sửa lỗi, ghi bằng chứng, tiếp tục qua các mốc khả thi. Trao đổi bằng tiếng Việt.
+
+Để làm theo từng phiên, chọn [một mốc](STATUS.md) và nêu rõ mã mốc. Khi mở phiên mới dùng [prompt tiếp tục](prompts/RESUME.md). Có [prompt rà soát](prompts/REVIEW.md) và [prompt thêm linh kiện](prompts/ADD_PART.md).
+
+## Kiểm tra nền độc lập
+
+Dùng Node.js 24. Trong terminal tại thư mục gốc, chạy lần lượt các lệnh sau. Không cần tải thư viện cho ba lệnh này.
+
+```sh
+npm run check
+npm test
+npm run status
+```
+
+Lệnh đầu đã bao gồm các kiểm thử Node. Lệnh thứ hai chỉ chạy test Node. Lệnh cuối cho biết mốc còn mở.
+
+## Bản đồ tài liệu
+
+- [Kiến trúc](docs/architecture.md) và [phần nền đã có](docs/baseline.md).
+- [Cấu trúc mã](docs/repository.md), [hợp đồng dữ liệu](docs/data-contracts.md) và [thiết kế 3D](docs/design.md).
+- [Mô phỏng và code](docs/runtime.md), [robotics](docs/world.md), [backend và firmware](docs/platform.md).
+- [Kho linh kiện](docs/catalog.md), [danh sách dự kiến](planning/catalog.json), [học viện](docs/academy.md) và [bài mẫu](content/vi/lessons/blink.md).
+- [Tiêu chí nghiệm thu](docs/acceptance.md), [lịch mốc](STATUS.md), [quyết định](docs/decisions/0001-local-first.md).
+
+Các thư mục có mỗi README hoặc .gitkeep vẫn là kế hoạch. Không sử dụng kết quả kiểm tra đấu nối để xác nhận an toàn của phần cứng ngoài đời.

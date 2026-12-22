@@ -1,0 +1,100 @@
+import {test,expect,type Page} from '@playwright/test'
+import {readFileSync} from 'node:fs'
+
+async function drag(p:Page,x:number,y:number,toX:number,toY:number){
+  await p.mouse.move(x,y)
+  await p.mouse.down()
+  await p.mouse.move(toX,toY,{steps:7})
+  await p.mouse.up()
+}
+test.beforeEach(async({page})=>{
+  await page.goto('/')
+  await expect(page.locator('canvas')).toBeVisible()
+  await page.getByText('Từ trên',{exact:true}).click()
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+})
+
+async function exported(page:Page){
+  await page.locator('.project>button').click()
+  const file=page.waitForEvent('download')
+  await page.getByText('Xuất dự án').click()
+  return JSON.parse(readFileSync(await (await file).path(),'utf8'))
+}
+
+test('Không chồng lỗ bận, tự cắm LED, 20 lượt hoàn tác và làm lại giữ trọn dữ liệu',async({page})=>{
+  const initial=await exported(page)
+  const led=(await page.getByTitle('Lý thuyết LED đỏ').boundingBox())!
+  const placeAt=(x:number,y:number)=>drag(page,led.x+22,led.y+26,x,y)
+  await placeAt(785,292)
+  await expect(page.locator('.notice')).toContainText('hai lỗ trống')
+  await expect(page.locator('.row')).toHaveCount(4)
+  await placeAt(785,393)
+  await expect(page.locator('.row')).toHaveCount(5)
+  await page.locator('.row').nth(1).click()
+  for(let i=0;i<19;i++)await page.keyboard.press('r')
+  const final=await exported(page)
+  expect(final.parts[1].turn).toEqual(3)
+  expect(final.insertions.slice(-2).map((a:string[])=>a[1])).toEqual(['b1.D13','b1.D14'])
+  for(let i=0;i<20;i++)await page.keyboard.press('Control+z')
+  expect(await exported(page)).toEqual(initial)
+  for(let i=0;i<20;i++)await page.keyboard.press('Control+Shift+z')
+  expect(await exported(page)).toEqual(final)
+  await expect(page.locator('.saved')).toHaveText('Đã lưu')
+  await page.reload()
+  await expect(page.locator('.row')).toHaveCount(5)
+  expect(await exported(page)).toEqual(final)
+})
+
+test('Kéo điện trở, xem vạch, sửa, di chuyển, xóa và khôi phục',async({page})=>{
+  const rect=(await page.getByTitle('Lý thuyết Điện trở').boundingBox())!
+  await drag(page,rect.x+rect.width/2,rect.y+rect.height/2,590,400)
+  const input=page.locator('dialog input')
+  await input.fill('0')
+  await expect(page.getByText('Áp dụng')).toBeDisabled()
+  await input.fill('4700')
+  await expect(page.locator('dialog p')).toHaveText('Vàng · Tím · Đỏ · Vàng kim')
+  await input.press('Enter')
+  await expect(page.locator('.row.active')).toContainText('4700 Ω')
+  await drag(page,590,400,569,326)
+  await page.mouse.click(569,326)
+  await expect(page.locator('.right .theory strong')).toContainText('Điện trở')
+  await page.getByText('Đổi Ω').click()
+  await input.fill('123')
+  await input.press('Enter')
+  const part=page.locator('.row').filter({hasText:'123 Ω'})
+  await expect(part).toBeVisible()
+  await page.getByTitle('Xóa linh kiện').click()
+  await expect(part).toHaveCount(0)
+  await page.getByTitle('Hoàn tác').click()
+  await expect(part).toBeVisible()
+  await page.getByTitle('Làm lại').click()
+  await expect(part).toHaveCount(0)
+})
+
+test('Chọn chip, tra GPIO26 và kéo dây đến F10',async({page})=>{
+  const detail=page.locator('.detail')
+  await page.mouse.click(395,210)
+  await expect(detail).toContainText('ESP32-WROOM-32E')
+  await page.getByTitle('Tra cứu chân và chip').click()
+  await page.mouse.click(311,317)
+  await expect(detail).toContainText('GPIO26')
+  await expect(page.getByTitle('Hoàn tác')).toBeDisabled()
+  await page.getByTitle('Tra cứu chân và chip').click()
+  await drag(page,311,317,852,334)
+  const wire=page.getByTitle('Rút u1.J2-10 → b1.F10')
+  await expect(wire).toHaveCount(1)
+  await page.getByTitle('Hoàn tác').click()
+  await expect(wire).toHaveCount(0)
+})
+
+test('Xuất Monitor theo bộ lọc GPIO',async({page})=>{
+  await page.locator('.run').click()
+  await page.getByLabel('Lọc Monitor').selectOption('gpio')
+  await expect(page.locator('pre')).toContainText('500 ms GPIO25')
+  const downloaded=page.waitForEvent('download')
+  await page.getByTitle('Tải Monitor CSV').click()
+  const csv=readFileSync(await (await downloaded).path(),'utf8')
+  expect(csv).toContain('simTimeUs,channel,message')
+  expect(csv).toContain('500000,gpio,')
+  expect(csv).not.toContain(',output,')
+})

@@ -1,0 +1,243 @@
+{
+  "type": "esp32-devkitc-v4-wroom32e",
+  "version": 1,
+  "nameVi": "Bo phát triển ESP32-DevKitC V4 (ESP32-WROOM-32E)",
+  "pins": [
+    {
+      "id": "J2-1",
+      "label": "3V3",
+      "gpio": null,
+      "role": "power"
+    },
+    {
+      "id": "J2-2",
+      "label": "EN",
+      "gpio": null,
+      "role": "enable"
+    },
+    {
+      "id": "J2-3",
+      "label": "VP",
+      "gpio": 36,
+      "role": "input-only"
+    },
+    {
+      "id": "J2-4",
+      "label": "VN",
+      "gpio": 39,
+      "role": "input-only"
+    },
+    {
+      "id": "J2-5",
+      "label": "IO34",
+      "gpio": 34,
+      "role": "input-only"
+    },
+    {
+      "id": "J2-6",
+      "label": "IO35",
+      "gpio": 35,
+      "role": "input-only"
+    },
+    {
+      "id": "J2-7",
+      "label": "IO32",
+      "gpio": 32,
+      "role": "io"
+    },
+    {
+      "id": "J2-8",
+      "label": "IO33",
+      "gpio": 33,
+      "role": "io"
+    },
+    {
+      "id": "J2-9",
+      "label": "IO25",
+      "gpio": 25,
+      "role": "io"
+    },
+    {
+      "id": "J2-10",
+      "label": "IO26",
+      "gpio": 26,
+      "role": "io"
+    },
+    {
+      "id": "J2-11",
+      "label": "IO27",
+      "gpio": 27,
+      "role": "io"
+    },
+    {
+      "id": "J2-12",
+      "label": "IO14",
+      "gpio": 14,
+      "role": "io"
+    },
+    {
+      "id": "J2-13",
+      "label": "IO12",
+      "gpio": 12,
+      "role": "io"
+    },
+    {
+      "id": "J2-14",
+      "label": "GND",
+      "gpio": null,
+      "role": "ground"
+    },
+    {
+      "id": "J2-15",
+      "label": "IO13",
+      "gpio": 13,
+      "role": "io"
+    },
+    {
+      "id": "J2-16",
+      "label": "D2",
+      "gpio": 9,
+      "role": "flash-reserved"
+    },
+    {
+      "id": "J2-17",
+      "label": "D3",
+      "gpio": 10,
+      "role": "flash-reserved"
+    },
+    {
+      "id": "J2-18",
+      "label": "CMD",
+      "gpio": 11,
+      "role": "flash-reserved"
+    },
+    {
+      "id": "J2-19",
+      "label": "5V",
+      "gpio": null,
+      "role": "power"
+    },
+    {
+      "id": "J3-1",
+      "label": "GND",
+      "gpio": null,
+      "role": "ground"
+    },
+    {
+      "id": "J3-2",
+      "label": "IO23",
+      "gpio": 23,
+      "role": "io"
+    },
+    {
+      "id": "J3-3",
+      "label": "IO22",
+      "gpio": 22,
+      "role": "io"
+    },
+    {
+      "id": "J3-4",
+      "label": "TX",
+      "gpio": 1,
+      "role": "io"
+    },
+    {
+      "id": "J3-5",
+      "label": "RX",
+      "gpio": 3,
+      "role": "io"
+    },
+    {
+      "id": "J3-6",
+      "label": "IO21",
+      "gpio": 21,
+      "role": "io"
+    },
+    {
+      "id": "J3-7",
+      "label": "GND",
+      "gpio": null,
+      "role": "ground"
+    },
+    {
+      "id": "J3-8",
+      "label": "IO19",
+      "gpio": 19,
+      "role": "io"
+    },
+    {
+      "id": "J3-9",
+      "label": "IO18",
+      "gpio": 18,
+      "role": "io"
+    },
+    {
+      "id": "J3-10",
+      "label": "IO5",
+      "gpio": 5,
+      "role": "io"
+    },
+    {
+      "id": "J3-11",
+      "label": "IO17",
+      "gpio": 17,
+      "role": "io"
+    },
+    {
+      "id": "J3-12",
+      "label": "IO16",
+      "gpio": 16,
+      "role": "io"
+    },
+    {
+      "id": "J3-13",
+      "label": "IO4",
+      "gpio": 4,
+      "role": "io"
+    },
+    {
+      "id": "J3-14",
+      "label": "IO0",
+      "gpio": 0,
+      "role": "io"
+    },
+    {
+      "id": "J3-15",
+      "label": "IO2",
+      "gpio": 2,
+      "role": "io"
+    },
+    {
+      "id": "J3-16",
+      "label": "IO15",
+      "gpio": 15,
+      "role": "io"
+    },
+    {
+      "id": "J3-17",
+      "label": "D1",
+      "gpio": 8,
+      "role": "flash-reserved"
+    },
+    {
+      "id": "J3-18",
+      "label": "D0",
+      "gpio": 7,
+      "role": "flash-reserved"
+    },
+    {
+      "id": "J3-19",
+      "label": "CLK",
+      "gpio": 6,
+      "role": "flash-reserved"
+    }
+  ],
+  "internalGroups": [
+    [
+      "J2-14",
+      "J3-1",
+      "J3-7"
+    ]
+  ],
+  "source": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html"
+}

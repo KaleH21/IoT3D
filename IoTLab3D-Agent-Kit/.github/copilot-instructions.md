@@ -1,0 +1,1 @@
+Đọc [AGENTS.md](../AGENTS.md), [PROMPT_IOTLAB_3D.md](../PROMPT_IOTLAB_3D.md), [STATUS.md](../STATUS.md) và chỉ dẫn theo phạm vi. Bảo toàn test nền, thực thi bước kế tiếp và xác minh kết quả trước khi báo cáo.

@@ -1,0 +1,878 @@
+[
+  {
+    "id": "esp32-devkitc-v4-wroom32e",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "seed-data"
+  },
+  {
+    "id": "breadboard-mini",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "seed-data"
+  },
+  {
+    "id": "jumper-wire",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "resistor",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "seed-data"
+  },
+  {
+    "id": "led-red",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "seed-data"
+  },
+  {
+    "id": "led-rgb",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "push-button",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "potentiometer",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "buzzer-passive",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "dht22",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "ldr",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "hc-sr04",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "sg90",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "ssd1306-i2c",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "relay-module",
+    "category": "foundation",
+    "stage": "MVP",
+    "state": "planned"
+  },
+  {
+    "id": "arduino-uno-r3",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "arduino-nano-atmega328p",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "arduino-mega2560",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "esp32-c3",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "esp32-s3",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "esp8266-nodemcu",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "esp32-cam",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pico-rp2040",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pico-w",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "stm32f103",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "raspberry-pi-4",
+    "category": "boards",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "capacitor-ceramic",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "capacitor-electrolytic",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "inductor",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "thermistor-ntc",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "photoresistor-module",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "trimmer",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "fuse",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "breadboard-full",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "switch-spdt",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "reed-switch",
+    "category": "passive",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "diode-1n4148",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "diode-1n4007",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "zener",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "npn-2n2222",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pnp-2n3906",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "nmos-logic",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pmos",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pc817",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "bridge-rectifier",
+    "category": "semiconductors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ne555",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "lm358",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "lm393",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "74hc595",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "74hc165",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "74hc00",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "74hc04",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "74hc08",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "74hc32",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "74hc86",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pcf8574",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "mcp23017",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ads1115",
+    "category": "ic",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "virtual-dc",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "battery-aa",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "battery-18650",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "battery-lipo",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "usb-supply",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "lm2596",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ldo-3v3",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "boost-converter",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "level-shifter",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "voltage-divider-module",
+    "category": "power",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "dht11",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ds18b20",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "bme280",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "bmp280",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "bh1750",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pir-hc-sr501",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "vl53l0x",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "mpu6050",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "mpu9250",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "hmc5883l",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ir-reflectance",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "soil-moisture",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "rain-sensor",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "load-cell",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "hx711",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "rotary-encoder",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "hall-switch",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "flame-sensor",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "microphone-module",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ina219",
+    "category": "sensors",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "keypad-4x4",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "joystick",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "rotary-switch",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "capacitive-touch",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ir-receiver",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "lcd1602",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "lcd1602-i2c",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "seven-segment",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "led-matrix-max7219",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ws2812b",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "st7735",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ili9341",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "speaker",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "active-buzzer",
+    "category": "input-output",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "dc-motor",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "gear-motor",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "encoder-motor",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "stepper-28byj48",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "stepper-nema17",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "mg996r",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "bldc-motor",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "esc",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "l298n",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "tb6612fng",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "drv8833",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "uln2003",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "a4988",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "drv8825",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pca9685",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "solenoid",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "mini-pump",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "fan-dc",
+    "category": "motion",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "hc-05",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "nrf24l01",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "sx1278",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "neo-6m",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "rc522",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "pn532",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "rs485-module",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "ethernet-w5500",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "can-mcp2515",
+    "category": "communication",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "wheel",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "caster",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "chassis-2wd",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "chassis-4wd",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "mounting-bracket",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "servo-horn",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "gear",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "shaft",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "drone-frame",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "propeller-cw",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "propeller-ccw",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "robot-arm",
+    "category": "mechanical",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "multimeter",
+    "category": "instruments",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "oscilloscope",
+    "category": "instruments",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "logic-analyzer",
+    "category": "instruments",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "signal-generator",
+    "category": "instruments",
+    "stage": "expansion",
+    "state": "planned"
+  },
+  {
+    "id": "virtual-mqtt-broker",
+    "category": "instruments",
+    "stage": "expansion",
+    "state": "planned"
+  }
+]

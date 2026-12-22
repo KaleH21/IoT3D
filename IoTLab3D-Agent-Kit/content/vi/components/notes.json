@@ -1,0 +1,66 @@
+{
+  "esp32-devkitc-v4-wroom32e": {
+    "title": "ESP32-DevKitC V4",
+    "concept": "Bo chạy code và điều khiển chân GPIO.",
+    "pins": "IO25 là J2-9. Nối GND ở J2-14. IO34 chỉ nhận tín hiệu.",
+    "tryIt": "Giữ dây ở IO25, đổi số chân trong code thành 26 rồi chạy. Vì sao đèn tắt dù Monitor vẫn có tín hiệu?",
+    "sources": [
+      [
+        "Espressif · Sơ đồ J2/J3",
+        "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html"
+      ],
+      [
+        "Espressif · Chế độ GPIO",
+        "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html"
+      ]
+    ],
+    "version": 1
+  },
+  "breadboard-mini": {
+    "title": "Breadboard mini",
+    "concept": "Bảng cắm thử 170 lỗ, không cần hàn.",
+    "pins": "A–E cùng số thông nhau. F–J tạo nhóm riêng bên kia rãnh.",
+    "tryIt": "Rút dây khỏi A3 và cắm vào C3. Sau đó thử F3. Chỉ lần đổi qua rãnh mới làm mất đường tín hiệu tới B3.",
+    "sources": [
+      [
+        "Components101 · Breadboard",
+        "https://components101.com/misc/breadboard-connections-uses-guide"
+      ]
+    ],
+    "version": 1
+  },
+  "led-red": {
+    "title": "LED đỏ",
+    "concept": "LED phát sáng khi dòng đi từ A sang K.",
+    "pins": "Nối A qua điện trở tới GPIO, nối K về GND.",
+    "tryIt": "Đổi chỗ A và K rồi chạy. Quan sát GPIO lên 1 nhưng đèn vẫn tắt. Đảo lại để khôi phục.",
+    "sources": [
+      [
+        "Components101 · LED 5 mm",
+        "https://components101.com/diodes/5mm-round-led"
+      ],
+      [
+        "Newbiely · LED với ESP32",
+        "https://vn.newbiely.com/tutorials/esp32/esp32-led-blink"
+      ]
+    ],
+    "version": 1
+  },
+  "resistor": {
+    "title": "Điện trở",
+    "concept": "Điện trở giới hạn dòng qua LED.",
+    "pins": "Hai đầu không phân cực. Cắm vào hai hàng khác nhau.",
+    "tryIt": "Đổi 330 Ω thành 1.000 Ω rồi chạy. Với GPIO cao 3,3 V và LED giả định 2 V, dòng tính được giảm từ 3,94 mA xuống 1,30 mA.",
+    "sources": [
+      [
+        "All About Circuits · Định luật Ohm",
+        "https://www.allaboutcircuits.com/textbook/direct-current/chpt-2/voltage-current-resistance-relate/"
+      ],
+      [
+        "Electronics Tutorials · Vòng màu",
+        "https://www.electronics-tutorials.ws/resistor/res_2.html"
+      ]
+    ],
+    "version": 1
+  }
+}

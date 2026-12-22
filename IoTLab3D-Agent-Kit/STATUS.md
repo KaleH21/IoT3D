@@ -1,0 +1,40 @@
+# Nhật ký thực hiện
+
+**M00 đã đạt thử nghiệm nền. M01 là mốc tiếp theo cần nghiệm thu.** Một phần M02 và M03 đã chạy trên web để thử quy trình lắp → code → chạy. M04–M09 còn mở. Xem [cách chạy](README.md) và [đánh giá phạm vi](docs/web-lab.md).
+
+Đọc trạng thái trong [phases.json](planning/phases.json). Mỗi mốc chuyển từ todo sang doing rồi done nếu đủ bằng chứng, hoặc blocked nếu còn phụ thuộc thật. Kiểm tra lại khi mã đã thay đổi.
+
+| Mốc | Nhiệm vụ | Hướng dẫn |
+| --- | --- | --- |
+| M00 | Nền tảng và thử nghiệm runtime | [Mở prompt](prompts/phases/M00-foundation.md) |
+| M01 | Bàn thực hành 3D | [Mở prompt](prompts/phases/M01-scene.md) |
+| M02 | Lắp ráp và nối dây | [Mở prompt](prompts/phases/M02-wiring.md) |
+| M03 | Chương trình điều khiển mạch | [Mở prompt](prompts/phases/M03-runtime.md) |
+| M04 | Kho linh kiện và học viện MVP | [Mở prompt](prompts/phases/M04-academy.md) |
+| M05 | Môi trường và IoT | [Mở prompt](prompts/phases/M05-iot.md) |
+| M06 | Xe, drone và vật lý | [Mở prompt](prompts/phases/M06-world.md) |
+| M07 | Đồng bộ và cộng đồng | [Mở prompt](prompts/phases/M07-platform.md) |
+| M08 | Firmware và tùy chọn phần cứng | [Mở prompt](prompts/phases/M08-firmware.md) |
+| M09 | Nghiệm thu và đóng gói | [Mở prompt](prompts/phases/M09-release.md) |
+
+## Lịch sử phiên
+
+### 22/12/2026 · Kéo thả và tra cứu bo
+
+Bàn trắng, thông tin và code bên phải, Monitor có xuất CSV, đổi Ω và mã màu, cắm tự động, kéo dây, xóa và khôi phục. Đã cập nhật kế hoạch 01–03 và thêm [tra cứu ESP32](plan/05-esp32-inspector.md). Ảnh và phép thử tại [M01](docs/evidence/M01.md), [M02](docs/evidence/M02.md), [M03](docs/evidence/M03.md).
+
+npm run check đạt 30/30. pnpm lint, pnpm typecheck và pnpm build thành công, Vite cảnh báo hai gói JavaScript trên 500 kB sau rút gọn. pnpm e2e trên Chrome headless qua preview đạt 14/14. Dev trả HTTP 200. M01–M03 vẫn doing. Việc đầu tiên tiếp theo là hiệu chỉnh hình học theo bản vẽ PCB, đo từng điểm chọn qua nhiều góc và lập danh sách điểm bị che. Chưa thử cảm ứng thật hoặc đo hiệu năng Iris Xe.
+
+### 22/12/2026 · Bàn 3D, lý thuyết, C và Monitor
+
+Mở rộng bàn giữa, cho thu gọn ba vùng, thêm lý thuyết bốn linh kiện và chỉnh mô hình. Thêm C chạy bằng WASM dùng chung GPIO với MicroPython, lưu hai bản code và lọc output. [Kế hoạch](plan/README.md) và [bằng chứng](docs/evidence/workbench.md). M01–M03 tiếp tục ở trạng thái doing. Chưa triển khai build firmware M08. Việc kế tiếp là kiểm tra điểm chọn sau thay đổi hình học theo [kế hoạch 01](plan/01-workbench.md).
+
+### 22/12/2026 · Windows, Node 24.1.0
+
+Đã kiểm tra 16 test ban đầu, tạo workspace React/Vite, dựng bàn 3D, lưu nhiều dự án, chạy MicroPython trong Worker và thêm bài LED theo tín hiệu ảo. Đã chạy pnpm install --frozen-lockfile, npm run check, pnpm lint, pnpm typecheck, pnpm build, pnpm dev và pnpm e2e trên Chrome cục bộ. 7 bài trình duyệt đạt. Chưa phát hành hoặc thử trên bo thật.
+
+- [M00](docs/evidence/M00.md) ghi kết quả VM và cách dừng.
+- [M01](docs/evidence/M01.md), [M02](docs/evidence/M02.md), [M03](docs/evidence/M03.md) ghi phần chạy được, ảnh, trace và việc còn thiếu.
+- Bước tiếp theo là kiểm tra hit-test đủ 212 điểm ở nhiều góc xoay và đối chiếu toàn bộ tọa độ, dây, hướng sau khi tải lại. Chưa đo Iris Xe hay thử cách ly mã cộng đồng.
+
+Sau mỗi phiên ghi thời điểm, thay đổi, lệnh đã chạy, kết quả, liên kết đến bằng chứng, phần chưa xác minh và hành động đầu tiên cho phiên kế. Khi chuyển done, tạo docs/evidence/Mxx.md với mã mốc cụ thể.

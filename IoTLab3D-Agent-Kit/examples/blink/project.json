@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "title": "Đèn LED nhấp nháy",
+  "program": {"language": "micropython", "entry": "main.py"},
+  "parts": [
+    {"id":"u1", "type":"esp32-devkitc-v4-wroom32e", "version":1, "positionMm":[-45,0,0], "power":"virtual-usb"},
+    {"id":"b1", "type":"breadboard-mini", "version":1, "positionMm":[20,0,0]},
+    {"id":"r1", "type":"resistor", "version":1, "ohms":330},
+    {"id":"d1", "type":"led-red", "version":1}
+  ],
+  "insertions": [
+    ["r1.1","b1.B3"],["r1.2","b1.B7"],
+    ["d1.A","b1.D7"],["d1.K","b1.D8"]
+  ],
+  "wires": [
+    {"from":"u1.J2-9","to":"b1.A3","color":"#ed8731"},
+    {"from":"u1.J2-14","to":"b1.A8","color":"#21242e"}
+  ]
+}

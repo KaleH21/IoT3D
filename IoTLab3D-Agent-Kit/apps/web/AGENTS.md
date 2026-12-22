@@ -1,0 +1,1 @@
+Dùng tiếng Việt có dấu và kiểm tra [thiết kế](../../docs/design.md). Mỗi thay đổi về bàn 3D cần thử kéo, chọn, camera và bàn phím trong trình duyệt. Tách render khỏi logic điện. Ghi lỗi console và đường dẫn bằng chứng.

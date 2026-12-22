@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+.turbo/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+*.blend1
+__pycache__/
+.DS_Store
+Thumbs.db
