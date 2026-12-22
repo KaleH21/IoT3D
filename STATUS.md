@@ -1,6 +1,6 @@
 # Nhật ký thực hiện
 
-**M00 đã đạt thử nghiệm nền. M01 là mốc tiếp theo cần nghiệm thu.** Một phần M02 và M03 đã chạy trên web để thử quy trình lắp → code → chạy. M04–M09 còn mở. Xem [cách chạy](README.md) và [đánh giá phạm vi](docs/web-lab.md).
+**M00 đã đạt thử nghiệm nền. M01 là mốc tiếp theo cần nghiệm thu.** M01–M09 đang làm. Các phần độc lập đã có thể thử gồm [xưởng tự lắp, bàn tín hiệu và xuất tệp](docs/workshop.md). Xem [cách chạy](README.md).
 
 Đọc trạng thái trong [phases.json](planning/phases.json). Mỗi mốc chuyển từ todo sang doing rồi done nếu đủ bằng chứng, hoặc blocked nếu còn phụ thuộc thật. Kiểm tra lại khi mã đã thay đổi.
 
@@ -18,6 +18,12 @@
 | M09 | Nghiệm thu và đóng gói | [Mở prompt](prompts/phases/M09-release.md) |
 
 ## Lịch sử phiên
+
+### 22/12/2026 · Xưởng tự lắp và bàn tín hiệu
+
+[Xe và drone](docs/evidence/M06.md) khởi tạo trống, điều khiển trực tiếp, có mã xe tự phanh. Đã thêm [bàn tín hiệu](docs/evidence/M04.md), [nhà kính](docs/evidence/M05.md), [BOM](docs/evidence/M07.md) và [xuất mã](docs/evidence/M08.md). Các mốc này mới triển khai từng phần.
+
+[Kiểm tra cục bộ](docs/evidence/M09.md) đạt npm run check 36/36, pnpm typecheck, pnpm lint, pnpm build và pnpm e2e 19/19 trên Chrome. Vite cảnh báo hai gói JS lớn. Chưa đo Iris Xe hay kiểm chứng phần cứng. Tiếp theo kiểm tra 212 điểm chọn ở nhiều góc, xác minh pinout linh kiện mới và đồng bộ thời gian Worker với chuyển động xe.
 
 ### 22/12/2026 · Chọn và xóa dây ngay trên bàn
 

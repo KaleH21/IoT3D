@@ -40,7 +40,7 @@
     "dependsOn": [
       "M03"
     ],
-    "status": "todo"
+    "status": "doing"
   },
   {
     "id": "M05",
@@ -49,7 +49,7 @@
     "dependsOn": [
       "M04"
     ],
-    "status": "todo"
+    "status": "doing"
   },
   {
     "id": "M06",
@@ -58,7 +58,7 @@
     "dependsOn": [
       "M05"
     ],
-    "status": "todo"
+    "status": "doing"
   },
   {
     "id": "M07",
@@ -67,7 +67,7 @@
     "dependsOn": [
       "M06"
     ],
-    "status": "todo"
+    "status": "doing"
   },
   {
     "id": "M08",
@@ -76,7 +76,7 @@
     "dependsOn": [
       "M07"
     ],
-    "status": "todo"
+    "status": "doing"
   },
   {
     "id": "M09",
@@ -85,6 +85,6 @@
     "dependsOn": [
       "M08"
     ],
-    "status": "todo"
+    "status": "doing"
   }
 ]

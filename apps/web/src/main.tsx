@@ -9,6 +9,7 @@ import { circuit } from '../../../packages/circuit/digital'
 import sample from '../../../examples/blink/project.json'
 import python from '../../../examples/blink/main.py?raw'
 import inputProgram from '../../../examples/gpio-input/main.py?raw'
+import carProgram from '../../../examples/car-stop/main.py?raw'
 import { useRunner } from './useRunner'
 import { Editor } from './Editor'
 import { PartIcon } from './PartIcon'
@@ -24,6 +25,11 @@ import {Ohms} from './Ohms'
 import {place,placementIssue,removePart} from '../../../packages/assembly-engine/place'
 import type {Point} from '../../../packages/scene-3d/layout'
 import './style.css'
+import {empty} from '../../../packages/robotics/workshop'
+import {blankBench} from '../../../packages/model/bench'
+import {inventory} from '../../../packages/model/inventory'
+const SignalBench=lazy(()=>import('./SignalBench'))
+const Workshop=lazy(()=>import('./Workshop'))
 
 const Scene=lazy(()=>import('./Scene'))
 const demo=()=>upgrade(sample as Project,python)
@@ -56,6 +62,8 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const [filter,filterBy]=useState('all')
   const [follow,autoScroll]=useState(true)
   const [menu,open]=useState(false)
+  const [world,workshop]=useState(false)
+  const [signals,benchMode]=useState(false)
   const [past,back]=useState<Lab[]>([])
   const [future,forward]=useState<Lab[]>([])
   const [mobile,panel]=useState('Bàn 3D')
@@ -214,11 +222,16 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
       else q.wires.push({id:uid(),from:first,to:id,color})
     })
   }
-  function blank() {
+  function blank(car=false) {
     const q=demo()
     q.title='Dự án mới'
     q.parts=[q.parts[0]]
     q.insertions=[];q.wires=[];q.program.source=''
+    if(car){
+      q.title='Xe tự phanh'
+      q.program.source=carProgram
+      q.inputGpio=34
+    }
     void create(q)
   }
   async function load(input:File) {
@@ -235,6 +248,14 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),1000)
   }
+  function exportText(name:string,content:string){
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
+    link.download=name
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+    open(false)
+  }
   function download() {
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}))
@@ -244,7 +265,8 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   }
   useEffect(()=>{
     function key(e:KeyboardEvent) {
-      if(ohm)return
+      if(ohm||world)return
+      if(signals){if(e.key==='Escape')benchMode(false);return}
       if(e.key==='Escape'){deselect();tell('');open(false)}
       if((e.target as HTMLElement).closest('input,select,textarea,[contenteditable]'))return
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
@@ -267,6 +289,10 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
       <button className="run" onClick={()=>{tell('');runner.run(p)}}><Play fill="currentColor"/>Chạy mô phỏng</button>}
   </>
   const message=runner.error||notice||state.notes.join(' ')
+  if(signals)return <Suspense fallback={<p>Đang mở bàn thử…</p>}><SignalBench design={p.bench??blankBench()}
+    save={bench=>commit({...p,bench})} close={()=>benchMode(false)} saved={saved}/></Suspense>
+  if(world)return <Suspense fallback={<p>Đang mở xưởng…</p>}><Workshop design={p} assembly={p.assembly??empty()} saved={saved}
+    save={assembly=>commit({...p,assembly})} close={()=>workshop(false)} undo={undo} redo={redo}/></Suspense>
   return <>
     {ohm&&<Ohms initial={ohm.item?.ohms??330} close={()=>setOhm(null)} apply={value=>{
       if(ohm.item)update(ohm.item.id,{ohms:value})
@@ -279,7 +305,8 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         <button onClick={()=>open(!menu)}><strong>{p.title||'Chưa đặt tên'}</strong><ChevronDown/></button>
         {menu&&<div className="menu">
           <input aria-label="Tên dự án" maxLength={80} value={p.title} onChange={e=>set({...p,title:e.target.value})}/>
-          <button onClick={blank}><FilePlus2/>Dự án mới với ESP32</button>
+          <button onClick={()=>blank()}><FilePlus2/>Dự án mới với ESP32</button>
+          <button onClick={()=>blank(true)}><Code2/>Mã xe tự phanh · Tự lắp</button>
           <button onClick={()=>void create(demo())}><BookOpen/>Tạo bản mẫu LED</button>
           <button onClick={()=>{
             const q=demo()
@@ -290,6 +317,8 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
           }}><Activity/>LED theo tín hiệu ảo</button>
           <button onClick={()=>void create({...p,title:(p.title+' (bản sao)').slice(0,80)})}><Plus/>Nhân bản dự án</button>
           <button onClick={download}><Download/>Xuất dự án</button>
+          <button onClick={()=>exportText('bom.csv','\ufeff'+inventory(p))}><Download/>Xuất linh kiện BOM</button>
+          <button onClick={()=>exportText(isC?'main.c':'main.py',p.program.source)}><Download/>Xuất mã nguồn {isC?'C':'MicroPython'}</button>
           <button onClick={()=>file.current?.click()}><Upload/>Nhập dự án v2</button>
           <small>Chỉ chạy mã tin cậy. Tệp nhập tạo bản mới.</small>
           {!!others.length&&<h3>Dự án trên máy</h3>}
@@ -313,6 +342,8 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
       style={layout.height?{'--tray':layout.height+'px'} as React.CSSProperties:{}}>
       <aside className="left">
         <h2>Linh kiện<button title="Đóng thanh linh kiện" onClick={()=>toggle('left')}><PanelLeft/></button></h2>
+        <button className="active" style={{width:'100%',marginBottom:10}} onClick={()=>{runner.stop();deselect();open(false);workshop(true)}}>Xưởng xe và drone</button>
+        <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);benchMode(true)}}>Bàn thử tín hiệu</button>
         <label className="search"><Search/><input value={search} onChange={e=>query(e.target.value)} placeholder="Tìm linh kiện…"/></label>
         <div className="cards">{Object.entries(names).filter(([,v])=>normalize(v).includes(normalize(search))).map(([type,title])=>
           <LibraryCard key={type} type={type} title={title} existingBoard={type===board&&!!esp}

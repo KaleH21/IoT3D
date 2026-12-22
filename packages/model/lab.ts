@@ -4,12 +4,16 @@ import resistor from '../catalog/resistor/part.json' with { type: 'json' }
 import led from '../catalog/led-red/part.json' with { type: 'json' }
 import type { PartSpec, Project } from './project.ts'
 import { buildConnectivity } from '../circuit/connectivity.ts'
+import {validAssembly,type Assembly} from '../robotics/workshop.ts'
+import {validBench,type Bench} from './bench.ts'
 
 export const catalog: PartSpec[] = [esp, bread, resistor, led]
 export const board = esp.type
 export const plate = bread.type
 export type Part = Project['parts'][number] & { turn: number, positionMm: [number,number,number] }
 export type Lab = {
+  assembly?: Assembly
+  bench?: Bench
   schemaVersion: 2
   title: string
   inputGpio?: number
@@ -45,7 +49,9 @@ function keys(obj: object, allowed: string) {
 const validId = (x: string) => typeof x === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(x)
 export function validate(raw: unknown): Lab {
   const p = raw as Lab
-  keys(p,'schemaVersion title parts program insertions wires inputGpio')
+  keys(p,'schemaVersion title parts program insertions wires inputGpio assembly bench')
+  if(p.bench!==undefined)check(validBench(p.bench),'Bàn tín hiệu không hợp lệ.')
+  if(p.assembly!==undefined)check(validAssembly(p.assembly),'Bản lắp xe hoặc drone không hợp lệ.')
   check(p.schemaVersion === 2, 'Chỉ mở tệp IoTLab v2 có sẵn mã nguồn.')
   check(typeof p.title === 'string' && p.title.length <= 80)
   keys(p.program,'language entry source boardId alternateSource')

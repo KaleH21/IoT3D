@@ -2,6 +2,8 @@
 
 ## Bản v2 đang dùng
 
+Hai trường tùy chọn mới đều có version 1. `assembly` lưu hai danh sách ID vị trí car và drone. Mỗi ID xuất hiện tối đa một lần và phải đủ khớp, thiết bị phụ thuộc. `bench` lưu inputs, links và threshold. Mỗi liên kết chỉ tham chiếu đến đầu vào đã gắn hoặc chuỗi rỗng. Xem [bộ xác thực](../packages/model/lab.ts) và [hướng dẫn khôi phục](workshop.md). Không lưu trạng thái chạy hoặc bản tin.
+
 Xem [bộ xác thực](../packages/model/lab.ts) và [chuyển ngôn ngữ](../packages/model/language.ts). Tệp v2 cũ có program.language là micropython và entry là main.py vẫn đọc được. Bản mới cho phép c đi cùng main.c. Trường source chứa code đang chọn, alternateSource tùy chọn chứa code còn lại, mỗi trường tối đa 32.768 ký tự. Khi đổi ngôn ngữ, đổi hai giá trị và giữ cả chuỗi rỗng. Mẫu chỉ dùng nếu bản thứ hai chưa tồn tại. Tệp v2 có trường mới cần mở bằng phiên bản web hỗ trợ C. Trạng thái khay, bộ lọc và log không xuất cùng mạch.
 
 Xem [kiểu TypeScript nền](../packages/model/project.ts), [ví dụ v1](../examples/blink/project.json) và [mã gộp tiếp điểm](../packages/circuit/connectivity.ts). Kiểu TypeScript không xác thực JSON lúc chạy. M00–M02 cần bổ sung parser với giới hạn kích thước và độ sâu.

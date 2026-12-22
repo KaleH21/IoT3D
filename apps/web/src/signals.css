@@ -1,0 +1,14 @@
+.signals{height:100dvh;overflow:auto;background:#f3f6f7;padding:20px 4%;line-height:1.5}
+.signalbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.signalbar strong{font-size:20px}
+.signalbar span{margin-right:auto}
+.signalgrid{display:grid;grid-template-columns:240px 1fr 1fr;gap:18px}
+.signalgrid>div{background:white;border-radius:12px;padding:18px}
+.signals button{background:white;border:1px solid var(--line)}
+.signalgrid button{width:100%;margin-top:5px;justify-content:start}
+.signals [aria-pressed=true]{background:#dcf6ef;color:#005d54}
+.signals input,.signals select,.signals meter{width:100%;padding:7px;accent-color:var(--teal);margin:7px 0}
+.instrument{background:#f3f6f7;padding:14px;border-radius:10px;margin-bottom:12px}
+.instrument output{font:600 18px monospace;color:var(--teal)}
+.instrument i{display:inline-block;border-radius:50%;width:18px;height:18px;margin-left:12px}
+@media(max-width:820px){.signalgrid{grid-template-columns:1fr}}

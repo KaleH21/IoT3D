@@ -1,5 +1,7 @@
 # IoTLab 3D · Phòng thực hành ESP32 trên trình duyệt
 
+Mở **Linh kiện → Xưởng xe và drone** để [tự lắp và lái](docs/workshop.md). Menu tên dự án có **Mã xe tự phanh · Tự lắp**. Mở **Bàn thử tín hiệu** để thử cảm biến và đầu ra ảo. Xem [xe](docs/evidence/car.png), [drone](docs/evidence/drone.png) và [nhà kính](docs/evidence/signals.png).
+
 **Có thể lắp mạch và chạy MicroPython hoặc C ngay trên trình duyệt.** Xem [hướng dẫn lắp](content/vi/lessons/blink.md), [C và Monitor](docs/c-monitor.md), [ảnh giao diện](docs/evidence/assembly.png) và [kế hoạch phát triển](plan/README.md).
 
 ## Chạy trên máy
