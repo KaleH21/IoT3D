@@ -68,7 +68,8 @@ export function Contact({pcb}:{pcb:boolean}){
     return map
   },[])
   useEffect(()=>()=>tex.dispose(),[tex])
-  return <mesh position={[0,-.1,0]} rotation={[-Math.PI/2,0,0]}>
+  // The soft shadow extends beyond the board and must not select it.
+  return <mesh raycast={()=>null} position={[0,-.1,0]} rotation={[-Math.PI/2,0,0]}>
     <planeGeometry args={pcb?[34,63]:[44,56]}/>
     <meshBasicMaterial map={tex} transparent opacity={.34} depthWrite={false}/>
   </mesh>

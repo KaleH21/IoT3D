@@ -19,6 +19,12 @@
 
 ## Lịch sử phiên
 
+### 22/12/2026 · Chọn và xóa dây ngay trên bàn
+
+Bấm vào thân dây hoặc đầu cắm rồi nhấn Delete. Dây được chọn có viền và nhãn hai đầu. Bấm nền hay Esc để bỏ chọn. Khi chọn linh kiện, Delete rút cả kết nối của linh kiện. Đã bỏ vùng nhận chuột trên bóng đổ. [M02](docs/evidence/M02.md) ghi ảnh, kiểm tra hoàn tác và kết quả chạy LED.
+
+npm run check đạt 30/30, pnpm e2e trên Chrome đạt 17/17, pnpm typecheck, lint và build thành công. Vite vẫn cảnh báo hai gói JS lớn hơn 500 kB. M01–M03 tiếp tục doing. Tiếp theo kiểm tra các điểm bị che khi có nhiều dây chồng hình chiếu và khi xoay bo.
+
 ### 22/12/2026 · Kéo thả và tra cứu bo
 
 Bàn trắng, thông tin và code bên phải, Monitor có xuất CSV, đổi Ω và mã màu, cắm tự động, kéo dây, xóa và khôi phục. Đã cập nhật kế hoạch 01–03 và thêm [tra cứu ESP32](plan/05-esp32-inspector.md). Ảnh và phép thử tại [M01](docs/evidence/M01.md), [M02](docs/evidence/M02.md), [M03](docs/evidence/M03.md).

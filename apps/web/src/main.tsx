@@ -40,7 +40,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const navigate=useNavigate()
   const [others,showOthers]=useState<{id:string,title:string}[]>([])
   const [p,set]=useState(initial)
-  const [selected,choose]=useState('')
+  const [selected,choose]=useState<{kind:'part'|'wire',id:string}>()
   const [start,from]=useState('')
   const [color,paint]=useState(colors[0])
   const [notice,tell]=useState('')
@@ -75,13 +75,26 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   function theory(type:string,target?:Part){
     reveal()
     study(type)
-    choose((target??p.parts.find(a=>a.type===type))?.id??'')
+    from('')
+    choose(target?{kind:'part',id:target.id}:undefined)
     panel('Kết nối')
   }
   function select(id:string,keepScene=false) {
     const a=p.parts.find(x=>x.id===id)
     if(a)theory(a.type,a)
     if(keepScene)panel('Bàn 3D')
+  }
+  function deselect(){
+    choose(undefined)
+    study('')
+    from('')
+  }
+  function selectWire(id:string){
+    from('')
+    study('')
+    tell('')
+    showGuide(false)
+    choose({kind:'wire',id})
   }
   function connections(){
     reveal();study('');panel('Kết nối')
@@ -90,7 +103,8 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const sim=useMemo(()=>circuit(p),[p])
   const state=runner.frame?.state||sim.snapshot()
   const esp=p.parts.find(a=>a.type===board)
-  const item=p.parts.find(a=>a.id===selected)
+  const item=selected?.kind==='part'?p.parts.find(a=>a.id===selected.id):undefined
+  const wire=selected?.kind==='wire'?p.wires.find(w=>w.id===selected.id):undefined
   const endpoints=p.parts.flatMap(a=>spec(a).pins.map(pin=>({id:a.id+'.'+pin.id,label:pin.label})))
   const label=(id:string)=>endpoints.find(e=>e.id===id)?.label||id.split('.')[1]
   const links=[...p.wires.map(({from,to})=>[from,to]),...p.insertions]
@@ -122,7 +136,10 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     tell(busy?'Đã dừng do thay đổi. Bấm Chạy để dùng bản mới.':'')
     from('')
     set(next)
-    if(selected&&!next.parts.some(a=>a.id===selected)){choose('');study('')}
+    if(selected){
+      const list=selected.kind==='part'?next.parts:next.wires
+      if(!list.some(a=>a.id===selected.id))deselect()
+    }
     open(false)
   }
   function commit(next:Lab) {
@@ -173,15 +190,15 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     else tell('Hãy thả linh kiện trong vùng bàn 3D.')
   }
   function remove() {
-    if(!item)return
-    if(commit(removePart(p,item))){choose('');study('')}
+    if(wire)edit(q=>q.wires=q.wires.filter(w=>w.id!==wire.id))
+    else if(item)commit(removePart(p,item))
   }
   function connect(id:string,first=start) {
     reveal()
     study('')
     tell('')
     const a=p.parts.find(x=>id.startsWith(x.id+'.'))!
-    choose(a.id)
+    choose(undefined)
     if(first===id){from('');return}
     const used=[first,id].find(end=>links.some(pair=>pair.includes(end)))
     if(used){
@@ -228,13 +245,16 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   useEffect(()=>{
     function key(e:KeyboardEvent) {
       if(ohm)return
-      if(e.key==='Escape'){from('');tell('');open(false);study('')}
+      if(e.key==='Escape'){deselect();tell('');open(false)}
       if((e.target as HTMLElement).closest('input,select,textarea,[contenteditable]'))return
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
         e.preventDefault()
         if(e.shiftKey)redo();else undo()
       }
-      if(e.key==='Delete')remove()
+      if(e.key==='Delete'&&!e.repeat&&!e.defaultPrevented&&(wire||item)){
+        e.preventDefault()
+        remove()
+      }
       if(e.key.toLowerCase()==='r' && !e.ctrlKey&&!e.metaKey && item && [plate,board].includes(item.type))update(item.id,{turn:(item.turn+1)%4})
     }
     window.addEventListener('keydown',key)
@@ -307,12 +327,16 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         {!layout.left&&<button className="reopen west" title="Mở lại linh kiện" onClick={()=>toggle('left')}><PanelLeft/></button>}
         {!layout.right&&<button className="reopen east" title="Mở lại kết nối và code" onClick={()=>toggle('right')}><PanelRight/></button>}
         {!layout.bottom&&<button className="reopen south" title="Mở lại Monitor" onClick={()=>toggle('bottom')}><Terminal/>Monitor</button>}
-        <Suspense fallback={<div>Đang tải bàn 3D…</div>}><Scene design={p} selected={selected} choose={select} start={start} lights={state.lights} pin={connect}
+        <Suspense fallback={<div>Đang tải bàn 3D…</div>}><Scene design={p} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} pin={connect}
           projector={projector} move={(next,id)=>{
             const issue=placementIssue(next,id)
             if(issue)tell(issue)
             else if(commit(next))select(id,true)
           }}/></Suspense>
+        {wire&&<div className="wireSelection">
+          <Cable/><span>{wire.from} → {wire.to}</span>
+          <button className="danger" title="Xóa dây (Delete)" onClick={remove}><Trash2/>Xóa</button>
+        </div>}
         <div className="readout"><Activity/>{({idle:'Sẵn sàng',running:'Đang chạy',paused:'Tạm dừng',done:'Hoàn tất',error:'Lỗi'})[runner.mode]}<span>{(runner.frame?.us||0)/1000} ms</span>
           {state.lights.map(l=><b key={l.id}><i className={l.ma?'on':''}/>{l.id} {l.ma?'sáng':'tắt'} · {l.ma.toFixed(2)} mA</b>)}</div>
       </section>
@@ -375,7 +399,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
           {start&&<button className="active" onClick={()=>from('')}>{start} · Hủy <X/></button>}
           <div className="palette">{colors.map(c=><button key={c} aria-label={'Màu '+c} className={color===c?'picked':''} style={{backgroundColor:c}} onClick={()=>paint(c)}/>)}</div>
           <h3>Dây nối <small>{p.wires.length}</small></h3>
-          {p.wires.map((w,i)=><div className="link" key={w.id}>
+          {p.wires.map((w,i)=><div className={'link'+(wire?.id===w.id?' active':'')} key={w.id}>
             <input type="color" title="Đổi màu dây" value={w.color} onChange={e=>edit(q=>q.wires[i].color=e.target.value)}/>
             <span title={w.from+' → '+w.to}>{label(w.from)} <ArrowRight/> {label(w.to)}</span>
             <button title={'Rút '+w.from+' → '+w.to} onClick={()=>edit(q=>q.wires.splice(i,1))}><X/></button>

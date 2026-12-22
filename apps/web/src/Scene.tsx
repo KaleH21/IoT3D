@@ -14,7 +14,8 @@ import { anchors, local, type Point } from '../../../packages/scene-3d/layout'
 import type { Snapshot } from '../../../packages/circuit/digital'
 
 type Props = {
-  design: Lab, lights: Snapshot['lights'], selected: string, start: string,
+  design: Lab, lights: Snapshot['lights'], start: string,
+  wireId?:string, selectWire:(id:string)=>void, deselect:()=>void
   choose:(id:string,keepScene?:boolean)=>void, pin:(id:string,first?:string)=>void, move:(next:Lab,id:string)=>void
   projector:React.RefObject<((x:number,y:number,height:number)=>Point|null)|null>
 }
@@ -161,19 +162,25 @@ function Passive({part,map,on}:{part:Part,map:Map<string,Point>,on:boolean}) {
     </>}
   </group>
 }
-function Wire({a,b,color}:{a:Point,b:Point,color:string}) {
+function Wire({a,b,color,selected,pick}:{a:Point,b:Point,color:string,selected:boolean,pick?:(e:ThreeEvent<PointerEvent>)=>void}) {
   const path=useMemo(()=>{
     const middle=vector(a).lerp(vector(b),.5)
     middle.y=Math.max(a[1],b[1])+Math.min(23,6+vector(a).distanceTo(vector(b))*.22)
     return new T.CatmullRomCurve3([vector(a),vector(up(a,5)),middle,vector(up(b,5)),vector(b)])
   },[a,b])
-  return <>
+  return <group onPointerDown={pick}>
+    {pick&&<mesh>
+      <tubeGeometry args={[path,60,1.05,12,false]}/>
+      <meshBasicMaterial color="#00b89c" side={selected?T.BackSide:T.FrontSide} transparent opacity={selected?1:0} depthWrite={false}/>
+    </mesh>}
     <mesh castShadow><tubeGeometry args={[path,60,.62,12,false]}/><meshStandardMaterial color={color} roughness={.26}/></mesh>
     {[a,b].map((v,i)=><Block key={i} at={up(v,1.7)} size={[1.85,3.5,1.85]} color="#303137"/>)}
-  </>
+  </group>
 }
 type View = { top:boolean, factor:number, reset:number }
-type Gesture={part:Part,origin:Point,at:Point,x:number,y:number,pointer:number,pin?:string,detail?:Detail}
+type Press={x:number,y:number,pointer:number}
+type PartGesture=Press & {part:Part,origin:Point,at:Point,pin?:string,detail?:Detail}
+type Gesture=PartGesture | (Press & {wireId:string})
 function Table(props: Props & {view:View,hover:(s:string)=>void,inspect:boolean,show:(info?:Detail)=>void}) {
   const {design,view,hover}=props
   const {camera,gl,invalidate,size}=useThree()
@@ -218,13 +225,13 @@ function Table(props: Props & {view:View,hover:(s:string)=>void,inspect:boolean,
     function active(e:PointerEvent,d:Gesture){
       return Math.hypot(e.clientX-d.x,e.clientY-d.y)>4
     }
-    function aim(e:PointerEvent,d:Gesture) {
+    function aim(e:PointerEvent,d:PartGesture) {
       const at=props.projector.current?.(e.clientX,e.clientY,0)
       if(!at)return
       const pos:Point=[d.at[0]+at[0]-d.origin[0],0,d.at[2]+at[2]-d.origin[2]]
       return place(design,d.part,pos,!e.altKey)
     }
-    function closest(e:PointerEvent,d:Gesture) {
+    function closest(e:PointerEvent,d:PartGesture) {
       const rect=canvas.getBoundingClientRect()
       let result='',min=12
       for(const [id,at] of anchors(design)){
@@ -237,7 +244,7 @@ function Table(props: Props & {view:View,hover:(s:string)=>void,inspect:boolean,
     }
     function move(e:PointerEvent) {
       const d=drag.current
-      if(!d||d.pointer!==e.pointerId)return
+      if(!d||d.pointer!==e.pointerId||'wireId' in d)return
       if(!active(e,d)){previewAt(undefined);draw(undefined);return}
       if(d.pin){
         if(props.inspect)return
@@ -252,7 +259,12 @@ function Table(props: Props & {view:View,hover:(s:string)=>void,inspect:boolean,
       controls.current!.enabled=true
       previewAt(undefined);draw(undefined);hover('')
       if(canvas.hasPointerCapture(d.pointer))canvas.releasePointerCapture(d.pointer)
-      if(!(e instanceof PointerEvent)||e.type!=='pointerup'||design.parts.indexOf(d.part)<0)return
+      if(!(e instanceof PointerEvent)||e.type!=='pointerup')return
+      if('wireId' in d){
+        if(!active(e,d)&&design.wires.some(w=>w.id===d.wireId))props.selectWire(d.wireId)
+        return
+      }
+      if(!design.parts.includes(d.part))return
       if(!active(e,d)){
         if(d.pin&&!props.inspect)props.pin(d.pin)
         else props.choose(d.part.id,!!d.detail)
@@ -270,17 +282,22 @@ function Table(props: Props & {view:View,hover:(s:string)=>void,inspect:boolean,
     types.forEach(t=>window.addEventListener(t,end))
     return ()=>{window.removeEventListener('pointermove',move);types.forEach(t=>window.removeEventListener(t,end))}
   },[props,gl,camera,design,hover])
-  function begin(e:ThreeEvent<PointerEvent>,part:Part,pin?:string) {
+  function press(e:ThreeEvent<PointerEvent>,target:{part:Part,pin?:string}|{wireId:string}) {
     e.stopPropagation()
     if(e.button!==0||drag.current||!controls.current)return
     const origin=props.projector.current?.(e.clientX,e.clientY,0)
     if(!origin)return
-    const detail=pin?pinInfo(part,pin):part.type===board?boardInfo(e.eventObject.worldToLocal(e.point.clone()).toArray()):undefined
     props.show()
     controls.current.enabled=false
     gl.domElement.setPointerCapture(e.pointerId)
-    drag.current={origin,part,at:center(design,part),x:e.clientX,y:e.clientY,pointer:e.pointerId,
-      pin:pin?part.id+'.'+pin:undefined,detail}
+    const point={x:e.clientX,y:e.clientY,pointer:e.pointerId}
+    if('wireId' in target){
+      drag.current={...point,wireId:target.wireId}
+      return
+    }
+    const {part,pin}=target
+    const detail=pin?pinInfo(part,pin):part.type===board?boardInfo(e.eventObject.worldToLocal(e.point.clone()).toArray()):undefined
+    drag.current={...point,origin,part,at:center(design,part),pin:pin?part.id+'.'+pin:undefined,detail}
   }
   const line=useMemo(()=>{
     if(!trace)return null
@@ -304,16 +321,16 @@ function Table(props: Props & {view:View,hover:(s:string)=>void,inspect:boolean,
     {p.parts.map(a=>{
       const solid=[board,plate].includes(a.type)
       return <group key={a.id}>
-        {solid?<group position={a.positionMm} rotation={[0,a.turn*Math.PI/2,0]} onPointerDown={e=>begin(e,a)}>
+        {solid?<group position={a.positionMm} rotation={[0,a.turn*Math.PI/2,0]} onPointerDown={e=>press(e,{part:a})}>
           <Contact pcb={a.type===board}/>
           <Surface part={a}/>
-        </group>:<group onPointerDown={e=>begin(e,a)}>
+        </group>:<group onPointerDown={e=>press(e,{part:a})}>
           <Passive part={a} map={map} on={!!props.lights.find(x=>x.id===a.id)?.ma}/>
         </group>}
         {spec(a).pins.map(pin=>{
           const id=a.id+'.'+pin.id, at=map.get(id)!
           const active=network?.connected(props.start,id)
-          return <group key={id} position={at} onPointerDown={e=>begin(e,a,pin.id)}
+          return <group key={id} position={at} onPointerDown={e=>press(e,{part:a,pin:pin.id})}
             onPointerOver={e=>{e.stopPropagation();hover(id+' '+(pin.label||''))}} onPointerOut={()=>hover('')}
             >
             {a.type===board && <Rod a={[0,-2,0]} b={[0,.15,0]} color={gold} r={.6}/>}
@@ -322,7 +339,8 @@ function Table(props: Props & {view:View,hover:(s:string)=>void,inspect:boolean,
         })}
       </group>
     })}
-    {p.wires.map(w=><Wire key={w.id} a={map.get(w.from)!} b={map.get(w.to)!} color={w.color}/>)}
+    {p.wires.map(w=><Wire key={w.id} a={map.get(w.from)!} b={map.get(w.to)!} color={w.color}
+      selected={props.wireId===w.id} pick={props.inspect?undefined:e=>press(e,{wireId:w.id})}/>)}
   </>
 }
 export default function Scene(props:Props) {
@@ -338,13 +356,13 @@ export default function Scene(props:Props) {
   },[])
   const [available]=useState(()=>!!document.createElement('canvas').getContext('webgl2'))
   return <div className="scene">
-    {available?<Canvas shadows orthographic camera={{near:.1,far:1000}} dpr={[1,2]} frameloop="demand" gl={{antialias:true}}>
+    {available?<Canvas onPointerMissed={()=>{show(undefined);props.deselect()}} shadows orthographic camera={{near:.1,far:1000}} dpr={[1,2]} frameloop="demand" gl={{antialias:true}}>
       <Table {...props} view={view} hover={setHover} inspect={inspect} show={show}/>
     </Canvas>:<p>Không có WebGL 2. Dùng danh sách chân bên phải để lắp mạch và xem Serial.</p>}
     <div className="tools">
       <button className={!view.top?'active':''} onClick={()=>set({...view,top:false})}><Box/>3D</button>
       <button className={view.top?'active':''} onClick={()=>set({...view,top:true})}><Grid2X2/>Từ trên</button>
-      <button title="Tra cứu chân và chip" className={inspect?'active':''} aria-pressed={inspect} onClick={()=>{lookup(!inspect);show(undefined)}}><Info/>Tra cứu</button>
+      <button title="Tra cứu chân và chip" className={inspect?'active':''} aria-pressed={inspect} onClick={()=>{props.deselect();lookup(!inspect);show(undefined)}}><Info/>Tra cứu</button>
     </div>
     {info&&<div className="detail" role="dialog" aria-label="Thông tin chi tiết">
       <button title="Đóng chi tiết" onClick={()=>show(undefined)}><X/></button><strong>{info.title}</strong><p>{info.text}</p></div>}
