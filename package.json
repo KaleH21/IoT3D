@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "pnpm --filter @iotlab/web dev",
     "catalog:check": "node tools/quality/catalog-audit.mjs --summary",
+    "models:check": "pnpm --filter @iotlab/web models:check",
     "isolated": "node tools/quality/isolated.mjs",
     "build": "pnpm --filter @iotlab/web build",
     "typecheck": "tsc -p apps/web",

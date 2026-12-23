@@ -12,7 +12,7 @@ Trên trang Dự án, chọn [một trong năm bài](content/vi/lessons/academy.
 
 Dùng Node.js 24 và pnpm 10.15.0. Mở terminal trong thư mục chứa tệp này.
 
-Các mô hình GLB được tạo cục bộ và Git bỏ qua. Cần Chrome hoặc Chromium của Playwright để vẽ nhãn. Nếu máy chưa có Chrome, chạy `pnpm exec playwright install chromium` sau khi cài dependency. Các lệnh `pnpm dev`, `pnpm build` và `npm run check` tự dựng lại khi thiếu GLB hoặc mã dựng mới hơn. Để tạo lại cả 45 tệp, chạy `node apps/web/tools/bake-models.mjs`.
+Các mô hình GLB được tạo cục bộ và Git bỏ qua. Cần Chrome hoặc Chromium của Playwright để vẽ nhãn và kiểm tra WebGL 2. Nếu máy chưa có Chrome, chạy `pnpm exec playwright install chromium` sau khi cài dependency. Các lệnh `pnpm dev`, `pnpm build` và `npm run check` tự dựng lại khi thiếu GLB hoặc mã dựng mới hơn. Để tạo lại toàn bộ tệp, chạy `node apps/web/tools/bake-models.mjs`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -39,12 +39,13 @@ Mở **Đèn LED nhấp nháy → Nhà kính IoT → Cấp nguồn** để thử
 
 ## Kiểm tra và build
 
+Chạy riêng `pnpm models:check` để kiểm tra GLB và WebGL 2. Lệnh `pnpm build` tự chạy bước này trước khi đóng gói. Trình duyệt và máy chủ kiểm tra trên máy tự đóng sau khi chạy. Xem [quy tắc thêm linh kiện](AGENTS.md) và [kết quả kiểm tra](docs/evidence/M04.md).
+
 ```sh
 npm run check
 pnpm lint
 pnpm typecheck
 pnpm build
-pnpm exec playwright install chromium
 pnpm e2e
 pnpm --filter @iotlab/web preview
 ```

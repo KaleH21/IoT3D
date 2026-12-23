@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/bake-models.mjs --ensure && vite",
-    "build": "node tools/bake-models.mjs --ensure && vite build",
+    "models:check": "node tools/bake-models.mjs --ensure && node tools/check-models.mjs",
+    "build": "pnpm run models:check && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

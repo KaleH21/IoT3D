@@ -21,6 +21,15 @@ Luôn đọc [prompt sản phẩm](PROMPT_IOTLAB_3D.md), [trạng thái](STATUS.
 
 ## Mô hình 3D của linh kiện
 
+**Bắt buộc với mọi linh kiện mới và mọi biến thể nâng cấp**. Phải có GLB 2.0 ở cả ba mức chi tiết và phải hiển thị, chọn, nối dây được trong cảnh WebGL 2 của ứng dụng với các chân áp dụng. Không thay GLB bằng ảnh, khối đại diện, mô hình dự phòng hoặc chỉ vẽ bằng code. Hình học tham số phải xuất được thành GLB. Quy tắc áp dụng cả khi linh kiện mới chỉ có trên một bàn thực hành.
+
+1. Khai báo ID và phiên bản trong catalog, tích hợp vào kho web, bộ dựng và luồng tải thực tế. Sinh `apps/web/src/models/<model>-{0,1,2}.glb` bằng `apps/web/tools/bake-models.mjs`. Lưu mã dựng và nguồn hợp lệ, giữ GLB sinh cục bộ theo quy ước Git của dự án.
+2. Chạy `npm run check`, `pnpm lint`, `pnpm typecheck` và `pnpm build`. Build phải qua kiểm tra GLB và render WebGL 2. Có thể chạy riêng `pnpm models:check`. Không bỏ qua kiểm tra do thiếu trình duyệt, GPU, tệp hoặc lỗi tải. Nếu chưa kiểm chứng được, ghi rõ và giữ việc mở.
+3. Bổ sung E2E cho linh kiện mới trên bàn thật của ứng dụng. Thử thêm, kéo, chọn chân, bàn phím, đổi góc và LOD, nối/rút dây, lưu và mở lại. Kiểm tra console, vật liệu, texture, kích thước mm, từng điểm nối và kết quả điện ở mọi góc. Kiểm tra thiếu hoặc mất WebGL theo [tiêu chí nghiệm thu](docs/acceptance.md).
+4. Đo cảnh nhiều linh kiện, thời gian khung hình, draw call và tài nguyên sau khi đóng mở nhiều lần. Ghi lệnh, GPU, kết quả và giới hạn vào phiếu bằng chứng. Vẽ được điểm ảnh không tự chứng minh đúng ngoại hình, vị trí chân, hành vi hoặc không rò rỉ bộ nhớ.
+
+Ba ngoại lệ **chỉ áp dụng cho ID cũ** là `jumper` (dây WebGL động), `button-virtual` (nút logic WebGL) và `usb-power` (điều khiển nguồn). Không tự mở rộng danh sách này, kể cả khi đặt tên mới có chữ “ảo”.
+
 Khi tạo linh kiện mới hoặc nâng cấp linh kiện hiện có, bắt buộc thực hiện các bước sau cho từng linh kiện.
 
 1. Tra cứu trên web theo tên, mã sản phẩm và phiên bản để xác định đúng biến thể cần dựng.

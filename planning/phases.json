@@ -83,6 +83,7 @@
       "status": "doing",
       "additionalGlbFamilies": ["esp32-devkitc-v4-wroom32e", "breadboard-mini", "omron-b3f-1000", "led-red", "resistor", "fan"],
       "generator": "apps/web/tools/bake-models.mjs",
+      "webglCheck": "apps/web/tools/check-models.mjs",
       "profiles": "packages/scene-3d/quality.ts",
       "test": "tests/e2e/reference-parts.spec.ts"
     }

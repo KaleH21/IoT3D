@@ -19,6 +19,10 @@
 
 ## Lịch sử phiên
 
+### 23/12/2026 · M04.1 · Kiểm tra GLB và WebGL 2 khi build
+
+Đã ghi quy tắc vào [AGENTS.md](AGENTS.md). Chạy `pnpm models:check` để kiểm tra riêng hoặc `pnpm build` để kiểm tra trước khi đóng gói. [Kết quả trên Iris Xe](docs/evidence/M04.md) gồm 57 mô hình, 171 GLB và 513 lượt vẽ. M04.1 vẫn đang làm vì ngoại hình, chân và hành vi phải được đối chiếu theo từng biến thể.
+
 ### 23/12/2026 · C05-1 · DHT11 bốn chân
 
 Thử **DHT11 và màn hình OLED** trong Dự án mẫu. [Nguồn, ảnh và giới hạn](docs/evidence/M05.md). Đã ánh xạ 57/146 ID, C05 đang làm. Tiếp theo xác minh ảnh mặt sau đúng lô DHT11, kiểm tra khả năng cắm bốn chân trên breadboard và đối chiếu DS18B20 dạng TO-92 trước khi thêm mô phỏng 1-Wire. Giữ dự án chạy cục bộ.
