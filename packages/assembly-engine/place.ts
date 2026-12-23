@@ -47,10 +47,11 @@ function snapRigid(p:Lab,part:Part,position:Point) {
   const pins=spec(part).pins.map(pin=>pin.id)
   if(pins.some(pin=>occupied.has(part.id+'.'+pin)))return
   const holes:{id:string,x:number,z:number,strip:string}[]=[]
+  const [wide,deep]=hardwareFor(part.type)!.body,reach=Math.hypot(wide,deep)/2+4
   for(const base of p.parts.filter(a=>isPlate(a.type)))spec(base).internalGroups.forEach((group,i)=>{
     for(const pin of group){
       const [x,,z]=world(base,local(base.type,pin))
-      if(Math.hypot(x-position[0],z-position[2])<14)holes.push({id:base.id+'.'+pin,x,z,strip:base.id+i})
+      if(Math.hypot(x-position[0],z-position[2])<reach)holes.push({id:base.id+'.'+pin,x,z,strip:base.id+i})
     }
   })
   let best=1.9
@@ -200,6 +201,7 @@ export function removePart(p:Lab,item:Part) {
   const has=(id:string)=>id.startsWith(item.id+'.')
   const next=structuredClone(p)
   if(p.meter&&[p.meter.positive,p.meter.ground,p.meter.probe].some(has))delete next.meter
+  if(next.tools)next.tools.channels=next.tools.channels.filter(pin=>!has(pin))
   for(const a of next.parts){
     if(isPlate(item.type) && p.insertions.some(([lead,hole])=>has(hole)&&lead.startsWith(a.id+'.')))
     {

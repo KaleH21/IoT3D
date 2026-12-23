@@ -1,0 +1,80 @@
+import {chromium,expect} from '@playwright/test'
+import assert from 'node:assert/strict'
+
+const browser=await chromium.launch({channel:process.env.IOTLAB_BROWSER||'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+  const page=await browser.newPage({viewport:{width:1366,height:768}})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
+  await page.goto(process.argv[2]||'http://127.0.0.1:4173')
+  await page.locator('[data-lesson="gate"]').getByText('Tự lắp').click()
+  const side=page.locator('.left')
+  const input=side.getByLabel('Tìm linh kiện')
+  const group=side.getByLabel('Nhóm linh kiện')
+  const support=side.getByLabel('Mức hỗ trợ')
+  const pager=side.getByLabel('Trang linh kiện',{exact:true})
+  const button=name=>side.getByRole('button',{name,exact:true})
+  const next=button('Trang sau'),prev=button('Trang trước')
+  const cards=side.locator('.cards > *')
+  const capture=name=>side.screenshot({path:'docs/evidence/sidebar-'+name+'.png'})
+  async function fits(){
+    for(const selector of ['.left','.stockResults','.cards','.search'])
+      assert.ok(await page.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth),selector)
+  }
+  await expect(prev).toBeDisabled()
+  await expect(cards).toHaveCount(8)
+  await capture('desktop')
+  const pages=await pager.locator('option').count()
+  const items=[]
+  for(let i=1;i<=pages;i++){
+    await expect(pager).toHaveValue(String(i))
+    await fits()
+    assert.equal(await side.locator('.stockResults').evaluate(el=>el.scrollTop),0)
+    items.push(...await cards.allTextContents())
+    if(i<pages){
+      await side.locator('.stockResults').evaluate(el=>el.scrollTop=el.scrollHeight)
+      await next.click()
+    }
+  }
+  assert.equal(new Set(items).size,items.length)
+  await expect(side.locator('.stockSummary')).toContainText('/ '+items.length+' linh kiện')
+  await expect(next).toBeDisabled()
+  await prev.click()
+  await expect(pager).toHaveValue(String(pages-1))
+  await pager.selectOption('2')
+  await input.fill('dien tro')
+  await expect(side.getByTitle('Lý thuyết Điện trở')).toBeVisible()
+  await expect(pager).toHaveCount(0)
+  await input.press('Escape')
+  await expect(input).toBeFocused()
+  await expect(pager).toHaveValue('1')
+  await next.click()
+  await group.selectOption({label:'Nguồn'})
+  await expect(prev).toBeDisabled()
+  await support.selectOption('connect')
+  await expect(side.getByText('Không tìm thấy linh kiện.')).toBeVisible()
+  await button('Đặt lại').click()
+  await expect(group).toHaveValue('')
+  await expect(support).toHaveValue('')
+  await input.fill('diode')
+  await capture('search')
+  await button('Xóa từ khóa').click()
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('')
+  for(const [width,height] of [[1024,768],[320,640],[844,390],[390,844]]){
+    await page.setViewportSize({width,height})
+    if(width<=940)await page.locator('nav').getByText('Linh kiện').click()
+    await input.fill('Transistor PNP 2N3906')
+    await fits()
+    await button('Xóa từ khóa').click()
+    await fits()
+  }
+  await next.click()
+  await expect(pager).toHaveValue('2')
+  await capture('mobile')
+  await page.locator('nav').getByText('Bàn 3D').click()
+  await expect(side).toBeHidden()
+  assert.deepEqual(errors,[])
+  console.log({pages,items:items.length,errors})
+}finally{await browser.close()}

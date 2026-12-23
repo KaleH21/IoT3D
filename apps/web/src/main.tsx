@@ -12,6 +12,7 @@ import { CircuitBoard, Undo2, Redo2, Play, Square, Pause, StepForward, RotateCw,
 import { blankProject,board,plate,isPlate,isLeaded,spec,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
 import {blinkProject,dualAdcProject} from '../../../packages/learning-engine/projects'
 import dualAdcSource from '../../../examples/dual-adc/main.py?raw'
+import {gateProject,timerProject,shiftProject,busProject} from '../../../packages/circuit/icSamples'
 import {dividerProject,shifterProject,dividerModuleProject,fuseProject,chargeProject,sensorProject,rectifierProject,transistorProject,isolationProject,batteryProject,buckProject,measurable,stateLabels} from '../../../packages/circuit/meter'
 import { circuit } from '../../../packages/circuit/digital'
 import python from '../../../examples/blink/main.py?raw'
@@ -56,6 +57,7 @@ type Saved = {id:string,design:Lab,updated?:number,thumbnail?:string}
 const table=db.table<Saved>('projects')
 const names:Record<string,string>={...Object.fromEntries([...training,...hardware].map(m=>[m.type,m.title])),[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở',[tactileButton]:'Omron B3F-1000',[virtualButton]:'Nút nhấn ảo'}
 const colors=['#ed8731','#21242e','#d83845','#00947a','#3f7acb','#9456ca']
+const cardLevels:Record<Support,string>={simulate:'Mô phỏng',connect:'Đấu nối',view:'Chỉ xem'}
 const uid=()=> 'p'+crypto.randomUUID().slice(0,8)
 const template=(source:string)=>source.replaceAll('\r\n','\n')
 const languages = {
@@ -78,6 +80,10 @@ const projectSamples = [
   {id:'isolation',title:'Cách ly quang hai nguồn',kind:'circuit',description:'LED và ngõ ra dùng hai nguồn riêng, không nối GND.',design:isolationProject},
   {id:'battery',title:'Nguồn 3,3 V từ pin LiPo',kind:'circuit',description:'Pin qua mạch tăng áp rồi ổn áp. Đổi mức pin và tải.',design:batteryProject},
   {id:'buck',title:'Hạ áp LM2596S',kind:'circuit',description:'Đổi điện áp vào và điện áp ra, so dòng hai phía.',design:buckProject},
+  {id:'gates',title:'Bảng chân trị 74HC00',kind:'circuit',description:'Gạt hai công tắc và so đèn với bảng chân trị NAND.',design:gateProject},
+  {id:'timer',title:'Nhấp nháy với NE555',kind:'circuit',description:'Xem chu kỳ trên máy hiện sóng rồi đổi điện trở.',design:timerProject},
+  {id:'shift',title:'Đèn chạy với 74HC595',kind:'circuit',description:'ESP32 đẩy 8 bit qua ba dây để điều khiển bốn đèn.',design:shiftProject},
+  {id:'bus',title:'I²C với ADS1115 và PCF8574',kind:'circuit',description:'Đọc điện áp chiết áp và bật đèn qua cùng một bus.',design:busProject},
   {id:'pair',title:'Hai LED độc lập',kind:'circuit',description:'Điều khiển hai nhánh GPIO25 và GPIO26 bằng hàm show().',design:():Lab=>{
     const q=demo()
     q.title='Hai LED độc lập'
@@ -161,6 +167,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   function goToPage(page:number){
     setStockPage(page)
     results.current?.scrollTo(0,0)
+    results.current?.parentElement?.scrollTo(0,0)
   }
   function changeSearch(value:string){
     query(value)
@@ -567,23 +574,23 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
           </select>
         </div>
         <div className="stockSummary">
-          <small role="status">{visibleStock.length?offset+1+'–'+(offset+pageItems.length)+' / '+visibleStock.length:'0'} linh kiện</small>
+          <small aria-live="polite" aria-atomic="true">{pageCount>1?offset+1+'–'+(offset+pageItems.length)+' / ':''}{visibleStock.length} linh kiện</small>
           {(search||group||support)&&<button onClick={()=>{setGroup('');setSupport('');clearSearch()}}>Đặt lại</button>}
         </div>
         <div className="stockResults" ref={results}>
-        <div className="cards">{pageItems.map(({id:type,title,level})=>{
-          if(type==='jumper')return <button key={type} className="stockTool" aria-pressed={jumper} onClick={()=>{connections();from('');useJumper(!jumper)}}><Cable/><span>{title}<small className="supportLevel">{supportLabels[level]}</small></span></button>
-          if(type==='usb-power')return <button key={type} className="stockTool" onClick={()=>{connections();if(!esp)tell('Thêm ESP32 trước khi bật nguồn USB ảo.')}}><Power/><span>{title}<small className="supportLevel">{supportLabels[level]}</small></span></button>
-          if(!Object.hasOwn(names,type))return <button key={type} className="stockTool" onClick={()=>addSignal(type)}><Plus/><span>{title}<small className="supportLevel">{supportLabels[level]} · Bàn tín hiệu</small></span></button>
-          return <LibraryCard key={type} type={type} title={title} existingBoard={type===board&&!!esp} level={supportLabels[level]}
-            info={()=>{theory(type);if(type==='resistor')setOhm({})}} add={()=>add(type)} preview={point=>preview(type,point)}
-            drag={()=>{dragId.current=uid();panel('Bàn 3D')}} drop={(x,y)=>drop(type,x,y)}/>
-        })}</div>
-        {!visibleStock.length?<p className="stockEmpty">Không tìm thấy linh kiện.</p>:
-          <small className="dragHelp">Kéo vào bàn hoặc bấm + để thêm.</small>}
-        <h3>Trên bàn <small>{p.parts.length}</small></h3>
-        {p.parts.map(a=><button key={a.id} className={'row '+(item?.id===a.id?'active':'')} onClick={()=>theory(a.type,a)}>
-          <PartIcon type={a.type} ohms={a.ohms}/>{names[a.type]} {a.ohms?a.ohms+' Ω':''}<small>{a.id}</small></button>)}
+          <div className="cards">{pageItems.map(({id:type,title,level})=>{
+            if(type==='jumper')return <button key={type} className="stockTool" aria-pressed={jumper} onClick={()=>{connections();from('');useJumper(!jumper)}}><Cable/><span>{title}<small className="supportLevel">{cardLevels[level]}</small></span></button>
+            if(type==='usb-power')return <button key={type} className="stockTool" onClick={()=>{connections();if(!esp)tell('Thêm ESP32 trước khi bật nguồn USB ảo.')}}><Power/><span>{title}<small className="supportLevel">{cardLevels[level]}</small></span></button>
+            if(!Object.hasOwn(names,type))return <button key={type} className="stockTool" onClick={()=>addSignal(type)}><Plus/><span>{title}<small className="supportLevel">{cardLevels[level]} · Bàn tín hiệu</small></span></button>
+            return <LibraryCard key={type} type={type} title={title} existingBoard={type===board&&!!esp} level={cardLevels[level]}
+              info={()=>{theory(type);if(type==='resistor')setOhm({})}} add={()=>add(type)} preview={point=>preview(type,point)}
+              drag={()=>{dragId.current=uid();panel('Bàn 3D')}} drop={(x,y)=>drop(type,x,y)}/>
+          })}</div>
+          {!visibleStock.length?<p className="stockEmpty">Không tìm thấy linh kiện.</p>:
+            <small className="dragHelp">Kéo vào bàn hoặc bấm + để thêm.</small>}
+          <h3>Trên bàn <small>{p.parts.length}</small></h3>
+          {p.parts.map(a=><button key={a.id} className={'row '+(item?.id===a.id?'active':'')} onClick={()=>theory(a.type,a)}>
+            <PartIcon type={a.type} ohms={a.ohms}/>{names[a.type]} {a.ohms?a.ohms+' Ω':''}<small>{a.id}</small></button>)}
         </div>
         {pageCount>1&&<div className="stockPages" role="navigation" aria-label="Phân trang linh kiện">
           <button aria-label="Trang trước" disabled={stockPage===1} onClick={()=>goToPage(stockPage-1)}><ChevronLeft/></button>

@@ -27,3 +27,14 @@
 .dc :is(th,td):nth-child(n+3){text-align:right}
 .dc [role=alert]{color:#992f13;border-left:4px solid #d9512a}
 @media(max-width:760px){.dc-grid{display:block;padding:0 8px;margin:12px auto}.dc form,.dc section{padding:14px}.dc table{font-size:13px}}
+.dc-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.dc-tools label{display:grid;gap:4px;font-size:12px}
+.dc-tools select,.dc-tools input:not([type=checkbox]){width:100%;min-width:0}
+.dc-lcd{display:block;margin:8px 0;padding:14px 18px;border-radius:8px;background:#c9d6c2;color:#1c2b1a;font:600 28px/1.2 ui-monospace,monospace}
+.dc-channels{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.dc .dc-scope{display:block;width:100%;height:auto;aspect-ratio:600/240;background:#0e2230;border-radius:8px;margin:8px 0}
+.dc-scope path{stroke:#ffffff1f;fill:none;vector-effect:non-scaling-stroke}
+.dc-scope .zero{stroke:#ffffff66;stroke-dasharray:4 4}
+.dc-scope .trace{stroke:inherit;stroke-width:2}
+.dc-scope polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.dc table i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}

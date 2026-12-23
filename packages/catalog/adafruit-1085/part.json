@@ -1,0 +1,49 @@
+{
+  "type": "adafruit-1085",
+  "version": 1,
+  "family": "ads1115",
+  "title": "Bo ADS1115 · ADC 16 bit I²C",
+  "pins": [
+    {
+      "id": "VDD",
+      "label": "VDD · 2 đến 5,5 V"
+    },
+    {
+      "id": "GND",
+      "label": "GND"
+    },
+    {
+      "id": "SCL",
+      "label": "SCL"
+    },
+    {
+      "id": "SDA",
+      "label": "SDA"
+    },
+    {
+      "id": "ADDR",
+      "label": "ADDR · chọn địa chỉ"
+    },
+    {
+      "id": "ALRT",
+      "label": "ALRT · chưa mô phỏng"
+    },
+    {
+      "id": "AIN0",
+      "label": "AIN0"
+    },
+    {
+      "id": "AIN1",
+      "label": "AIN1"
+    },
+    {
+      "id": "AIN2",
+      "label": "AIN2"
+    },
+    {
+      "id": "AIN3",
+      "label": "AIN3"
+    }
+  ],
+  "internalGroups": []
+}

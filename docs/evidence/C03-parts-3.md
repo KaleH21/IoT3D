@@ -45,7 +45,7 @@ Chín linh kiện nhiều chân cắm được lên bảng mini và BB830, gồm
 - Mạch thứ hai có pin riêng được gán mốc 0 V tại cực âm của pin đó. Bảng đo ghi rõ mạch nào đang cách ly.
 - Kẹp Cực dương vào cực P của pin thì ô Điện áp không dùng tới.
 - Mức pin là điều kiện do người học đặt, không tự giảm theo thời gian.
-- Mười một linh kiện này chưa mô phỏng cùng ESP32. Bàn điện hiện ghi chú.
+- Mười một linh kiện này khi làm lô này chưa mô phỏng cùng ESP32. Bàn điện hiện ghi chú. Từ [C04](C04.md), linh kiện có mã đã chạy cùng ESP32 qua bộ giải ghép.
 
 ## Kiểm tra
 

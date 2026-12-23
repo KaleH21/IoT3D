@@ -434,5 +434,174 @@
       ]
     ],
     "version": 1
+  },
+  "ti-sn74hc00n": {
+    "title": "TI SN74HC00N · Bốn cổng NAND",
+    "concept": "Ngõ ra chỉ bằng 0 khi cả hai đầu vào bằng 1.",
+    "pins": "Rãnh khuyết và chấm tròn ở đầu có chân 1. Chân 1 nằm bên trái, đếm xuống rồi vòng lên bên phải. Cắm bắc qua rãnh breadboard. VCC là chân 14, GND là chân 7. Nguồn 2 đến 6 V.",
+    "tryIt": "Mở mẫu Bảng chân trị 74HC00, thử bốn vị trí của s1 và s2. Ghi lại bảng và so với quy tắc trên. Đầu vào để hở sẽ có cảnh báo.",
+    "sources": [
+      [
+        "TI · SN74HC00",
+        "https://www.ti.com/lit/ds/symlink/sn74hc00.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-sn74hc08n": {
+    "title": "TI SN74HC08N · Bốn cổng AND",
+    "concept": "Ngõ ra chỉ bằng 1 khi cả hai đầu vào bằng 1.",
+    "pins": "Rãnh khuyết và chấm tròn ở đầu có chân 1. Chân 1 nằm bên trái, đếm xuống rồi vòng lên bên phải. Cắm bắc qua rãnh breadboard. VCC là chân 14, GND là chân 7. Nguồn 2 đến 6 V.",
+    "tryIt": "Mở mẫu Bảng chân trị 74HC00, thử bốn vị trí của s1 và s2. Thay u1 bằng IC này ở cùng vị trí, sơ đồ chân giống nhau. Đầu vào để hở sẽ có cảnh báo.",
+    "sources": [
+      [
+        "TI · SN74HC08",
+        "https://www.ti.com/lit/ds/symlink/sn74hc08.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-sn74hc32n": {
+    "title": "TI SN74HC32N · Bốn cổng OR",
+    "concept": "Ngõ ra bằng 1 khi có ít nhất một đầu vào bằng 1.",
+    "pins": "Rãnh khuyết và chấm tròn ở đầu có chân 1. Chân 1 nằm bên trái, đếm xuống rồi vòng lên bên phải. Cắm bắc qua rãnh breadboard. VCC là chân 14, GND là chân 7. Nguồn 2 đến 6 V.",
+    "tryIt": "Mở mẫu Bảng chân trị 74HC00, thử bốn vị trí của s1 và s2. Thay u1 bằng IC này ở cùng vị trí, sơ đồ chân giống nhau. Đầu vào để hở sẽ có cảnh báo.",
+    "sources": [
+      [
+        "TI · SN74HC32",
+        "https://www.ti.com/lit/ds/symlink/sn74hc32.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-sn74hc86n": {
+    "title": "TI SN74HC86N · Bốn cổng XOR",
+    "concept": "Ngõ ra bằng 1 khi hai đầu vào khác nhau.",
+    "pins": "Rãnh khuyết và chấm tròn ở đầu có chân 1. Chân 1 nằm bên trái, đếm xuống rồi vòng lên bên phải. Cắm bắc qua rãnh breadboard. VCC là chân 14, GND là chân 7. Nguồn 2 đến 6 V.",
+    "tryIt": "Mở mẫu Bảng chân trị 74HC00, thử bốn vị trí của s1 và s2. Thay u1 bằng IC này ở cùng vị trí, sơ đồ chân giống nhau. Đầu vào để hở sẽ có cảnh báo.",
+    "sources": [
+      [
+        "TI · SN74HC86",
+        "https://www.ti.com/lit/ds/symlink/sn74hc86.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-sn74hc04n": {
+    "title": "TI SN74HC04N · Sáu cổng NOT",
+    "concept": "Ngõ ra luôn ngược với đầu vào.",
+    "pins": "Rãnh khuyết và chấm tròn ở đầu có chân 1. Chân 1 nằm bên trái, đếm xuống rồi vòng lên bên phải. Cắm bắc qua rãnh breadboard. Mỗi cổng có hai chân cạnh nhau A và Y. VCC là chân 14, GND là chân 7.",
+    "tryIt": "Nối 1A vào GND, đo 1Y được VCC. Nối 1Y ngược về 1A thì lab báo OSCILLATION vì mức không thể ổn định.",
+    "sources": [
+      [
+        "TI · SN74HC04",
+        "https://www.ti.com/lit/ds/symlink/sn74hc04.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-sn74hc595n": {
+    "title": "TI SN74HC595N · Dịch ra 8 bit",
+    "concept": "Nhận từng bit qua SER, rồi đưa cả 8 bit ra cùng lúc khi có xung chốt.",
+    "pins": "SRCLK dịch bit, RCLK chốt ra ngõ, OE mức thấp mở ngõ ra, SRCLR mức cao để không xóa. Bit gửi đầu tiên đi tới QH.",
+    "tryIt": "Mở mẫu Đèn chạy với 74HC595 và chạy. Đảo chiều vòng lặp for để thấy thứ tự bit đổi. Bỏ xung latch thì đèn đứng yên.",
+    "sources": [
+      [
+        "TI · SN74HC595",
+        "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-sn74hc165n": {
+    "title": "TI SN74HC165N · Dịch vào 8 bit",
+    "concept": "Đọc 8 đầu vào cùng lúc rồi gửi từng bit về ESP32.",
+    "pins": "SH/LD mức thấp để nạp A đến H, mức cao để dịch. QH ra bit H trước. CLK INH nối GND. Chỉ đổi CLK INH khi CLK đang cao.",
+    "tryIt": "Nối A đến H lên 3V3 hoặc GND. Kéo SH/LD xuống rồi lên, đọc QH, tạo xung CLK, lặp 8 lần.",
+    "sources": [
+      [
+        "TI · SN74HC165",
+        "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-pcf8574n": {
+    "title": "TI PCF8574N · Mở rộng 8 chân",
+    "concept": "Thêm 8 chân vào ra qua hai dây I²C.",
+    "pins": "Địa chỉ từ 0x20, cộng thêm theo A0, A1, A2. Mức cao chỉ kéo yếu nên LED nối từ nguồn vào chân P. SDA và SCL cần điện trở kéo lên.",
+    "tryIt": "Mở mẫu I²C với ADS1115 và PCF8574. Nối A0 lên 3V3 và sửa địa chỉ thành 0x21. Hai IC cùng địa chỉ sẽ báo lỗi.",
+    "sources": [
+      [
+        "TI · PCF8574",
+        "https://www.ti.com/lit/ds/symlink/pcf8574.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "microchip-mcp23017sp": {
+    "title": "Microchip MCP23017 · Mở rộng 16 chân",
+    "concept": "Thêm 16 chân có hướng, điện trở kéo lên và ngõ ra đẩy kéo qua I²C.",
+    "pins": "Địa chỉ từ 0x20 theo A0, A1, A2. RESET nối lên nguồn. IODIR 0x00 và 0x01 chọn hướng, OLAT 0x14 và 0x15 đặt ngõ ra, GPIO 0x12 và 0x13 đọc vào.",
+    "tryIt": "Ghi 0xFE vào IODIRA rồi 0x01 vào GPIOA để bật GPA0. Thanh ghi ngắt chưa mô phỏng và sẽ báo lỗi.",
+    "sources": [
+      [
+        "Microchip · MCP23017",
+        "https://cdn-shop.adafruit.com/datasheets/mcp23017.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "adafruit-1085": {
+    "title": "Adafruit 1085 · ADC ADS1115",
+    "concept": "Đo điện áp với 16 bit và gửi về qua I²C.",
+    "pins": "Bo có sẵn điện trở kéo lên 10 kΩ. ADDR để trống là 0x48, nối VDD là 0x49. Bo kéo ADDR xuống bằng 10 kΩ, nên nối ADDR vào SDA cần thêm điện trở kéo lên khoảng 2,2 kΩ.",
+    "tryIt": "Mở mẫu I²C với ADS1115 và PCF8574. Vặn v1 và xem Monitor. Đổi 0xc3 thành 0xc5 để dùng thang 2,048 V, điện áp cao hơn sẽ chạm trần.",
+    "sources": [
+      [
+        "Adafruit · tệp PCB",
+        "https://github.com/adafruit/ADS1X15-Breakout-Board-PCBs/blob/master/Adafruit_ADS1115_16Bit_I2C_ADC.brd"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-ne555p": {
+    "title": "TI NE555P · Định thời",
+    "concept": "So điện áp tụ với 1/3 và 2/3 nguồn để bật tắt ngõ ra.",
+    "pins": "Rãnh khuyết và chấm tròn ở đầu có chân 1. Chân 1 nằm bên trái, đếm xuống rồi vòng lên bên phải. Cắm bắc qua rãnh breadboard. TRIG chân 2, OUT chân 3, RESET chân 4, THRES chân 6, DISCH chân 7. Nguồn 4,5 đến 16 V nên không chạy ở 3,3 V.",
+    "tryIt": "Mở mẫu Nhấp nháy với NE555, bấm Ghi đủ 1000 mẫu. Chu kỳ gần 0,693 × (r1 + 2 × r2) × C, khoảng 7,2 ms. Đổi r2 và đo lại.",
+    "sources": [
+      [
+        "TI · NE555",
+        "https://www.ti.com/lit/ds/symlink/ne555.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-lm358p": {
+    "title": "TI LM358P · Khuếch đại thuật toán",
+    "concept": "Khuếch đại chênh lệch giữa hai đầu vào. Điện trở hồi tiếp quyết định độ lợi.",
+    "pins": "Rãnh khuyết và chấm tròn ở đầu có chân 1. Chân 1 nằm bên trái, đếm xuống rồi vòng lên bên phải. Cắm bắc qua rãnh breadboard. V+ là chân 8, V− là chân 4. Ngõ ra cao nhất thấp hơn V+ khoảng 1,5 V.",
+    "tryIt": "Nối 1 IN− với hai điện trở tới OUT1 và GND, đưa điện áp nhỏ vào IN1+. Độ lợi bằng 1 cộng tỷ số hai điện trở. Tăng đầu vào để thấy ngõ ra chạm trần.",
+    "sources": [
+      [
+        "TI · LM358",
+        "https://www.ti.com/lit/ds/symlink/lm358.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "ti-lm393p": {
+    "title": "TI LM393P · Bộ so sánh",
+    "concept": "Cho biết điện áp nào lớn hơn.",
+    "pins": "Rãnh khuyết và chấm tròn ở đầu có chân 1. Chân 1 nằm bên trái, đếm xuống rồi vòng lên bên phải. Cắm bắc qua rãnh breadboard. Ngõ ra chỉ kéo xuống GND nên cần điện trở kéo lên. V+ là chân 8, GND là chân 4.",
+    "tryIt": "Đưa mốc từ hai điện trở vào IN1−, đưa chiết áp vào IN1+, kéo OUT1 lên bằng 4,7 kΩ. Vặn chiết áp qua mốc và xem ngõ ra đổi.",
+    "sources": [
+      [
+        "TI · LM393",
+        "https://www.ti.com/lit/ds/symlink/lm393.pdf"
+      ]
+    ],
+    "version": 1
   }
 }

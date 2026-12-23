@@ -1,0 +1,73 @@
+{
+  "type": "ti-sn74hc165n",
+  "version": 1,
+  "family": "74hc165",
+  "title": "IC 74HC165 · dịch vào 8 bit",
+  "pins": [
+    {
+      "id": "SHLD",
+      "label": "Chân 1 · SH/LD · mức thấp nạp song song"
+    },
+    {
+      "id": "CLK",
+      "label": "Chân 2 · CLK · xung dịch"
+    },
+    {
+      "id": "E",
+      "label": "Chân 3 · E"
+    },
+    {
+      "id": "F",
+      "label": "Chân 4 · F"
+    },
+    {
+      "id": "G",
+      "label": "Chân 5 · G"
+    },
+    {
+      "id": "H",
+      "label": "Chân 6 · H"
+    },
+    {
+      "id": "QHN",
+      "label": "Chân 7 · QH đảo"
+    },
+    {
+      "id": "GND",
+      "label": "Chân 8 · GND"
+    },
+    {
+      "id": "QH",
+      "label": "Chân 9 · QH · nối tiếp ra"
+    },
+    {
+      "id": "SER",
+      "label": "Chân 10 · SER · nối tiếp vào"
+    },
+    {
+      "id": "A",
+      "label": "Chân 11 · A"
+    },
+    {
+      "id": "B",
+      "label": "Chân 12 · B"
+    },
+    {
+      "id": "C",
+      "label": "Chân 13 · C"
+    },
+    {
+      "id": "D",
+      "label": "Chân 14 · D"
+    },
+    {
+      "id": "CLKINH",
+      "label": "Chân 15 · CLK INH · mức cao khóa xung"
+    },
+    {
+      "id": "VCC",
+      "label": "Chân 16 · VCC · nguồn 2 đến 6 V"
+    }
+  ],
+  "internalGroups": []
+}

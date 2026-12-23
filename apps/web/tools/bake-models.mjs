@@ -26,7 +26,10 @@ const labels={
   // Bodies marked straight on the moulding, without the printed frame.
   'onsemi-p2n2222a':['#1b1c1f','#c3c7cb','P2N2','222A'],'onsemi-2n3906':['#1b1c1f','#c3c7cb','2N','3906'],
   'infineon-irlz44n':['#1b1c1f','#c3c7cb','IRLZ44N'],'onsemi-fqp27p06':['#1b1c1f','#c3c7cb','FQP27P06'],
-  'st-ld1117v33':['#1b1c1f','#c3c7cb','LD1117V33'],'sharp-pc817x':['#1b1c1f','#c3c7cb','PC817']
+  'st-ld1117v33':['#1b1c1f','#c3c7cb','LD1117V33'],'sharp-pc817x':['#1b1c1f','#c3c7cb','PC817'],
+  ...Object.fromEntries([['ti-sn74hc00n','SN74HC00N'],['ti-sn74hc04n','SN74HC04N'],['ti-sn74hc08n','SN74HC08N'],['ti-sn74hc32n','SN74HC32N'],
+    ['ti-sn74hc86n','SN74HC86N'],['ti-sn74hc595n','SN74HC595N'],['ti-sn74hc165n','SN74HC165N'],['ti-pcf8574n','PCF8574N'],
+    ['microchip-mcp23017sp','MCP23017'],['ti-ne555p','NE555P'],['ti-lm358p','LM358P'],['ti-lm393p','LM393P']].map(([type,mark])=>[type,['#1b1c1f','#c3c7cb',mark]]))
 }
 // Art is baked once. Relief comes from the gradients of the ink and rim mask.
 function artwork({label,size}){
@@ -129,7 +132,10 @@ const silk={
   [buckModule]:{rim:'#c9ccc8',size:[43.6,21],corner:0,bg:'#173a7a',ink:'#fff',holes:[[-15.6,-7.9,1.5],[15.6,7.9,1.5]],
     texts:[['IN+',-20,-6.6,1.3],['IN-',-20,6.6,1.3],['OUT+',20.1,-6.8,1],['OUT-',20.1,6.8,1],['LM2596S',-6.5,8.9,1.3]]},
   [boostModule]:{size:[11.43,17.78],corner:2,bg:'#17191d',ink:'#fff',holes:[[-3.175,-6.35,1.25]],
-    texts:[['TPS',1.9,-7.3,1.25],['61023',1.7,-5.6,1.25],['Vin',-3.94,8.13,1],['GND',-1.27,8.13,.88],['5V',1.4,8.13,1],['En',3.94,8.13,1]]}
+    texts:[['TPS',1.9,-7.3,1.25],['61023',1.7,-5.6,1.25],['Vin',-3.94,8.13,1],['GND',-1.27,8.13,.88],['5V',1.4,8.13,1],['En',3.94,8.13,1]]},
+  'adafruit-1085':{size:[27.94,17.145],corner:2.54,bg:'#123f8c',ink:'#f4f6fa',holes:[[-11.43,-6.03,1.25],[11.43,-6.03,1.25]],
+    texts:[...['VDD','GND','SCL','SDA','ADDR','ALRT','A0','A1','A2','A3'].map((t,i)=>[t,-11.43+2.54*i,3.6,1.15,90]),
+      ['16Bit I2C ADC+PGA',-1.6,-7.1,1.25],['ADS1115',-2,-5.2,1.3]]}
 }
 function boardArt({rim='#d8b260',size:[w,h],corner,bg,ink,holes,texts,pads,pixels,analog}){
   const canvas=document.createElement('canvas')
@@ -183,6 +189,7 @@ function plateArt({w,h,holes,pixels}){
   return canvas.toDataURL().split(',')[1]
 }
 
+const dipType=family=>hardwareFor(family)?.pins.length>=8&&family!=='adafruit-1085'&&hardwareFor(family).plug===3.2
 function make(family,lod,atlas){
   const {add,finish}=batch()
   const fine=lod===0,mid=lod<2,n=[32,16,10][lod]
@@ -241,6 +248,28 @@ function make(family,lod,atlas){
     plate([[-w,-d],[w,-d],[w,d],[-w,d]],holes,1.5,c)
     if(mid)for(const [x,z] of holes)ring(x,1.51,z,1.08,.16,gold)
   }
+  // PDIP from its own outline: 6.35 mm body, 7.62 mm rows, notch towards -Z.
+  function dip(){
+    const {at,body:[,length]}=hardwareFor(family),low=3.65,high=7,mid2=5.3
+    const profile=[[-2.95,low],[2.95,low],[3.175,mid2],[2.95,high],[-2.95,high],[-3.175,mid2]]
+    const side=new T.Shape(profile.map(([a,b])=>new T.Vector2(a,b)))
+    add(new T.ExtrudeGeometry(side,{depth:length-.02,bevelEnabled:false}).translate(0,0,-length/2+.01),'#1b1c1f')
+    add(new T.CylinderGeometry(1.1,1.1,.03,[20,12,8][lod],1,false,-Math.PI/2,Math.PI).translate(0,high+.01,-length/2+.02),'#565a62')
+    disk(-2,high+.012,-length/2+1.5,.42,.03,'#6b7078')
+    if(mid){
+      const wide=Math.min(length-3.4,13),art=new T.PlaneGeometry(wide,wide/2>5?5:wide/2),uv=art.attributes.uv
+      for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
+      add(art.rotateX(-Math.PI/2).rotateY(-Math.PI/2).translate(.2,high+.016,.7),'white','ink')
+    }
+    for(const [x,,z] of Object.values(at)){
+      const s=Math.sign(x)
+      box(s*3.45,mid2,z,.8,.27,1.5,metal,0,'headers')
+      box(s*3.93,(mid2+3)/2,z,.24,mid2-2.75,1.5,metal,0,'headers')
+      box(s*3.93-s*.12,1.55,z,.26,3.1,.47,metal,0,'headers')
+      if(fine)box(s*3.81,.04,z,.18,.08,.3,metal,0,'headers')
+    }
+  }
+  if(dipType(family)){dip();return finish(pivot,atlas)}
   switch(family){
     case esp:{
       print(0,2.01,0,27.94,48.26)
@@ -814,6 +843,19 @@ function make(family,lod,atlas){
       for(const [x,z] of [[2.41,-2.67],[3.94,-.1],[3.94,-3.17]])chip(x,t,z,1.6,.45,.8,'#1a1b1e','z')
       for(const [x,y,z] of Object.values(hardwareFor(family).at)){
         for(const face of [y-.01,-.01])disk(x,face,z,.9,.05,gold,'headers')
+        for(const face of [y+.02,-.03])disk(x,face,z,.5,.05,dark,'headers')
+      }
+      break
+    }
+    case 'adafruit-1085':{
+      const t=1.6
+      pcb(family,t,'#0e3270')
+      box(7.62,t+.5,-.95,3,.9,3,'#1b1c1f',.12)
+      if(mid)for(const s of opposite)for(let i=-2;i<=2;i++)box(7.62+s*1.95,t+.12,-.95+i*.5,1,.16,.24,metal)
+      for(const [x,z,c,along] of [[7.62,-3.75,'#b58a55','x'],[-10.16,1.33,'#b58a55','x'],[-6.35,-1.71,'#1a1b1e','z'],[-3.81,-1.71,'#1a1b1e','z'],
+        [-1.27,-1.71,'#1a1b1e','z'],[1.27,-1.71,'#1a1b1e','z'],[-11.18,-1.71,'#4a4d54','z'],[-8.89,-1.71,'#4a4d54','z']])chip(x,t,z,2,.6,1.25,c,along)
+      for(const [x,y,z] of Object.values(hardwareFor(family).at)){
+        for(const face of [y-.01,-.01])disk(x,face,z,.89,.05,gold,'headers')
         for(const face of [y+.02,-.03])disk(x,face,z,.5,.05,dark,'headers')
       }
       break

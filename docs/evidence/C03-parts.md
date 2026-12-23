@@ -40,7 +40,7 @@
 
 - Điện áp so với tính tay trong 10⁻⁹ V, phần dư KCL không quá 10⁻¹⁰ A. Tham số MOSFET lấy từ [BSS138 trang 2](https://www.onsemi.com/pdf/datasheet/bss138-d.pdf#page=2), dùng ngưỡng điển hình và điện trở dẫn tối đa tại 4,5 V.
 - Bảng đo chỉ xét dòng ổn định, không hiện thời gian đứt cầu chì. Phép đo RC và RL không làm đứt cầu chì và có ghi chú.
-- Trên mạch ESP32, công tắc gạt, công tắc từ và cầu chì hoạt động như tiếp điểm lý tưởng. Bo USB, chuyển mức và chia áp chưa mô phỏng cùng ESP32, bàn điện hiện ghi chú.
+- Trên mạch ESP32, công tắc gạt, công tắc từ và cầu chì hoạt động như tiếp điểm lý tưởng. Bo USB, chuyển mức và chia áp khi làm lô này chưa mô phỏng cùng ESP32, bàn điện hiện ghi chú. Từ [C04](C04.md), linh kiện có mã đã chạy cùng ESP32 qua bộ giải ghép.
 
 ## Kiểm tra
 

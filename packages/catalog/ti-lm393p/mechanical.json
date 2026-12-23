@@ -1,0 +1,39 @@
+{
+  "type": "ti-lm393p",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "body": [8.1, 9.81, 7.1],
+  "plug": 3.2,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.ti.com/lit/ds/symlink/lm393.pdf#page=1",
+    "https://www.ti.com/lit/ds/symlink/lm393.pdf#page=3"
+  ],
+  "product": "TI LM393P",
+  "variant": "PDIP-8, ngõ ra cực thu hở",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm393.pdf",
+  "chip": {
+    "logic": "comparator",
+    "supply": {
+      "min": 2,
+      "max": 36
+    },
+    "gain": 10,
+    "sink": {
+      "volts": 0,
+      "ohms": 37.5
+    },
+    "headroom": 2
+  },
+  "ratings": {
+    "amps": 0.02
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/lm393.pdf#page=4",
+  "limits": [
+    "ngõ ra chỉ kéo xuống, cần điện trở kéo lên",
+    "VOL lấy 150 mV điển hình tại 4 mA",
+    "điện áp lệch và thời gian đáp ứng chưa mô phỏng"
+  ]
+}

@@ -1,3 +1,4 @@
+import type {Memory} from './chips.ts'
 // Volt, ampere, ohm, farad, henry. A positive current flows from a to b.
 type Terminals={id:string,a:string,b:string}
 export type Branch=Terminals & (
@@ -26,6 +27,7 @@ export type Sample={
   watts:Record<string,number>
   injections:Record<string,number>
   residual:number
+  memory?:Memory
 }
 export class AnalogFault extends Error{
   constructor(code:string,message:string){super(code+' · '+message)}
@@ -143,7 +145,8 @@ export function analyze(net:Network,stepUs=0,previous?:Sample):Sample{
               else matrix[row][column]+=weight
             }
           }
-          return {g:0,bias:0}
+          // Leakage alone anchors an output that nothing else holds.
+          g=e.leak?1/e.leak:0
         }
       }
       else if(e.kind==='C'){
@@ -170,7 +173,7 @@ export function analyze(net:Network,stepUs=0,previous?:Sample):Sample{
     unknown.forEach((node,i)=>voltage.set(node,x[i]))
     const delta=edges.map(e=>voltage.get(e.a)!-voltage.get(e.b)!)
     const flow=(e:Branch,i:number)=>e.kind==='valve'&&modes[i]===1?
-      e.gain*(voltage.get(e.plus)!-voltage.get(e.minus)!-e.drop):stamps[i].g*delta[i]+stamps[i].bias
+      e.gain*(voltage.get(e.plus)!-voltage.get(e.minus)!-e.drop)+stamps[i].g*delta[i]:stamps[i].g*delta[i]+stamps[i].bias
     const next=edges.map((e,i)=>e.kind==='valve'?(()=>{
       const wanted=e.gain*(voltage.get(e.plus)!-voltage.get(e.minus)!-e.drop)
       const limit=e.sat?(delta[i]-e.sat.volts)/e.sat.ohms:Infinity

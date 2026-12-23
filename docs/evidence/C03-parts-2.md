@@ -42,7 +42,7 @@ Chín họ linh kiện hai chân, gồm LED và điện trở cũ, cắm thẳng
 - Diode dùng đường thẳng giữa hai điểm. Ngoài miền dòng ghi trong hồ sơ, sai số tăng, ví dụ 1N4148 ở 1 mA thật khoảng 0,6 V nhưng mô hình cho 0,72 V.
 - Dòng rò lấy giá trị tối đa trong tài liệu và quy về điện trở. Nhờ đó ngõ ra cầu diode có mốc xác định khi cả bốn diode khóa.
 - Chưa có nguồn xoay chiều. Cầu diode thử bằng cách đổi cực nguồn DC.
-- Mười linh kiện này chưa mô phỏng cùng ESP32. Bàn điện hiện ghi chú.
+- Mười linh kiện này khi làm lô này chưa mô phỏng cùng ESP32. Bàn điện hiện ghi chú. Từ [C04](C04.md), linh kiện có mã đã chạy cùng ESP32 qua bộ giải ghép.
 
 ## Kiểm tra
 

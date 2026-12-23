@@ -19,6 +19,16 @@
 
 ## Lịch sử phiên
 
+### 23/12/2026 · C04 · IC, dụng cụ đo và ESP32 trên mạch tương tự
+
+[Phiếu C04](docs/evidence/C04.md). Thêm 13 IC, máy hiện sóng, phân tích logic, đồng hồ vạn năng và bộ phát sóng. ESP32 nay điều khiển được linh kiện C03 và C04 qua bộ giải ghép, có `machine.I2C`. Bốn mẫu mới là **Bảng chân trị 74HC00**, **Nhấp nháy với NE555**, **Đèn chạy với 74HC595**, **I²C với ADS1115 và PCF8574**. Đạt 121/121 kiểm tra lõi và 115/115 E2E.
+
+Mức L3, chưa đo mẫu thật. Tiếp theo dựng thân 3D cho bốn dụng cụ để đóng C04-1, rồi thêm I2C cho C và Arduino.
+
+### 23/12/2026 · Thanh linh kiện
+
+Kho bên trái hiển thị 8 mục mỗi trang. Chọn trang bằng mũi tên hoặc danh sách trang. Tìm kiếm trên toàn kho và lọc theo nhóm hoặc mức hỗ trợ sẽ đưa danh sách về trang đầu. Dùng phím Escape hoặc nút × để xóa từ khóa, **Đặt lại** để bỏ cả hai bộ lọc. [Ảnh và kiểm thử](docs/evidence/M04.md).
+
 ### 23/12/2026 · C03-5 đến C03-7 · Transistor, pin và nguồn
 
 [Phiếu, nguồn và đối chứng](docs/evidence/C03-parts-3.md). Thêm mười một mã và cách cắm linh kiện nhiều chân lên bảng. Bốn mẫu mới là **Transistor đóng cắt tải**, **Cách ly quang hai nguồn**, **Nguồn 3,3 V từ pin LiPo**, **Hạ áp LM2596S**. Đạt 103/103 kiểm tra lõi và 98/98 E2E.

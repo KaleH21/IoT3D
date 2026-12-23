@@ -1,0 +1,65 @@
+{
+  "type": "ti-sn74hc04n",
+  "version": 1,
+  "family": "74hc04",
+  "title": "IC 74HC04 · sáu cổng NOT",
+  "pins": [
+    {
+      "id": "1A",
+      "label": "Chân 1 · 1A"
+    },
+    {
+      "id": "1Y",
+      "label": "Chân 2 · 1Y"
+    },
+    {
+      "id": "2A",
+      "label": "Chân 3 · 2A"
+    },
+    {
+      "id": "2Y",
+      "label": "Chân 4 · 2Y"
+    },
+    {
+      "id": "3A",
+      "label": "Chân 5 · 3A"
+    },
+    {
+      "id": "3Y",
+      "label": "Chân 6 · 3Y"
+    },
+    {
+      "id": "GND",
+      "label": "Chân 7 · GND"
+    },
+    {
+      "id": "4Y",
+      "label": "Chân 8 · 4Y"
+    },
+    {
+      "id": "4A",
+      "label": "Chân 9 · 4A"
+    },
+    {
+      "id": "5Y",
+      "label": "Chân 10 · 5Y"
+    },
+    {
+      "id": "5A",
+      "label": "Chân 11 · 5A"
+    },
+    {
+      "id": "6Y",
+      "label": "Chân 12 · 6Y"
+    },
+    {
+      "id": "6A",
+      "label": "Chân 13 · 6A"
+    },
+    {
+      "id": "VCC",
+      "label": "Chân 14 · VCC · nguồn 2 đến 6 V"
+    }
+  ],
+  "internalGroups": []
+}

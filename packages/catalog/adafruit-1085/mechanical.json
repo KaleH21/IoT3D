@@ -1,0 +1,40 @@
+{
+  "type": "adafruit-1085",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Adafruit 1085",
+  "variant": "ADS1115 breakout bản đầu, hàng 10 chân",
+  "datasheet": "https://github.com/adafruit/ADS1X15-Breakout-Board-PCBs/blob/master/Adafruit_ADS1115_16Bit_I2C_ADC.brd",
+  "body": [27.94, 17.145, 2.55],
+  "license": "CC BY-SA 3.0",
+  "photos": [
+    "https://raw.githubusercontent.com/adafruit/ADS1X15-Breakout-Board-PCBs/master/assets/1085-09.jpg",
+    "https://raw.githubusercontent.com/adafruit/ADS1X15-Breakout-Board-PCBs/master/assets/image.jpg"
+  ],
+  "chip": {
+    "logic": "ads1115",
+    "supply": {
+      "min": 2,
+      "max": 5.5
+    },
+    "input": {
+      "low": 0.3,
+      "high": 0.7
+    },
+    "address": 72,
+    "busPullOhms": 10000,
+    "addressPullOhms": 10000
+  },
+  "ratings": {
+    "amps": 0.01
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/ads1115.pdf#page=4",
+  "limits": [
+    "nhiễu, sai số độ lợi và trở kháng vào của PGA chưa mô phỏng",
+    "ALERT/RDY và ngưỡng so sánh chưa mô phỏng",
+    "bo STEMMA QT đời sau có thứ tự chân khác",
+    "bus mô phỏng theo byte"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "type": "ti-lm358p",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "body": [8.1, 9.81, 7.1],
+  "plug": 3.2,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.ti.com/lit/ds/symlink/lm358.pdf#page=1",
+    "https://www.ti.com/lit/ds/symlink/lm358.pdf#page=3"
+  ],
+  "product": "TI LM358P",
+  "variant": "PDIP-8",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm358.pdf",
+  "chip": {
+    "logic": "opamp",
+    "supply": {
+      "min": 3,
+      "max": 30
+    },
+    "gain": 100,
+    "source": {
+      "volts": 1.5,
+      "ohms": 90
+    },
+    "sink": {
+      "volts": 0.02,
+      "ohms": 60
+    },
+    "headroom": 2
+  },
+  "ratings": {
+    "amps": 0.03
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/lm358.pdf#page=5",
+  "limits": [
+    "ngõ ra cao nhất thấp hơn V+ 1,5 V, chưa tính thay đổi theo tải lớn",
+    "điện áp lệch, băng thông và tốc độ thay đổi chưa mô phỏng",
+    "điện trở bão hòa ước lượng từ dòng ngắn mạch khoảng 40 mA"
+  ]
+}

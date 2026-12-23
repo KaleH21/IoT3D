@@ -1,0 +1,73 @@
+{
+  "type": "ti-pcf8574n",
+  "version": 1,
+  "family": "pcf8574",
+  "title": "IC PCF8574 · mở rộng 8 chân I²C",
+  "pins": [
+    {
+      "id": "A0",
+      "label": "Chân 1 · A0"
+    },
+    {
+      "id": "A1",
+      "label": "Chân 2 · A1"
+    },
+    {
+      "id": "A2",
+      "label": "Chân 3 · A2"
+    },
+    {
+      "id": "P0",
+      "label": "Chân 4 · P0"
+    },
+    {
+      "id": "P1",
+      "label": "Chân 5 · P1"
+    },
+    {
+      "id": "P2",
+      "label": "Chân 6 · P2"
+    },
+    {
+      "id": "P3",
+      "label": "Chân 7 · P3"
+    },
+    {
+      "id": "GND",
+      "label": "Chân 8 · GND"
+    },
+    {
+      "id": "P4",
+      "label": "Chân 9 · P4"
+    },
+    {
+      "id": "P5",
+      "label": "Chân 10 · P5"
+    },
+    {
+      "id": "P6",
+      "label": "Chân 11 · P6"
+    },
+    {
+      "id": "P7",
+      "label": "Chân 12 · P7"
+    },
+    {
+      "id": "INT",
+      "label": "Chân 13 · INT · ngắt, chưa mô phỏng"
+    },
+    {
+      "id": "SCL",
+      "label": "Chân 14 · SCL"
+    },
+    {
+      "id": "SDA",
+      "label": "Chân 15 · SDA"
+    },
+    {
+      "id": "VCC",
+      "label": "Chân 16 · VCC · 2,5 đến 6 V"
+    }
+  ],
+  "internalGroups": []
+}

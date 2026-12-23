@@ -1,0 +1,73 @@
+{
+  "type": "ti-sn74hc595n",
+  "version": 1,
+  "family": "74hc595",
+  "title": "IC 74HC595 · dịch ra 8 bit",
+  "pins": [
+    {
+      "id": "QB",
+      "label": "Chân 1 · QB"
+    },
+    {
+      "id": "QC",
+      "label": "Chân 2 · QC"
+    },
+    {
+      "id": "QD",
+      "label": "Chân 3 · QD"
+    },
+    {
+      "id": "QE",
+      "label": "Chân 4 · QE"
+    },
+    {
+      "id": "QF",
+      "label": "Chân 5 · QF"
+    },
+    {
+      "id": "QG",
+      "label": "Chân 6 · QG"
+    },
+    {
+      "id": "QH",
+      "label": "Chân 7 · QH"
+    },
+    {
+      "id": "GND",
+      "label": "Chân 8 · GND"
+    },
+    {
+      "id": "QHS",
+      "label": "Chân 9 · QH' · nối tiếp ra"
+    },
+    {
+      "id": "SRCLR",
+      "label": "Chân 10 · SRCLR · mức thấp xóa"
+    },
+    {
+      "id": "SRCLK",
+      "label": "Chân 11 · SRCLK · xung dịch"
+    },
+    {
+      "id": "RCLK",
+      "label": "Chân 12 · RCLK · xung chốt"
+    },
+    {
+      "id": "OE",
+      "label": "Chân 13 · OE · mức thấp mở ngõ ra"
+    },
+    {
+      "id": "SER",
+      "label": "Chân 14 · SER · dữ liệu vào"
+    },
+    {
+      "id": "QA",
+      "label": "Chân 15 · QA"
+    },
+    {
+      "id": "VCC",
+      "label": "Chân 16 · VCC · nguồn 2 đến 6 V"
+    }
+  ],
+  "internalGroups": []
+}

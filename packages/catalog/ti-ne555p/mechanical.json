@@ -1,0 +1,43 @@
+{
+  "type": "ti-ne555p",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "body": [8.1, 9.81, 7.1],
+  "plug": 3.2,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.ti.com/lit/ds/symlink/ne555.pdf#page=1",
+    "https://www.ti.com/lit/ds/symlink/ne555.pdf#page=3"
+  ],
+  "product": "TI NE555P",
+  "variant": "PDIP-8",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ne555.pdf",
+  "chip": {
+    "logic": "555",
+    "supply": {
+      "min": 4.5,
+      "max": 16
+    },
+    "dividerOhms": 5000,
+    "quiescentOhms": 1900,
+    "high": {
+      "drop": 1.2,
+      "ohms": 5
+    },
+    "outLowOhms": 20,
+    "dischargeOhms": 15,
+    "resetVolts": 0.7
+  },
+  "ratings": {
+    "amps": 0.2
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/ne555.pdf#page=4",
+  "limits": [
+    "ngõ ra mức cao nối qua 3,3 V điển hình tại 100 mA, nguồn 5 V",
+    "điện trở mức thấp và chân xả là ước lượng",
+    "thời điểm đổi trạng thái làm tròn theo bước mô phỏng",
+    "dòng tĩnh 3 mA quy về điện trở, chính xác quanh 5 V"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "type": "ti-pcf8574n",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "body": [8.1, 19.3, 7.1],
+  "plug": 3.2,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.ti.com/lit/ds/symlink/pcf8574.pdf#page=1",
+    "https://www.ti.com/lit/ds/symlink/pcf8574.pdf#page=3"
+  ],
+  "product": "TI PCF8574N",
+  "variant": "PDIP-16, địa chỉ 0x20 đến 0x27",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/pcf8574.pdf",
+  "chip": {
+    "logic": "pcf8574",
+    "supply": {
+      "min": 2.5,
+      "max": 6
+    },
+    "input": {
+      "low": 0.3,
+      "high": 0.7
+    },
+    "pullOhms": 50000,
+    "outLowOhms": 50,
+    "address": 32
+  },
+  "ratings": {
+    "amps": 0.025
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/pcf8574.pdf#page=4",
+  "limits": [
+    "mức cao chỉ là nguồn dòng yếu, lab dùng 50 kΩ tương ứng khoảng 100 µA tại 5 V",
+    "điện trở mức thấp 50 Ω là ước lượng từ IOL",
+    "xung kéo mạnh sau mỗi lần ghi và chân INT chưa mô phỏng",
+    "bus mô phỏng theo byte, chưa có dạng sóng SDA/SCL"
+  ]
+}

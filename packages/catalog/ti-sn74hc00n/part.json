@@ -1,0 +1,65 @@
+{
+  "type": "ti-sn74hc00n",
+  "version": 1,
+  "family": "74hc00",
+  "title": "IC 74HC00 · bốn cổng NAND",
+  "pins": [
+    {
+      "id": "1A",
+      "label": "Chân 1 · 1A"
+    },
+    {
+      "id": "1B",
+      "label": "Chân 2 · 1B"
+    },
+    {
+      "id": "1Y",
+      "label": "Chân 3 · 1Y"
+    },
+    {
+      "id": "2A",
+      "label": "Chân 4 · 2A"
+    },
+    {
+      "id": "2B",
+      "label": "Chân 5 · 2B"
+    },
+    {
+      "id": "2Y",
+      "label": "Chân 6 · 2Y"
+    },
+    {
+      "id": "GND",
+      "label": "Chân 7 · GND"
+    },
+    {
+      "id": "3Y",
+      "label": "Chân 8 · 3Y"
+    },
+    {
+      "id": "3A",
+      "label": "Chân 9 · 3A"
+    },
+    {
+      "id": "3B",
+      "label": "Chân 10 · 3B"
+    },
+    {
+      "id": "4Y",
+      "label": "Chân 11 · 4Y"
+    },
+    {
+      "id": "4A",
+      "label": "Chân 12 · 4A"
+    },
+    {
+      "id": "4B",
+      "label": "Chân 13 · 4B"
+    },
+    {
+      "id": "VCC",
+      "label": "Chân 14 · VCC · nguồn 2 đến 6 V"
+    }
+  ],
+  "internalGroups": []
+}

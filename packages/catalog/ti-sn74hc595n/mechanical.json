@@ -1,0 +1,39 @@
+{
+  "type": "ti-sn74hc595n",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "body": [8.1, 19.3, 7.1],
+  "plug": 3.2,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf#page=1",
+    "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf#page=3"
+  ],
+  "product": "TI SN74HC595N",
+  "variant": "PDIP-16, thanh ghi dịch có chốt",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+  "chip": {
+    "logic": "595",
+    "supply": {
+      "min": 2,
+      "max": 6
+    },
+    "input": {
+      "low": 0.3,
+      "high": 0.7
+    },
+    "outHighOhms": 33,
+    "outLowOhms": 28
+  },
+  "ratings": {
+    "amps": 0.035
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf#page=4",
+  "limits": [
+    "trễ và thời gian thiết lập chưa mô phỏng",
+    "điện trở ngõ ra tính từ mức điển hình tại 6 mA",
+    "sau khi cấp nguồn, chip thật có nội dung bất kỳ, lab đặt về 0"
+  ]
+}

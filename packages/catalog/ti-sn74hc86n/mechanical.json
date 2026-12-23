@@ -1,0 +1,39 @@
+{
+  "type": "ti-sn74hc86n",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "body": [8.1, 19.3, 7.1],
+  "plug": 3.2,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.ti.com/lit/ds/symlink/sn74hc86.pdf#page=1",
+    "https://www.ti.com/lit/ds/symlink/sn74hc86.pdf#page=3"
+  ],
+  "product": "TI SN74HC86N",
+  "variant": "PDIP-14, bốn cổng XOR hai đầu vào",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc86.pdf",
+  "chip": {
+    "logic": "xor",
+    "supply": {
+      "min": 2,
+      "max": 6
+    },
+    "input": {
+      "low": 0.3,
+      "high": 0.7
+    },
+    "outHighOhms": 50,
+    "outLowOhms": 42.5
+  },
+  "ratings": {
+    "amps": 0.025
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/sn74hc86.pdf#page=4",
+  "limits": [
+    "trễ lan truyền khoảng 9 ns tại 6 V chưa mô phỏng",
+    "điện trở ngõ ra tính từ VOH 4,3 V và VOL 0,17 V điển hình tại 4 mA, nguồn 4,5 V",
+    "đầu vào nằm giữa 30% và 70% VCC giữ mức trước đó"
+  ]
+}

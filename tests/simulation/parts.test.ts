@@ -106,7 +106,7 @@ test('Điện trở bắt dính trên BB830 tới hàng 63, tháo bảng trả l
   assert.equal(anchors(validate(next)).get('r1.2')![1],8.5)
   assert.deepEqual(removePart(next,next.parts[0]).insertions,[])
 })
-test('ESP32 đọc công tắc gạt và công tắc từ, cầu chì luôn thông, báo phần chưa hỗ trợ',()=>{
+test('ESP32 đọc công tắc gạt và công tắc từ, cầu chì luôn thông, giống nhau ở hai engine',()=>{
   const p=blankProject('circuit','gpio')
   const add=(id:string,type:string,x:number)=>p.parts.push({id,type,version:1,turn:0,positionMm:[x,0,0],...(type===board?{power:'virtual-usb'}:{})})
   add('u1',board,0);add('s1',spdtSwitch,40);add('f1',glassFuse,70);add('k1',reedSwitch,100)
@@ -120,8 +120,13 @@ test('ESP32 đọc công tắc gạt và công tắc từ, cầu chì luôn thô
   sim.setButtons(0);assert.equal(sim.read(34),0)
   assert.throws(()=>sim.read(25),/thả nổi/)
   sim.setButtons(2);assert.equal(sim.read(25),0)
-  add('v1',levelShifter,130)
-  assert.match(circuit(p).snapshot().notes.join(),/v1 chưa mô phỏng cùng ESP32/)
+  // A named part moves the board onto the analogue engine, same answers.
+  add('t1','bourns-3362p-103',130)
+  const full=circuit(validate(p))
+  assert.equal(full.read(34),0);full.setButtons(1);assert.equal(full.read(34),1)
+  assert.throws(()=>full.read(25),/thả nổi/);full.setButtons(2);assert.equal(full.read(25),0)
+  add('v1',levelShifter,160)
+  assert.match(circuit(p).errors.join(),/v1.GND chưa nối/)
 })
 
 // One part in series with r1 between the clips, probed at their junction.
@@ -203,7 +208,7 @@ test('Zener giữ áp quanh 5,1 V tại 49 mA, ngừng khi thiếu áp, cầu di
   near(load({volts:0}).drop,0)
   assert.ok(load({volts:24}).drop-plus.drop<.9)
 })
-test('Linh kiện hai chân bắt dính đúng số lỗ, rút ra và báo khi có ESP32',()=>{
+test('Linh kiện hai chân bắt dính đúng số lỗ và rút ra',()=>{
   const p=blankProject('circuit','snap')
   p.parts.push({id:'b1',type:'breadboard-mini',version:1,turn:0,positionMm:[0,0,0]})
   for(const part of hardware.filter(m=>m.leads)){
@@ -215,9 +220,6 @@ test('Linh kiện hai chân bắt dính đúng số lỗ, rút ra và báo khi c
     const loose=removePart(next,next.parts[0])
     assert.deepEqual(loose.insertions,[]);assert.ok(Math.abs(loose.parts[0].positionMm[0]-x)<1e-9)
   }
-  p.parts.push({id:'u1',type:board,version:1,turn:0,positionMm:[60,0,0],power:'virtual-usb'},{id:'d1',type:'vishay-1n4007',version:1,turn:0,positionMm:[0,0,60]})
-  p.program.boardId='u1'
-  assert.match(circuit(validate(p)).snapshot().notes.join(),/d1 chưa mô phỏng cùng ESP32/)
 })
 
 // Load r1 between two nodes, plus free wires. Every clip is a named terminal.
@@ -327,13 +329,14 @@ test('LDO, tăng áp và hạ áp giữ công suất, báo ngoài miền và qu�
 })
 test('Linh kiện nhiều chân cắm đủ chân trên hàng riêng, đi theo bảng khi kéo và xoay',()=>{
   const rigid=hardware.filter(m=>m.plug!==undefined)
-  assert.equal(rigid.length,9)
+  assert.equal(rigid.length,21)
   for(const {type,pins} of rigid)for(const turn of [0,1]){
     const p=blankProject('circuit','rigid')
     p.parts.push({id:'b1',type:'breadboard-mini',version:1,turn,positionMm:[10,0,-5]})
     // Two-row packages straddle the trench, the others sit on one side of it.
-    const drop=['sharp-pc817x','onsemi-df04m'].includes(type)?[0,0,1.27]:[-6.35,0,0]
-    const next=place(p,{id:'x1',type,version:1,turn:0,positionMm:[0,0,0]},world(p.parts[0],drop as [number,number,number]))
+    const rows=new Set(pins.map(pin=>local(type,pin.id)[type==='onsemi-df04m'?0:2])).size
+    const drop:[number,number,number]=pins.length>=4?[0,0,rows%2?0:1.27]:[-6.35,0,0]
+    const next=place(p,{id:'x1',type,version:1,turn:0,positionMm:[0,0,0]},world(p.parts[0],drop))
     assert.equal(next.insertions.length,pins.length,type+' '+turn)
     assert.deepEqual(validate(structuredClone(next)),next)
     assert.equal(placementIssue(next,'x1'),undefined,type)

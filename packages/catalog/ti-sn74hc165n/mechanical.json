@@ -1,0 +1,38 @@
+{
+  "type": "ti-sn74hc165n",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "body": [8.1, 19.3, 7.1],
+  "plug": 3.2,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf#page=1",
+    "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf#page=3"
+  ],
+  "product": "TI SN74HC165N",
+  "variant": "PDIP-16, thanh ghi dịch nạp song song",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf",
+  "chip": {
+    "logic": "165",
+    "supply": {
+      "min": 2,
+      "max": 6
+    },
+    "input": {
+      "low": 0.3,
+      "high": 0.7
+    },
+    "outHighOhms": 50,
+    "outLowOhms": 42.5
+  },
+  "ratings": {
+    "amps": 0.025
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf#page=4",
+  "limits": [
+    "trễ và thời gian thiết lập chưa mô phỏng",
+    "sau khi cấp nguồn, chip thật có nội dung bất kỳ, lab đặt về 0"
+  ]
+}

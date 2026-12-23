@@ -55,13 +55,15 @@
     ],
     "status": "blocked",
     "evidence": "docs/evidence/M04.md",
+    "sidebarTest": "tools/quality/sidebar.mjs",
     "draftGenerator": "tools/component-generator/index.mjs",
     "validator": "tools/asset-validator/index.mjs",
     "componentPhases": [
       {"id":"C00","status":"doing","pinEditor":"tools/pin-editor/index.mjs","profile":"packages/catalog/omron-b3f-1000/mechanical.json"},
       {"id":"C01","status":"doing","measurements":"docs/evidence/c01-b3f-geometry.json","views":"docs/evidence/c01-b3f.json"},
       {"id":"C02","status":"doing","example":"examples/dual-adc/project.json","test":"tools/quality/c02.mjs"},
-      {"id":"C03","status":"doing","plan":"plan/06-components/C03-dien.md","solver":"packages/circuit/analog.ts","trace":"docs/evidence/c03-trace.json","evidence":"docs/evidence/C03.md","test":"tools/quality/c03.mjs","parts":["docs/evidence/C03-parts.md","docs/evidence/C03-parts-2.md","docs/evidence/C03-parts-3.md"]}
+      {"id":"C03","status":"doing","plan":"plan/06-components/C03-dien.md","solver":"packages/circuit/analog.ts","trace":"docs/evidence/c03-trace.json","evidence":"docs/evidence/C03.md","test":"tools/quality/c03.mjs","parts":["docs/evidence/C03-parts.md","docs/evidence/C03-parts-2.md","docs/evidence/C03-parts-3.md"]},
+      {"id":"C04","status":"doing","plan":"plan/06-components/C04-ic.md","evidence":"docs/evidence/C04.md","engine":"packages/circuit/mixed.ts","chips":"packages/circuit/chips.ts","test":"tests/simulation/ics.test.ts"}
     ],
     "plan": "plan/06-components/README.md",
     "blockedBy": "M03",

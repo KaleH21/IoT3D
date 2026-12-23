@@ -1,0 +1,121 @@
+{
+  "type": "microchip-mcp23017sp",
+  "version": 1,
+  "family": "mcp23017",
+  "title": "IC MCP23017 · mở rộng 16 chân I²C",
+  "pins": [
+    {
+      "id": "GPB0",
+      "label": "Chân 1 · GPB0"
+    },
+    {
+      "id": "GPB1",
+      "label": "Chân 2 · GPB1"
+    },
+    {
+      "id": "GPB2",
+      "label": "Chân 3 · GPB2"
+    },
+    {
+      "id": "GPB3",
+      "label": "Chân 4 · GPB3"
+    },
+    {
+      "id": "GPB4",
+      "label": "Chân 5 · GPB4"
+    },
+    {
+      "id": "GPB5",
+      "label": "Chân 6 · GPB5"
+    },
+    {
+      "id": "GPB6",
+      "label": "Chân 7 · GPB6"
+    },
+    {
+      "id": "GPB7",
+      "label": "Chân 8 · GPB7"
+    },
+    {
+      "id": "VDD",
+      "label": "Chân 9 · VDD · 1,8 đến 5,5 V"
+    },
+    {
+      "id": "VSS",
+      "label": "Chân 10 · VSS · GND"
+    },
+    {
+      "id": "NC1",
+      "label": "Chân 11 · không nối"
+    },
+    {
+      "id": "SCL",
+      "label": "Chân 12 · SCL"
+    },
+    {
+      "id": "SDA",
+      "label": "Chân 13 · SDA"
+    },
+    {
+      "id": "NC2",
+      "label": "Chân 14 · không nối"
+    },
+    {
+      "id": "A0",
+      "label": "Chân 15 · A0"
+    },
+    {
+      "id": "A1",
+      "label": "Chân 16 · A1"
+    },
+    {
+      "id": "A2",
+      "label": "Chân 17 · A2"
+    },
+    {
+      "id": "RESET",
+      "label": "Chân 18 · RESET · mức thấp đặt lại"
+    },
+    {
+      "id": "INTB",
+      "label": "Chân 19 · INTB · chưa mô phỏng"
+    },
+    {
+      "id": "INTA",
+      "label": "Chân 20 · INTA · chưa mô phỏng"
+    },
+    {
+      "id": "GPA0",
+      "label": "Chân 21 · GPA0"
+    },
+    {
+      "id": "GPA1",
+      "label": "Chân 22 · GPA1"
+    },
+    {
+      "id": "GPA2",
+      "label": "Chân 23 · GPA2"
+    },
+    {
+      "id": "GPA3",
+      "label": "Chân 24 · GPA3"
+    },
+    {
+      "id": "GPA4",
+      "label": "Chân 25 · GPA4"
+    },
+    {
+      "id": "GPA5",
+      "label": "Chân 26 · GPA5"
+    },
+    {
+      "id": "GPA6",
+      "label": "Chân 27 · GPA6"
+    },
+    {
+      "id": "GPA7",
+      "label": "Chân 28 · GPA7"
+    }
+  ],
+  "internalGroups": []
+}

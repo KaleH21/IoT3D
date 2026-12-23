@@ -9,7 +9,7 @@ const tint:Record<string,string>={'usb-supply':'#164a9c','level-shifter':'#c4161
   inductor:'#26282e','thermistor-ntc':'#2c2f35','photoresistor-module':'#15171b',trimmer:'#1f63b5','diode-1n4148':'#d0622b',
   'diode-1n4007':'#1b1c20',zener:'#33353b','bridge-rectifier':'#1d1e22',
   'npn-2n2222':'#1b1c1f','pnp-2n3906':'#33363c','nmos-logic':'#1b1c1f',pmos:'#33363c',pc817:'#1b1c1f','battery-aa':'#c47a45',
-  'battery-18650':'#2f8f5b','battery-lipo':'#c9cdd1','ldo-3v3':'#26282c',lm2596:'#173a7a','boost-converter':'#17191d'}
+  'battery-18650':'#2f8f5b','battery-lipo':'#c9cdd1','ldo-3v3':'#26282c',lm2596:'#173a7a','boost-converter':'#17191d',ads1115:'#123f8c'}
 // Plan view from the catalogued body and terminal coordinates.
 function Outline({part}:{part:typeof hardware[number]}){
   const [w,d]=part.body,turned=d>w
@@ -17,9 +17,10 @@ function Outline({part}:{part:typeof hardware[number]}){
   const scale=Math.min(66/long,44/(turned?w:d))
   return <g transform={'translate(40 30) scale('+scale+')'+(turned?' rotate(90)':'')}>
     {part.leads&&<path d={'M'+-part.leads.gap*1.27+' 0H'+part.leads.gap*1.27} stroke="#9aa3ab" strokeWidth={2/scale}/>}
-    <rect x={-w/2} y={-d/2} width={w} height={d} rx={Math.min(w,d)*.08} fill={tint[part.family]} stroke="#59646e" strokeWidth={1/scale}/>
+    <rect x={-w/2} y={-d/2} width={w} height={d} rx={Math.min(w,d)*.08} fill={tint[part.family]??'#1b1c1f'} stroke="#59646e" strokeWidth={1/scale}/>
     {part.family==='breadboard-full'&&<path d={'M0 '+-d/2+'V'+d/2} stroke="#bdb7a9" strokeWidth={3}/>}
     {(part.family==='zener'||part.family.startsWith('diode-'))&&<rect x={w/2-1.15} y={-d/2} width={.55} height={d} fill="#e3e6e9"/>}
+    {part.plug===3.2&&<circle cy={-d/2} r={1.1} fill="#59646e"/>}
     {part.family==='fuse'&&[-1,1].map(s=><rect key={s} x={s*7.45-2.55} y={-2.6} width={5.1} height={5.2} fill="#b8c0c6"/>)}
     {Object.entries(part.at).map(([id,[x,,z]])=><circle key={id} cx={x} cy={z} r={Math.min(1,2.2/scale)} fill="#e8ae48" stroke="#4a3a17" strokeWidth={.5/scale}/>)}
   </g>

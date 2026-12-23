@@ -1,6 +1,8 @@
 import { buildConnectivity } from './connectivity.ts'
-import { board, catalog, spec, isButton, isPlate, contactPairs, virtualButton, type Lab } from '../model/lab.ts'
-import {glassFuse,hardwareFor} from '../catalog/hardware.ts'
+import { board, catalog, spec, isButton, contactPairs, virtualButton, type Lab } from '../model/lab.ts'
+import {glassFuse} from '../catalog/hardware.ts'
+
+import {mixed,needsMixed} from './mixed.ts'
 
 export type Snapshot = {
   lights: { id: string, ma: number, gpio?: number }[]
@@ -8,7 +10,15 @@ export type Snapshot = {
   levels: Record<number, number>
 }
 
-export function circuit(p: Lab) {
+export type Engine = {
+  readonly errors:string[], read:(n:number)=>number, drive:(n:number,v:number|null)=>void
+  setInput:(v:number)=>void, setButtons:(mask:number)=>void, snapshot:()=>Snapshot
+  // Present when named parts put the board on a real analogue network.
+  advance?:(us:number)=>void, volts?:(n:number)=>number|undefined
+  i2c?:(sda:number,scl:number,op:number,byte:number)=>number
+}
+export function circuit(p: Lab): Engine {
+  if(needsMixed(p))return mixed(p)
   const switches=p.parts.filter(isButton)
   const outputs=new Map<number,number>()
   const signal={input:0}
@@ -143,10 +153,6 @@ function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,sig
   }
   function snapshot(): Snapshot {
     const notes = [...errors]
-    for(const part of p.parts){
-      if(hardwareFor(part.type)&&!isPlate(part.type)&&!isButton(part)&&part.type!==glassFuse)
-        notes.push(part.id+' chưa mô phỏng cùng ESP32. Tách mạch này sang dự án không có bo rồi dùng Đo mạch DC.')
-    }
     for(const button of buttons){
       if(!button.grounded)notes.push(button.id+'.GND chưa nối về GND của ESP32.')
     }

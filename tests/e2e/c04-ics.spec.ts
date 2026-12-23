@@ -1,0 +1,117 @@
+import {readFileSync} from 'node:fs'
+import {test,expect,type Page} from '@playwright/test'
+
+function watch(page:Page){
+  const errors:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  return errors
+}
+for(const [id,title,pins] of [['74hc00','IC 74HC00 · bốn cổng NAND',14],['74hc04','IC 74HC04 · sáu cổng NOT',14],['74hc08','IC 74HC08 · bốn cổng AND',14],
+  ['74hc32','IC 74HC32 · bốn cổng OR',14],['74hc86','IC 74HC86 · bốn cổng XOR',14],['74hc595','IC 74HC595 · dịch ra 8 bit',16],['74hc165','IC 74HC165 · dịch vào 8 bit',16],
+  ['pcf8574','IC PCF8574 · mở rộng 8 chân I²C',16],['mcp23017','IC MCP23017 · mở rộng 16 chân I²C',28],['ads1115','Bo ADS1115 · ADC 16 bit I²C',10],
+  ['ne555','IC NE555 · định thời',8],['lm358','IC LM358 · hai mạch khuếch đại',8],['lm393','IC LM393 · hai bộ so sánh',8]] as const){
+  test('C04 · '+title,async({page})=>{
+    const errors=watch(page)
+    await page.goto('/')
+    await page.locator('[data-lesson="gate"]').getByText('Tự lắp').click()
+    await page.getByLabel('Tìm linh kiện').fill(title)
+    await page.getByTitle('Thêm '+title,{exact:true}).click()
+    await page.getByTitle('Tập trung vào linh kiện').click()
+    await expect(page.locator('.theory strong')).toBeVisible()
+    for(const [i,view] of ['3D','Từ trên','Mặt dưới'].entries()){
+      await page.locator('.tools').getByText(view,{exact:true}).click()
+      await page.waitForTimeout(700)
+      await page.locator('canvas').screenshot({path:'docs/evidence/c04-'+id+'-'+i+'.png'})
+    }
+    await page.getByTitle('Hiệu chỉnh điểm chọn').click()
+    await expect(page.locator('[data-point]')).toHaveCount(pins)
+    await expect(page.locator('[data-status="Lệch"],[data-status="Trượt"]')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+}
+async function open(page:Page,title:string,file:string){
+  await page.goto('/')
+  await page.getByText(title,{exact:true}).click()
+  await page.getByTitle('Vừa toàn mạch').click()
+  await page.waitForTimeout(700)
+  await page.locator('canvas').screenshot({path:'docs/evidence/c04-'+file+'-board.png'})
+}
+const measure=(page:Page)=>page.getByRole('button',{name:'Áp dụng và đo',exact:true}).click()
+
+test('C04 · Bảng chân trị bằng hai công tắc và đồng hồ vạn năng',async({page})=>{
+  const errors=watch(page),lamp=page.locator('.dc section').filter({hasText:'Đèn'}).first()
+  await open(page,'Bảng chân trị 74HC00','gates')
+  await page.getByRole('button',{name:'Đo mạch DC'}).first().click()
+  await expect(lamp).toContainText('Sáng')
+  await page.getByLabel('Gạt sang chân 3 · s1').check();await measure(page);await expect(lamp).toContainText('Sáng')
+  await page.getByLabel('Gạt sang chân 3 · s2').check();await measure(page);await expect(lamp).toContainText('Tắt')
+  const dmm=page.getByRole('region',{name:'Đồng hồ vạn năng'})
+  await dmm.getByLabel('Que đỏ').selectOption('u1.VCC')
+  await expect(dmm.locator('output')).toHaveText('5 V')
+  await dmm.getByLabel('Thang đo').selectOption('2')
+  await expect(dmm.locator('output')).toContainText('vượt thang')
+  await dmm.getByLabel('Chế độ').selectOption('Ω')
+  await dmm.getByLabel('Que đỏ').selectOption('r1.1');await dmm.getByLabel('Que đen').selectOption('r1.2')
+  await expect(dmm.locator('output')).toHaveText('330 Ω')
+  await page.screenshot({path:'docs/evidence/c04-gates-meter.png',fullPage:false})
+  expect(errors).toEqual([])
+})
+test('C04 · NE555 trên máy hiện sóng, trigger, vượt thang, CSV và bộ phát sóng',async({page})=>{
+  const errors=watch(page)
+  await open(page,'Nhấp nháy với NE555','timer')
+  await page.getByRole('button',{name:'Đo mạch DC'}).first().click()
+  await page.getByRole('button',{name:'Ghi đủ 1000 mẫu'}).click()
+  const scope=page.getByRole('region',{name:'Máy hiện sóng'}),row=scope.locator('tr').filter({hasText:'t1.OUT'})
+  await expect(row).toContainText(/7\.\d+ ms/)
+  await expect(scope).toContainText('Trigger tại')
+  expect((await scope.getByLabel(/^Dạng sóng/).boundingBox())!.height).toBeGreaterThan(150)
+  await expect(scope.locator('tr').filter({hasText:'t1.THRES'})).toContainText(/1\.6\d* V/)
+  const before=await row.innerText()
+  await scope.getByLabel('Thời gian/ô').selectOption('500')
+  await scope.getByLabel('Điện áp/ô').selectOption('0.1')
+  await expect(scope.getByRole('status')).toContainText('Vượt thang')
+  expect(await row.innerText()).toBe(before)
+  await scope.getByLabel('Điện áp/ô').selectOption('1');await scope.getByLabel('Thời gian/ô').selectOption('2000')
+  await scope.scrollIntoViewIfNeeded()
+  await page.screenshot({path:'docs/evidence/c04-timer-scope.png'})
+  const file=page.waitForEvent('download')
+  await scope.getByRole('button',{name:'Tải CSV'}).click()
+  const lines=readFileSync(await (await file).path(),'utf8').trim().split(/\r?\n/)
+  expect(lines[0]).toBe('us,t1.OUT V,t1.THRES V,t1.OUT logic,t1.THRES logic')
+  expect(lines).toHaveLength(1001)
+  await page.goto('/')
+  await page.getByText('Mạch phân áp DC',{exact:true}).click()
+  await page.getByRole('button',{name:'Đo mạch DC'}).first().click()
+  await page.getByLabel('Dạng sóng').selectOption('square')
+  await page.getByLabel('Tần số (Hz)').fill('1000');await page.getByLabel('Bước (µs)').fill('10')
+  await measure(page)
+  await page.getByLabel('Thêm kênh').selectOption('b1.E7')
+  await page.getByRole('button',{name:'Ghi đủ 1000 mẫu'}).click()
+  await expect(page.getByRole('region',{name:'Máy hiện sóng'}).locator('tr').filter({hasText:'b1.E7'})).toContainText('1000 Hz')
+  await page.setViewportSize({width:390,height:844})
+  expect(await page.locator('.dc').evaluate(el=>el.scrollWidth===el.clientWidth)).toBe(true)
+  expect(errors).toEqual([])
+})
+test('C04 · MicroPython đẩy bit qua 74HC595',async({page})=>{
+  const errors=watch(page)
+  await open(page,'Đèn chạy với 74HC595','shift')
+  await page.locator('.run').click()
+  await expect(page.locator('.readout')).toContainText('d1 sáng',{timeout:20000})
+  await expect(page.locator('.readout')).toContainText('d1 tắt',{timeout:20000})
+  await expect(page.locator('.readout')).toContainText('d3 sáng',{timeout:20000})
+  await page.locator('canvas').screenshot({path:'docs/evidence/c04-shift-run.png'})
+  await page.getByRole('button',{name:'Dừng'}).first().click()
+  expect(errors).toEqual([])
+})
+test('C04 · MicroPython đọc ADS1115 và ghi PCF8574 trên cùng bus',async({page})=>{
+  const errors=watch(page)
+  await open(page,'I²C với ADS1115 và PCF8574','bus')
+  await page.locator('.run').click()
+  await expect(page.getByText("I2C: ['0x20', '0x48']")).toBeVisible({timeout:20000})
+  await expect(page.getByText('AIN0 = 0.825 V').first()).toBeVisible({timeout:20000})
+  await expect(page.locator('.readout')).toContainText('d1 tắt')
+  await page.screenshot({path:'docs/evidence/c04-bus-run.png'})
+  await page.getByRole('button',{name:'Dừng'}).first().click()
+  expect(errors).toEqual([])
+})

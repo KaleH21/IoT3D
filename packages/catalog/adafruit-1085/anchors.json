@@ -1,0 +1,17 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://github.com/adafruit/ADS1X15-Breakout-Board-PCBs/blob/master/Adafruit_ADS1115_16Bit_I2C_ADC.brd",
+  "pins": {
+    "VDD": [-11.43, 1.65, 6.668],
+    "GND": [-8.89, 1.65, 6.668],
+    "SCL": [-6.35, 1.65, 6.668],
+    "SDA": [-3.81, 1.65, 6.668],
+    "ADDR": [-1.27, 1.65, 6.668],
+    "ALRT": [1.27, 1.65, 6.668],
+    "AIN0": [3.81, 1.65, 6.668],
+    "AIN1": [6.35, 1.65, 6.668],
+    "AIN2": [8.89, 1.65, 6.668],
+    "AIN3": [11.43, 1.65, 6.668]
+  }
+}

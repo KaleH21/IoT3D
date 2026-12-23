@@ -82,6 +82,50 @@ class LabI2C:
     def display(self, address, temperature, humidity):
         _call('screen', self.bus | _byte(address), _byte(temperature) * 1000 + _byte(humidity))
 
+class I2C:
+    """Byte-level I2C controller for ICs on the workbench. No SDA/SCL waveform."""
+    def __init__(self, id=0, *, scl, sda, freq=400000):
+        self.pins = (_byte(getattr(sda, 'pin', sda)) << 8) | _byte(getattr(scl, 'pin', scl))
+
+    def _op(self, op, byte=0):
+        return _call('i2c', self.pins, (op << 8) | _byte(byte))
+
+    def _start(self, address, read):
+        if type(address) is not int or not 0x08 <= address <= 0x77:
+            raise ValueError("I2C: 0x08..0x77")
+        if not self._op(0, (address << 1) | read):
+            self._op(3)
+            raise OSError(19)
+
+    def scan(self):
+        found = []
+        for address in range(0x08, 0x78):
+            if self._op(0, address << 1):
+                found.append(address)
+            self._op(3)
+        return found
+
+    def writeto(self, address, data):
+        self._start(address, 0)
+        for byte in data:
+            self._op(1, byte)
+        self._op(3)
+        return len(data)
+
+    def readfrom(self, address, count):
+        self._start(address, 1)
+        data = bytes([self._op(2) for _ in range(count)])
+        self._op(3)
+        return data
+
+    def writeto_mem(self, address, register, data):
+        self.writeto(address, bytes([_byte(register)]) + bytes(data))
+
+    def readfrom_mem(self, address, register, count):
+        self._start(address, 0)
+        self._op(1, register)
+        return self.readfrom(address, count)
+
 class LabPWM:
     def __init__(self, pin):
         self.pin = pin

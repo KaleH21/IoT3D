@@ -1,0 +1,41 @@
+{
+  "type": "ti-lm393p",
+  "version": 1,
+  "family": "lm393",
+  "title": "IC LM393 · hai bộ so sánh",
+  "pins": [
+    {
+      "id": "1OUT",
+      "label": "Chân 1 · OUT1"
+    },
+    {
+      "id": "1INN",
+      "label": "Chân 2 · IN1−"
+    },
+    {
+      "id": "1INP",
+      "label": "Chân 3 · IN1+"
+    },
+    {
+      "id": "GND",
+      "label": "Chân 4 · GND · V−"
+    },
+    {
+      "id": "2INP",
+      "label": "Chân 5 · IN2+"
+    },
+    {
+      "id": "2INN",
+      "label": "Chân 6 · IN2−"
+    },
+    {
+      "id": "2OUT",
+      "label": "Chân 7 · OUT2"
+    },
+    {
+      "id": "VCC",
+      "label": "Chân 8 · V+"
+    }
+  ],
+  "internalGroups": []
+}

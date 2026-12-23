@@ -1,0 +1,43 @@
+{
+  "type": "microchip-mcp23017sp",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "body": [8.1, 34.67, 7.1],
+  "plug": 3.2,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://cdn-shop.adafruit.com/datasheets/mcp23017.pdf#page=1",
+    "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf#page=1"
+  ],
+  "product": "Microchip MCP23017-E/SP",
+  "variant": "SPDIP-28 hẹp, địa chỉ 0x20 đến 0x27",
+  "datasheet": "https://cdn-shop.adafruit.com/datasheets/mcp23017.pdf",
+  "pinPage": 1,
+  "chip": {
+    "logic": "mcp23017",
+    "supply": {
+      "min": 1.8,
+      "max": 5.5
+    },
+    "input": {
+      "low": 0.2,
+      "high": 0.8
+    },
+    "pullOhms": 66000,
+    "outHighOhms": 230,
+    "outLowOhms": 75,
+    "address": 32
+  },
+  "ratings": {
+    "amps": 0.025
+  },
+  "ratingSource": "https://cdn-shop.adafruit.com/datasheets/mcp23017.pdf#page=1",
+  "limits": [
+    "chỉ có IODIR, IPOL, GPPU, GPIO, OLAT ở chế độ BANK = 0",
+    "ngắt, IOCON và SPI chưa mô phỏng, truy cập sẽ báo lỗi",
+    "điện trở ngõ ra lấy từ mức xấu nhất VOL 0,6 V tại 8 mA và VOH thấp hơn VDD 0,7 V tại 3 mA",
+    "điện trở kéo lên tính từ 75 µA tại 5 V"
+  ]
+}

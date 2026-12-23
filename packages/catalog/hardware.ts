@@ -74,6 +74,45 @@ import buckSize from './az-delivery-lm2596s/mechanical.json' with {type:'json'}
 import boost from './adafruit-4654/part.json' with {type:'json'}
 import boostPins from './adafruit-4654/anchors.json' with {type:'json'}
 import boostSize from './adafruit-4654/mechanical.json' with {type:'json'}
+import hc00 from './ti-sn74hc00n/part.json' with {type:'json'}
+import hc00Pins from './ti-sn74hc00n/anchors.json' with {type:'json'}
+import hc00Size from './ti-sn74hc00n/mechanical.json' with {type:'json'}
+import hc04 from './ti-sn74hc04n/part.json' with {type:'json'}
+import hc04Pins from './ti-sn74hc04n/anchors.json' with {type:'json'}
+import hc04Size from './ti-sn74hc04n/mechanical.json' with {type:'json'}
+import hc08 from './ti-sn74hc08n/part.json' with {type:'json'}
+import hc08Pins from './ti-sn74hc08n/anchors.json' with {type:'json'}
+import hc08Size from './ti-sn74hc08n/mechanical.json' with {type:'json'}
+import hc32 from './ti-sn74hc32n/part.json' with {type:'json'}
+import hc32Pins from './ti-sn74hc32n/anchors.json' with {type:'json'}
+import hc32Size from './ti-sn74hc32n/mechanical.json' with {type:'json'}
+import hc86 from './ti-sn74hc86n/part.json' with {type:'json'}
+import hc86Pins from './ti-sn74hc86n/anchors.json' with {type:'json'}
+import hc86Size from './ti-sn74hc86n/mechanical.json' with {type:'json'}
+import hc595 from './ti-sn74hc595n/part.json' with {type:'json'}
+import hc595Pins from './ti-sn74hc595n/anchors.json' with {type:'json'}
+import hc595Size from './ti-sn74hc595n/mechanical.json' with {type:'json'}
+import hc165 from './ti-sn74hc165n/part.json' with {type:'json'}
+import hc165Pins from './ti-sn74hc165n/anchors.json' with {type:'json'}
+import hc165Size from './ti-sn74hc165n/mechanical.json' with {type:'json'}
+import pcf from './ti-pcf8574n/part.json' with {type:'json'}
+import pcfPins from './ti-pcf8574n/anchors.json' with {type:'json'}
+import pcfSize from './ti-pcf8574n/mechanical.json' with {type:'json'}
+import mcp from './microchip-mcp23017sp/part.json' with {type:'json'}
+import mcpPins from './microchip-mcp23017sp/anchors.json' with {type:'json'}
+import mcpSize from './microchip-mcp23017sp/mechanical.json' with {type:'json'}
+import ads from './adafruit-1085/part.json' with {type:'json'}
+import adsPins from './adafruit-1085/anchors.json' with {type:'json'}
+import adsSize from './adafruit-1085/mechanical.json' with {type:'json'}
+import timer from './ti-ne555p/part.json' with {type:'json'}
+import timerPins from './ti-ne555p/anchors.json' with {type:'json'}
+import timerSize from './ti-ne555p/mechanical.json' with {type:'json'}
+import opamp from './ti-lm358p/part.json' with {type:'json'}
+import opampPins from './ti-lm358p/anchors.json' with {type:'json'}
+import opampSize from './ti-lm358p/mechanical.json' with {type:'json'}
+import comparator from './ti-lm393p/part.json' with {type:'json'}
+import comparatorPins from './ti-lm393p/anchors.json' with {type:'json'}
+import comparatorSize from './ti-lm393p/mechanical.json' with {type:'json'}
 
 type Point=[number,number,number]
 // gap counts 2.54 mm holes. rise is the body above the hole, root and attach
@@ -111,7 +150,20 @@ export const hardware=[
   entry(cellLipo,cellLipoSize,cellLipoPins.pins),
   entry(ldo,ldoSize,ldoPins.pins),
   entry(buck,buckSize,buckPins.pins),
-  entry(boost,boostSize,boostPins.pins)
+  entry(boost,boostSize,boostPins.pins),
+  entry(hc00,hc00Size,hc00Pins.pins),
+  entry(hc04,hc04Size,hc04Pins.pins),
+  entry(hc08,hc08Size,hc08Pins.pins),
+  entry(hc32,hc32Size,hc32Pins.pins),
+  entry(hc86,hc86Size,hc86Pins.pins),
+  entry(hc595,hc595Size,hc595Pins.pins),
+  entry(hc165,hc165Size,hc165Pins.pins),
+  entry(pcf,pcfSize,pcfPins.pins),
+  entry(mcp,mcpSize,mcpPins.pins),
+  entry(ads,adsSize,adsPins.pins),
+  entry(timer,timerSize,timerPins.pins),
+  entry(opamp,opampSize,opampPins.pins),
+  entry(comparator,comparatorSize,comparatorPins.pins)
 ]
 export const hardwareFor=(type:string)=>hardware.find(m=>m.type===type)
 export const specs={usb:usbSize,shifter:shifterSize,divider:dividerSize,spdt:spdtSize,reed:reedSize,fuse:fuseSize,
@@ -125,6 +177,28 @@ type Valve={base:{drop:number,ohms:number,leakOhms:number},gain:number,sat:{volt
 export const valves:Record<string,Valve&{ports:string}>={
   [npn.type]:{...npnSize,ports:'C E B E'},[pnp.type]:{...pnpSize,ports:'E C E B'},[coupler.type]:{...couplerSize,ports:'C E A K'}}
 export const mosfets={[nmos.type]:{...nmosSize,p:false},[pmos.type]:{...pmosSize,p:true}} as Record<string,typeof nmosSize&{p:boolean}>
+// Integrated circuits. chips.ts holds the behaviour, these are its numbers.
+export type ChipSpec={
+  logic:string,supply:{min:number,max:number},input?:{low:number,high:number}
+  outHighOhms?:number,outLowOhms?:number,pullOhms?:number,address?:number,busPullOhms?:number,addressPullOhms?:number
+  gain?:number,source?:{volts:number,ohms:number},sink?:{volts:number,ohms:number},headroom?:number
+  dividerOhms?:number,quiescentOhms?:number,high?:{drop:number,ohms:number},dischargeOhms?:number,resetVolts?:number
+}
+export const chips:Record<string,{chip:ChipSpec,ratings:{amps:number}}>={
+  [hc00.type]:hc00Size,
+  [hc04.type]:hc04Size,
+  [hc08.type]:hc08Size,
+  [hc32.type]:hc32Size,
+  [hc86.type]:hc86Size,
+  [hc595.type]:hc595Size,
+  [hc165.type]:hc165Size,
+  [pcf.type]:pcfSize,
+  [mcp.type]:mcpSize,
+  [ads.type]:adsSize,
+  [timer.type]:timerSize,
+  [opamp.type]:opampSize,
+  [comparator.type]:comparatorSize
+}
 // Rows are charge %, open-circuit volts, internal ohms.
 export const batteries:Record<string,{curve:number[][],ratings:{amps:number}}>={
   [cellAA.type]:cellAASize,[cell18650.type]:cell18650Size,[cellLipo.type]:cellLipoSize}

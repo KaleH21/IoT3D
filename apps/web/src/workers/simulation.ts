@@ -56,7 +56,7 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
   const io = (action: string, pin: number, value: number) => {
     try {
       if (!Number.isInteger(pin) || !Number.isInteger(value)) throw Error('Tham số không hợp lệ')
-      if(action==='write'||action==='read'||action==='sleep'||action==='input'){
+      if(['write','read','sleep','input','adc','i2c'].includes(action)){
         sim.setButtons(trial?stimulus(trial,us/1000).buttons:Atomics.load(lock,2))
         if(sim.errors.length)throw Error(sim.errors[0])
       }
@@ -75,13 +75,23 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
           if (value < 0 || value > 60000) return sleepLabel+': 0..60000'
           flush()
           frame(sleepLabel+'('+value+')',value)
+          sim.advance?.(value*1000)
           break
+        // Two GPIO numbers in pin, operation and byte in value.
+        case 'i2c':
+          if(!sim.i2c)throw Error('I2C cần IC như PCF8574, MCP23017 hoặc ADS1115 trên bàn điện.')
+          return sim.i2c(pin>>8,pin&255,value>>8,value&255)
         case 'read':
           if(btnPins.has(pin))readButton=true
           if(design.inputGpio!==undefined)sim.setInput(Atomics.load(lock,1))
           return sim.read(pin)
         case 'input': sim.drive(pin,null); frame('GPIO'+pin+' IN'); break
         case 'write': sim.drive(pin,value); frame('GPIO'+pin+' → '+value); break
+        case 'adc': {
+          const v=[32,33,34,35,36,39].includes(pin)?sim.volts?.(pin):undefined
+          if(v!==undefined)return Math.round(Math.max(0,Math.min(1,v/3.3))*4095)
+        }
+        // falls through to the training adapters
         default: return hardware.call(action,pin,value,us/1000,trial?stimulus(trial,us/1000):unpack(Atomics.load(lock,environmentIndex)))
       }
       return null

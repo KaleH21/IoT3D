@@ -1,0 +1,41 @@
+{
+  "type": "ti-ne555p",
+  "version": 1,
+  "family": "ne555",
+  "title": "IC NE555 · định thời",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "Chân 1 · GND"
+    },
+    {
+      "id": "TRIG",
+      "label": "Chân 2 · TRIG · dưới 1/3 VCC thì bật"
+    },
+    {
+      "id": "OUT",
+      "label": "Chân 3 · OUT"
+    },
+    {
+      "id": "RESET",
+      "label": "Chân 4 · RESET · mức thấp tắt ngõ ra"
+    },
+    {
+      "id": "CONT",
+      "label": "Chân 5 · CONT · mốc 2/3 VCC"
+    },
+    {
+      "id": "THRES",
+      "label": "Chân 6 · THRES · trên 2/3 VCC thì tắt"
+    },
+    {
+      "id": "DISCH",
+      "label": "Chân 7 · DISCH · xả tụ"
+    },
+    {
+      "id": "VCC",
+      "label": "Chân 8 · VCC · 4,5 đến 16 V"
+    }
+  ],
+  "internalGroups": []
+}
