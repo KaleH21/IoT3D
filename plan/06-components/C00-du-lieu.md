@@ -7,7 +7,7 @@
 ## 1. Đo hiện trạng
 
 - [ ] Đọc [quy trình hiện hành](../../docs/catalog.md), [nguồn](../04-sources.md), [PartSpec v1](../../packages/model/project.ts) và [Lab v2](../../packages/model/lab.ts). Đối chiếu từng `part.json` trong [kho](../../packages/catalog) với [danh sách trên web](../../apps/web/src/catalog.ts), [BOM](../../packages/model/inventory.ts) và [kế hoạch](../../planning/catalog.json).
-- [ ] Lập báo cáo các ID chỉ có trong một nơi. Bốn định nghĩa nền là ESP32, bảng mini, điện trở, LED đỏ. `button-virtual` có OUT và GND, cần giữ riêng với `push-button`. Dây đi theo công cụ nối. Nguồn USB ảo và liên kết của bàn tín hiệu giữ nhãn ảo.
+- [x] [Lập báo cáo](../../docs/evidence/m04-catalog.json) các ID chỉ có trong một nơi. Bốn định nghĩa nền là ESP32, bảng mini, điện trở, LED đỏ. `button-virtual` có OUT và GND, cần giữ riêng với `push-button`. Dây đi theo công cụ nối. Nguồn USB ảo và liên kết của bàn tín hiệu giữ nhãn ảo.
 - [ ] Chọn một mã nút cụ thể có bản vẽ cơ khí, sơ đồ tiếp điểm, ảnh hai mặt và quyền sử dụng rõ. Đánh số theo đúng hướng nhìn. Nếu chỉ có tên thương mại mơ hồ, ghi vào hàng chờ và lấy ứng viên có nguồn khác.
 
 ## 2. Hợp đồng đề xuất

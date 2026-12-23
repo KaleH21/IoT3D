@@ -1,13 +1,16 @@
+import {training,moduleFor} from '../../../packages/catalog/training'
+import {Environment,Lesson} from './Academy'
+import {defaults,pack} from '../../../packages/learning-engine/devices'
+import {makeLesson} from './lessons'
 import {checkWires} from './wirePath'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import {createRoot} from 'react-dom/client'
 import {BrowserRouter, Routes, Route, Navigate, Link, useParams, useNavigate} from 'react-router-dom'
 import Dexie from 'dexie'
 import { CircuitBoard, Undo2, Redo2, Play, Square, Pause, StepForward, RotateCw, Trash2, CheckCheck, Terminal, Code2, Power, Upload, Download, Plus, Lightbulb, Cable, Save, FilePlus2, BookOpen, X, Activity, ArrowRight, Cpu, Search, ChevronDown } from 'lucide-react'
-import { blankProject,board,plate,spec,upgrade,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
-import type {Project} from '../../../packages/model/project'
+import { blankProject,board,plate,spec,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
+import {blinkProject} from '../../../packages/learning-engine/projects'
 import { circuit } from '../../../packages/circuit/digital'
-import sample from '../../../examples/blink/project.json'
 import python from '../../../examples/blink/main.py?raw'
 import pairPython from '../../../examples/two-led/main.py?raw'
 import pairC from '../../../examples/two-led/main.c?raw'
@@ -37,7 +40,8 @@ import {empty} from '../../../packages/robotics/workshop'
 import {blankBench,sensors,loads,type Sensor,type Load} from '../../../packages/model/bench'
 import {inventory} from '../../../packages/model/inventory'
 import {Projects} from './Projects'
-import {circuitStock,matchesPart,signalStock,supportLabels,type Support} from './catalog'
+import {matchesPart,libraryStock as stock,supportLabels,type Support} from './catalog'
+const Greenhouse=lazy(()=>import('./Greenhouse'))
 const SignalBench=lazy(()=>import('./SignalBench'))
 const Workshop=lazy(()=>import('./Workshop'))
 
@@ -46,7 +50,7 @@ const db=new Dexie('IoTLab3D')
 db.version(1).stores({projects:'id'})
 type Saved = {id:string,design:Lab,updated?:number,thumbnail?:string}
 const table=db.table<Saved>('projects')
-const names:Record<string,string>={[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở',[tactileButton]:'Omron B3F-1000',[virtualButton]:'Nút nhấn ảo'}
+const names:Record<string,string>={...Object.fromEntries(training.map(m=>[m.type,m.title])),[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở',[tactileButton]:'Omron B3F-1000',[virtualButton]:'Nút nhấn ảo'}
 const colors=['#ed8731','#21242e','#d83845','#00947a','#3f7acb','#9456ca']
 const uid=()=> 'p'+crypto.randomUUID().slice(0,8)
 const template=(source:string)=>source.replaceAll('\r\n','\n')
@@ -55,7 +59,7 @@ const languages = {
   arduino: {name:'Arduino',blink:template(blinkArduino),input:template(inputArduino),read:'digitalRead()',print:'Serial.println()'},
   c: {name:'C',blink:template(blinkC),input:template(inputC),read:'gpio_get_level()',print:'printf()'}
 }
-const demo=()=>upgrade(sample as Project,languages.micropython.blink)
+const demo=()=>blinkProject(languages.micropython.blink)
 const projectSamples = [
   {id:'blink',title:'Đèn LED nhấp nháy',kind:'circuit',description:'Mạch LED GPIO25 đã lắp và mã MicroPython.',design:demo},
   {id:'pair',title:'Hai LED độc lập',kind:'circuit',description:'Điều khiển hai nhánh GPIO25 và GPIO26 bằng hàm show().',design:():Lab=>{
@@ -111,7 +115,7 @@ function ProjectsRoute(){
   const navigate=useNavigate()
   const open=(id:string)=>navigate('/lab/'+id)
   const create=async(design:Lab)=>open(await storeProject(design))
-  return <Projects list={listProjects} open={open} samples={[...projectSamples]}
+  return <Projects startLesson={(id,empty)=>create(makeLesson(id,empty))} list={listProjects} open={open} samples={[...projectSamples]}
     create={(kind,title)=>create(blankProject(kind,title))}
     importFile={async file=>create(await readProject(file))}
     copy={async id=>{
@@ -120,7 +124,7 @@ function ProjectsRoute(){
     }}/>
 }
 
-function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadError:string,id:string}) {
+function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}) {
   const navigate=useNavigate()
   const [others,showOthers]=useState<{id:string,title:string}[]>([])
   const [p,set]=useState(initial)
@@ -128,7 +132,8 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
   const [start,from]=useState('')
   const [color,paint]=useState(colors[0])
   const [notice,tell]=useState('')
-  const thumbnail=useRef(cover)
+  const persisted=useRef(initial)
+  const writes=useRef(Promise.resolve())
   const [saved,save]=useState(loadError||'Đã mở')
   const [search,query]=useState('')
   const [group,setGroup]=useState('')
@@ -137,7 +142,8 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
   const [placement,previewPlacement]=useState<{design:Lab,id:string}>()
   const [placementMessage,setPlacementMessage]=useState('')
   const dragId=useRef('')
-  const [guide,showGuide]=useState(false)
+  const [guide,showGuide]=useState(!!initial.lesson)
+  const [conditions,adjust]=useState(defaults)
   const {layout,toggle,resize}=useLayout()
   const [learn,study]=useState('')
   const pane=useRef<HTMLDivElement>(null)
@@ -148,6 +154,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
   const [follow,autoScroll]=useState(true)
   const [menu,open]=useState(false)
   const [world,workshop]=useState(initial.kind==='car'||initial.kind==='drone')
+  const [room,showRoom]=useState(false)
   const [signals,benchMode]=useState(false)
   const [past,back]=useState<Lab[]>([])
   const [future,forward]=useState<Lab[]>([])
@@ -160,7 +167,6 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
   const [graph,showGraph]=useState(false)
   const [input,showInput]=useState(false)
   const language=languages[p.program.language]
-  const stock=[...circuitStock,...signalStock]
   const visibleStock=stock.filter(part=>(!group||part.group===group)&&(!support||part.level===support)&&
     matchesPart(search,part.title+' '+part.id+' '+part.keywords))
   const entries=runner.log.filter(line=>filter==='all'||line.kind===filter)
@@ -214,7 +220,20 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
     if(loadError) return
     let active=true
     save('Đang lưu…')
-    table.put({id,design:p,thumbnail:thumbnail.current,updated:Date.now()}).then(()=>{if(active)save('Đã lưu')},()=>{if(active)save('Lỗi lưu · Hãy xuất tệp')})
+    // Serialize this tab's edits. Compare and write inside one IndexedDB transaction.
+    writes.current=writes.current.then(async()=>{
+      const result=await db.transaction('rw',table,async()=>{
+        const row=await table.get(id)
+        if(!row)return 'Bản lưu đã bị xóa · Hãy nhân bản'
+        const stored=JSON.stringify(row.design)
+        if(stored!==JSON.stringify(persisted.current)&&stored!==JSON.stringify(p))
+          return 'Xung đột giữa các tab · Hãy nhân bản'
+        if(stored!==JSON.stringify(p))await table.put({...row,design:p,updated:Date.now()})
+        return 'Đã lưu'
+      })
+      if(result==='Đã lưu')persisted.current=p
+      if(active)save(result)
+    }).catch(()=>{if(active)save('Lỗi lưu · Hãy xuất tệp')})
     return ()=>{active=false}
   },[p,loadError,id])
   useEffect(()=>{
@@ -281,6 +300,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
     const part=type===board&&esp?esp:makePart(type,uid(),ohms)
     const n=p.parts.filter(a=>a.type===type).length
     const fallback:Point=type===plate?[20+40*n,0,0]:type===board?[-45,0,0]:
+      moduleFor(type)?[-14,0,p.parts.some(a=>moduleFor(a.type)||a.type==='led-red')?15:-16]:
       (type===tactileButton||type===virtualButton)?[4+12*n,0,32]:[-12,0,(type==='resistor'?1:-1)*(7+7*n)]
     let next=place(p,part,at??fallback,!!at)
     if(!at)for(let i=1;i<=48&&placementIssue(next,part.id);i++){
@@ -399,6 +419,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
   useEffect(()=>{
     function key(e:KeyboardEvent) {
       if(ohm||world)return
+      if(room){if(e.key==='Escape')showRoom(false);return}
       if(signals){if(e.key==='Escape')benchMode(false);return}
       if(e.key==='Escape'){deselect();tell('');open(false);from('');useJumper(false)}
       if((e.target as HTMLElement).closest('input,select,textarea,[contenteditable]'))return
@@ -419,7 +440,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
     {busy?<><button className="run" onClick={runner.toggle}>{runner.mode==='running'?<><Pause/>Tạm dừng</>:<><Play/>Tiếp tục</>}</button>
       {runner.mode==='paused'&&<button title="Bước một sự kiện" onClick={runner.step}><StepForward/></button>}
       <button title="Dừng" onClick={runner.stop}><Square/>Dừng</button></>:
-      <button className="run" onClick={()=>{if(!p.program.source.trim()){tell('Viết chương trình trước khi chạy mô phỏng.');return}tell('');runner.run(p)}}><Play fill="currentColor"/>Chạy mô phỏng</button>}
+      <button className="run" onClick={()=>{if(!p.program.source.trim()){tell('Viết chương trình trước khi chạy mô phỏng.');return}tell('');runner.run(p);runner.environment(pack(conditions))}}><Play fill="currentColor"/>Chạy mô phỏng</button>}
   </>
   const message=runner.error||notice||(p.parts.length?state.notes.join(' '):'')
   const programEditor=<div className="code"><h4><Code2/>{p.program.entry}<small><Cpu/>
@@ -433,6 +454,8 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
     {!world&&<button className="expandCode" title={codeOnly?'Hiện thông tin':'Mở rộng code'} onClick={()=>expand(!codeOnly)}><PanelBottom/></button>}</h4>
     <Editor jump={jump} key={p.program.entry} entry={p.program.entry} source={p.program.source} change={text=>{if(text.length<=32768) edit(q=>q.program.source=text);else tell('Mã nguồn vượt 32.768 ký tự.')}}/>
   </div>
+  if(room)return <Suspense fallback={<p>Đang mở nhà kính…</p>}><Greenhouse config={p.greenhouse}
+    save={greenhouse=>commit({...p,greenhouse})} close={()=>showRoom(false)} saved={saved}/></Suspense>
   if(signals)return <Suspense fallback={<p>Đang mở bàn thử…</p>}><SignalBench design={p.bench??blankBench()}
     save={bench=>commit({...p,bench})} close={()=>benchMode(false)} saved={saved}/></Suspense>
   if(world)return <Suspense fallback={<p>Đang mở xưởng…</p>}><Workshop design={p} assembly={p.assembly??empty()} saved={saved}
@@ -480,6 +503,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
         <h2>Linh kiện<button title="Đóng thanh linh kiện" onClick={()=>toggle('left')}><PanelLeft/></button></h2>
         <button className="active" style={{width:'100%',marginBottom:10}} onClick={()=>{runner.stop();deselect();open(false);workshop(true)}}>Xưởng xe và drone</button>
         <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);benchMode(true)}}>Bàn thử tín hiệu</button>
+        <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);showRoom(true)}}>Nhà kính IoT</button>
         <label className="search"><Search/><input aria-label="Tìm linh kiện" value={search} onChange={e=>query(e.target.value)} placeholder="Tìm linh kiện…"/></label>
         <div className="catalogFilters">
           <select aria-label="Nhóm linh kiện" value={group} onChange={e=>setGroup(e.target.value)}>
@@ -510,11 +534,14 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
         {!layout.right&&<button className="reopen east" title="Mở lại kết nối và code" onClick={()=>toggle('right')}><PanelRight/></button>}
         {!layout.bottom&&<button className="reopen south" title="Mở lại Monitor" onClick={()=>toggle('bottom')}><Terminal/>Monitor</button>}
         <Suspense fallback={<div>Đang tải bàn 3D…</div>}><Scene thumbnail={url=>{
-            table.update(id,{thumbnail:url}).then(count=>{
-              if(count)thumbnail.current=url
-              tell(count?'Đã lưu ảnh thu nhỏ trong Dự án.':'Không tìm thấy bản lưu.')
+            writes.current.then(()=>db.transaction('rw',table,async()=>{
+              const row=await table.get(id)
+              if(!row||JSON.stringify(row.design)!==JSON.stringify(p))return false
+              return table.update(id,{thumbnail:url})
+            })).then(count=>{
+              tell(count?'Đã lưu ảnh thu nhỏ trong Dự án.':'Bản lưu đã thay đổi hoặc bị xóa. Hãy nhân bản dự án.')
             },()=>tell('Không lưu được ảnh. Kiểm tra dung lượng trình duyệt.'))
-          }} design={p} selectedId={item?.id} placement={placement} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} buttons={runner.buttons} pin={connect}
+          }} design={p} selectedId={item?.id} placement={placement} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} devices={runner.frame?.devices} buttons={runner.buttons} pin={connect}
           projector={projector} move={(next,id)=>{
             const issue=placementIssue(next,id)
             if(issue)tell(issue)
@@ -561,6 +588,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
           <button title="Đóng thanh kết nối" onClick={()=>toggle('right')}><PanelRight/></button>
         </div>
         <div className="inspector" ref={pane}>
+        {p.parts.some(a=>moduleFor(a.type))&&(guide||busy)&&<Environment design={p} env={conditions} change={(next,n)=>{adjust(next);runner.environment(n)}} values={runner.frame?.devices}/>}
         {learn?<>{item&&item.type===learn&&(
         <div className="properties">
           <small>{item.id}</small>
@@ -580,7 +608,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
         </div>
         )}
           <Theory type={learn} ohms={item?.ohms} close={connections}/>
-        </>:guide?<article>
+        </>:guide&&p.lesson?<Lesson design={p} id={id} lesson={p.lesson} busy={busy} names={names} stop={runner.stop}/>:guide?<article>
           <h2>Đèn LED nhấp nháy</h2><p>Thêm ESP32, breadboard, điện trở 330 Ω và LED đỏ vào bàn.</p>
           <ol><li>Chọn IO25 (J2-9) rồi A3 trên bảng.</li><li>Cắm chân 1 và 2 của điện trở vào B3 và B7.</li><li>Cắm A của LED vào D7, K vào D8.</li><li>Nối GND (J2-14) với A8.</li></ol>
           <button className="check" onClick={()=>edit(q=>q.program.source=language.blink)}>Dùng code mẫu LED</button>
@@ -661,12 +689,12 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
 
 function ProjectRoute() {
   const {id='local'}=useParams()
-  const [record,ready]=useState<{id:string,p:Lab,error:string,cover?:string}>()
+  const [record,ready]=useState<{id:string,p:Lab,error:string}>()
   useEffect(()=>{
     let active=true
     table.get(id).then(row=>{
       if(!row) throw Error('Thiếu bản lưu')
-      if(active)ready({id,cover:row.thumbnail,p:validate(row.design),error:''})
+      if(active)ready({id,p:validate(row.design),error:''})
     }).catch(()=>{
       if(active)ready({id,p:blankProject('circuit',''),error:'Không đọc được bản lưu.'})
     })
@@ -674,7 +702,7 @@ function ProjectRoute() {
   },[id])
   if(!record||id!==record.id)return <p>Đang mở dự án…</p>
   if(record.error)return <div role="alert">{record.error} <Link to="/projects">Về Dự án</Link></div>
-  return <LabPage cover={record.cover} key={id} initial={record.p} loadError={record.error} id={id}/>
+  return <LabPage key={id} initial={record.p} loadError={record.error} id={id}/>
 }
 createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes>
   <Route path="/" element={<ProjectsRoute/>}/>

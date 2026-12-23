@@ -1,6 +1,8 @@
+import {boardProject,network,nextNode,starter} from '../../packages/protocols/room.ts'
+import {busTrace} from '../../packages/protocols/trace.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {kits,empty,origin,tick,distance,toggleSlot,missing,validAssembly} from '../../packages/robotics/workshop.ts'
+import {kits,empty,origin,physicsClock,tick,distance,toggleSlot,missing,validAssembly} from '../../packages/robotics/workshop.ts'
 import {validBench,environment,output,type Bench} from '../../packages/model/bench.ts'
 import {inventory} from '../../packages/model/inventory.ts'
 import {upgrade,validate} from '../../packages/model/lab.ts'
@@ -93,4 +95,62 @@ test('Giữ thiết kế v2, BOM và từ chối khóa lạ',()=>{
   assert.match(inventory(q),/Liên kết ảo,6/)
   assert.throws(()=>validate({...q,assembly:{...empty(),car:['bad']}}))
   assert.throws(()=>validate({...q,bench:{...bench,links:{constructor:'dial'}}}))
+})
+
+test('Xe và drone chạy cùng chuỗi lệnh tại 30, 60 và 144 FPS',()=>{
+  for(const v of ['car','drone'] as const){
+    function replay(fps:number){
+      const p=origin(),advance=physicsClock(),trace:ReturnType<typeof origin>[]=[]
+      const ids=v==='car'?car:drone
+      for(let i=0;i<fps*5;i++)advance(1000/fps,()=>{
+        tick(v,ids,p,{...cmd,turn:p.time<120?.2:0,wall:p.time<180?1:.6,
+          payload:p.time<240?0:150,cut:p.time>=480})
+        if(p.time%30===0)trace.push(structuredClone(p))
+      })
+      assert.equal(p.time,600)
+      return trace
+    }
+    const reference=replay(30)
+    assert.deepEqual(replay(60),reference)
+    assert.deepEqual(replay(144),reference)
+  }
+  let steps=0
+  const advance=physicsClock()
+  for(const elapsed of [NaN,-1,0,5000])advance(elapsed,()=>steps++)
+  assert.equal(steps,18)
+})
+
+test('Nhà kính tách VM, dự án, lịch và thời hạn mẫu',()=>{
+  const a=boardProject('A',starter.A),b=boardProject('B',starter.B)
+  assert.notEqual(a.program.boardId,b.program.boardId)
+  assert.equal(nextNode({A:20}),undefined)
+  assert.equal(nextNode({B:30,A:30}),'A')
+  assert.equal(nextNode({A:31,B:30}),'B')
+  const x=network(0),y=network(0)
+  x.send(33,10)
+  assert.equal(y.read(10),-1)
+  assert.equal(x.read(4009),33)
+  assert.equal(x.read(4010),-1)
+  x.connect(false)
+  assert.equal(x.send(32,5000),false)
+  x.connect(true)
+  assert.equal(x.read(5001),-1)
+  const run=()=>{const n=network(37);return Array.from({length:24},(_,i)=>n.send(31,i))}
+  assert.deepEqual(run(),run())
+  assert.equal(new Set(run()).size,2)
+  assert.deepEqual(validate({...a,greenhouse:starter}).greenhouse,starter)
+  for(const patch of [{A:null},{seed:1.2},{temperature:51},{B:'a'.repeat(32769)},{extra:true}])
+    assert.throws(()=>validate({...a,greenhouse:{...starter,...patch}}))
+})
+
+test('UART 8N1, SPI lấy mẫu cạnh lên, I²C ghi 0x3C và NACK',()=>{
+  assert.deepEqual(busTrace('UART',1).lines.TX,[1,0,1,0,0,0,0,0,0,0,1])
+  const spi=busTrace('SPI',0x83).lines
+  assert.deepEqual(spi.MOSI!.filter((_,i)=>spi.SCK![i]),[1,0,0,0,0,0,1,1])
+  for(const address of [60,61]){
+    const {SCL,SDA}=busTrace('I²C',255,address).lines
+    assert.deepEqual(SDA!.slice(2,-3).filter((_,i)=>SCL![i+2]),
+      address===60?[0,1,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1,0]:[0,1,1,1,1,0,1,0,1])
+  }
+  assert.throws(()=>busTrace('SPI',256))
 })

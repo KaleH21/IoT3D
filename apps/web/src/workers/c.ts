@@ -23,7 +23,19 @@ export async function runC(source:string, io:IO, print:(bytes:Uint8Array)=>void,
     if(typeof result==='string') throw Error(result)
     return result??0
   }
+  const byte=(n:number)=>{
+    if(!Number.isInteger(n)||n<0||n>255)throw Error('Tham số phải từ 0 đến 255.')
+    return n
+  }
   const host={
+    lab_adc:(pin:number)=>call('adc',pin),
+    lab_dht:(pin:number)=>call('climate',pin),
+    lab_display:(sda:number,scl:number,address:number,t:number,h:number)=>
+      call('screen',(byte(sda)<<16)|(byte(scl)<<8)|byte(address),byte(t)*1000+byte(h)),
+    lab_pulse_us:(trigger:number,echo:number,timeout:number)=>call('pulse',(byte(trigger)<<8)|byte(echo),timeout),
+    lab_pwm_us:(pin:number,width:number)=>call('pwm',pin,width),
+    lab_duty:(pin:number,level:number)=>call('duty',pin,level),
+    lab_tone:(pin:number,hz:number)=>call('tone',pin,hz),
     serial_available:()=>call('available',0),
     serial_read:()=>call('serial',0),
     __put_char:(ch:number)=>print(Uint8Array.of(ch)),

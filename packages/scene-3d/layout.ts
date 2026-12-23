@@ -1,9 +1,12 @@
+import {moduleFor} from '../catalog/training.ts'
 import tactile from '../catalog/omron-b3f-1000/anchors.json' with {type:'json'}
 import { board, plate, spec, tactileButton, virtualButton, type Lab, type Part } from '../model/lab.ts'
 
 export type Point = [number,number,number]
 // Approximate dimensions in mm for this educational view.
 export function local(type: string, pin: string): Point {
+  const mod=moduleFor(type)
+  if(mod)return [(mod.pins.findIndex(p=>p.id===pin)-(mod.pins.length-1)/2)*3.5,2.6,6]
   if (type === board) return [pin.startsWith('J2') ? -12.73 : 12.67, 4, (+pin.slice(3)-10)*2.54-.02]
   if (type === plate) {
     const i = pin.charCodeAt(0)-65

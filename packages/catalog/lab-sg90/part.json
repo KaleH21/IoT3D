@@ -1,0 +1,22 @@
+{
+  "type": "lab-sg90",
+  "version": 1,
+  "family": "sg90",
+  "title": "Servo SG90 ảo",
+  "concept": "Độ rộng xung quy ước 1–2 ms trong chu kỳ 20 ms điều khiển góc 0–180°.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "PWM",
+      "label": "PWM"
+    }
+  ],
+  "internalGroups": []
+}

@@ -7,7 +7,7 @@ const vm='http://127.0.0.1:5191'
 // Keep HTML and hashed assets from one build together for the server lifetime.
 const files=new Map(readdirSync(new URL('assets/',dist),{withFileTypes:true})
   .filter(item=>item.isFile()).map(({name})=>[name,readFileSync(new URL('assets/'+name,dist))]))
-const types={js:'text/javascript',mjs:'text/javascript',css:'text/css',wasm:'application/wasm'}
+const types={glb:'model/gltf-binary',jpg:'image/jpeg',png:'image/png',js:'text/javascript',mjs:'text/javascript',css:'text/css',wasm:'application/wasm'}
 const pages=[
   readFileSync(new URL('index.html',dist),'utf8').replace('<head>','<head><meta name="iotlab-isolated" content="1">'),
   readFileSync(new URL('runner.html',dist),'utf8')

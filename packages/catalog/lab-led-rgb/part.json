@@ -1,0 +1,30 @@
+{
+  "type": "lab-led-rgb",
+  "version": 1,
+  "family": "led-rgb",
+  "title": "LED RGB ảo",
+  "concept": "Ba mức số độc lập bật các kênh đỏ, lục và lam.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "R",
+      "label": "R"
+    },
+    {
+      "id": "GREEN",
+      "label": "Lục"
+    },
+    {
+      "id": "B",
+      "label": "B"
+    }
+  ],
+  "internalGroups": []
+}

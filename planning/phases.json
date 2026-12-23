@@ -4,7 +4,8 @@
     "title": "Nền tảng và thử nghiệm runtime",
     "prompt": "prompts/phases/M00-foundation.md",
     "dependsOn": [],
-    "status": "done"
+    "status": "done",
+    "evidence": "docs/evidence/M00.md"
   },
   {
     "id": "M01",
@@ -15,7 +16,8 @@
     "dependsOn": [
       "M00"
     ],
-    "status": "doing"
+    "status": "doing",
+    "trace": "docs/evidence/m01-four-turns.json"
   },
   {
     "id": "M02",
@@ -25,7 +27,8 @@
     "dependsOn": [
       "M01"
     ],
-    "status": "doing"
+    "status": "doing",
+    "plan": "plan/01-workbench.md"
   },
   {
     "id": "M03",
@@ -46,7 +49,19 @@
     "dependsOn": [
       "M03"
     ],
-    "status": "doing"
+    "status": "blocked",
+    "evidence": "docs/evidence/M04.md",
+    "plan": "plan/06-components/README.md",
+    "blockedBy": "M03",
+    "academy": "content/vi/lessons/academy.md",
+    "trace": "docs/evidence/m04-academy-catalog.json",
+    "graphics": {
+      "id": "M04.1",
+      "status": "doing",
+      "generator": "apps/web/tools/bake-models.mjs",
+      "profiles": "packages/scene-3d/quality.ts",
+      "test": "tests/e2e/reference-parts.spec.ts"
+    }
   },
   {
     "id": "M05",
@@ -55,7 +70,11 @@
     "dependsOn": [
       "M04"
     ],
-    "status": "doing"
+    "status": "doing",
+    "evidence": "docs/evidence/M05.md",
+    "runtime": "packages/protocols/room.ts",
+    "photoCredits": "apps/web/src/photos/credits.json",
+    "catalogBatch": "tools/quality/catalog-batch.mjs"
   },
   {
     "id": "M06",
@@ -64,7 +83,8 @@
     "dependsOn": [
       "M05"
     ],
-    "status": "doing"
+    "status": "doing",
+    "evidence": "docs/evidence/M06.md"
   },
   {
     "id": "M07",
@@ -73,7 +93,8 @@
     "dependsOn": [
       "M06"
     ],
-    "status": "doing"
+    "status": "doing",
+    "evidence": "docs/evidence/M07.md"
   },
   {
     "id": "M08",
@@ -82,7 +103,8 @@
     "dependsOn": [
       "M07"
     ],
-    "status": "doing"
+    "status": "doing",
+    "evidence": "docs/evidence/M08.md"
   },
   {
     "id": "M09",
@@ -91,6 +113,7 @@
     "dependsOn": [
       "M08"
     ],
-    "status": "doing"
+    "status": "doing",
+    "evidence": "docs/evidence/M09.md"
   }
 ]

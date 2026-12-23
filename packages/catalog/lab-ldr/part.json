@@ -1,0 +1,22 @@
+{
+  "type": "lab-ldr",
+  "version": 1,
+  "family": "ldr",
+  "title": "Quang trở LDR ảo",
+  "concept": "ADC tăng khi ánh sáng tăng. Đổi V và G để đảo chiều bộ chia áp ảo.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "OUT",
+      "label": "OUT"
+    }
+  ],
+  "internalGroups": []
+}

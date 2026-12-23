@@ -1,8 +1,12 @@
+import {referencePhoto} from './photos'
+import {moduleFor} from '../../../packages/catalog/training'
 import {board,plate,tactileButton,virtualButton} from '../../../packages/model/lab'
 import {bands} from '../../../packages/model/resistance'
 import {useId} from 'react'
 export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
   const id=useId()
+  const photo=referencePhoto(type,ohms)
+  if(photo)return <img className="partIcon" style={{objectFit:'contain',pointerEvents:'none'}} draggable={false} src={photo.src} alt=""/>
   const fill=(name:string)=>'url(#'+id+name+')'
   return <svg aria-hidden="true" viewBox="0 0 80 60" className="partIcon">
     <defs>
@@ -16,7 +20,12 @@ export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
         <stop stopColor="#ffafa5"/><stop offset=".27" stopColor="#ff3029"/><stop offset=".85" stopColor="#b4020e"/><stop offset="1" stopColor="#ed1b28"/>
       </radialGradient>
     </defs>
-    {type===board?<g transform="translate(40 30) rotate(-30) skewX(13) scale(1 .85)">
+    {moduleFor(type)?<g>
+      <rect x="12" y="10" width="56" height="37" rx="5" fill="#146861"/>
+      <rect x="17" y="15" width="46" height="23" rx="3" fill="#123449"/>
+      <text x="40" y="30" textAnchor="middle" fontSize="9" fontWeight="700" fill="#bdfbee">{type.slice(4,12).toUpperCase()}</text>
+      {moduleFor(type)!.pins.map((p,i,list)=><path key={p.id} d={'M'+(40+8*(i-(list.length-1)/2))+' 41v13'} stroke="#dca54a" strokeWidth="4"/>)}
+    </g>:type===board?<g transform="translate(40 30) rotate(-30) skewX(13) scale(1 .85)">
       <rect x="-30" y="-18" width="60" height="38" fill="#111921" rx="3"/>
       <rect x="-30" y="-19" width="60" height="36" fill="#30363d" rx="3"/>
       <path strokeDasharray="1.7 1.3" strokeWidth="3" stroke="#ebbd61" d="M-27 -16H27M-27 14H27M-20 -10V8"/>

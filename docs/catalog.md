@@ -10,3 +10,22 @@
 4. Tạo bài thử đúng, lắp ngược, ngắt nguồn, đổi đầu vào, sai giao thức nếu áp dụng. Với cảm biến, giá trị phải phụ thuộc điều kiện mô phỏng. Một mẫu có thể có phần xem 3D đầy đủ nhưng chỉ một số chức năng hoạt động.
 5. Tạo công cụ CLI cho scaffold, kiểm tra định nghĩa, xem sai lệch vị trí chân, nén GLB, tạo thumbnail và báo cáo độ phủ. Đăng ký hành vi qua danh sách cho phép. Không import file thực thi từ dự án người dùng.
 6. Mở rộng theo từng lô 10–20 loại, ưu tiên khả năng hoàn thành dự án. Theo dõi riêng số chi tiết xem được, đấu được, chạy được và đã đối chiếu. Không đếm giá trị điện trở hoặc màu dây như loại linh kiện mới.
+
+## M04 · Bộ chuyển đổi thực hành IoTLab v1
+
+[Chín định nghĩa](../packages/catalog/training.ts) do dự án tự thiết kế. Mỗi định nghĩa có ID riêng bắt đầu bằng lab-, version 1 và trường family đối chiếu với kế hoạch. Không sao chép bản vẽ hoặc phân phối tài sản từ hãng. Mô hình Three.js, ký hiệu và vị trí chân đều do dự án tự dựng. Trạng thái của cả chín là mô phỏng chức năng. Tên họ mô tả nội dung học, không chứng nhận tương thích với một mã hàng vật lý.
+
+Mỗi mô hình có hai cổng nguồn V và G đi tới mạng 3V3 và GND của DevKitC ảo. Coi nguồn phụ, kéo lên đường dữ liệu, chuyển mức và driver tải bên trong bộ chuyển đổi là lý tưởng. Không tính dòng cấp, xung quá độ, điện áp đầu vào hoặc tải thực. Đường dẫn dây không thay đổi giá trị điện. Các chân tín hiệu phải đi tới GPIO theo code. Các cổng ảo chạy trong cùng Worker với MicroPython và C. [Bàn tín hiệu](workshop.md) vẫn có thể dùng độc lập.
+
+| Họ | Cổng ảo | Hành vi và giới hạn v1 |
+| --- | --- | --- |
+| LDR và biến trở | OUT | Đầu vào 0–100% dùng chung một thanh. ADC tuyến tính 0–4095. LDR cho thử đảo hai đầu bộ chia áp. |
+| DHT22 | DATA | Nhiệt độ 0–50 °C và độ ẩm 0–100%, số nguyên. Chờ ít nhất 2.000 ms giữa hai mẫu, không mô phỏng bit hoặc checksum. |
+| SSD1306 | SDA, SCL | Cùng một thiết bị, hai GPIO khác nhau, địa chỉ 0x3C. Chỉ ghi cặp số nhiệt độ và độ ẩm, không giải mã lệnh điểm ảnh. |
+| HC-SR04 | TRIG, ECHO | 1–200 cm với 58 µs/cm. Giá trị 0 hoặc vượt timeout trả −1. Không dựng sóng siêu âm. |
+| SG90 | PWM | Ánh xạ quy ước 1.000–2.000 µs thành 0–180°, không mô phỏng quán tính hoặc lực. |
+| RGB | R, GREEN, B | Mức số hoặc PWM 0–255 từng kênh. G là mass. |
+| Còi | PWM | Chỉ báo 0–20.000 Hz. Không tạo âm thanh. |
+| Relay | IN | Tiếp điểm thường hở của tải ảo tích hợp, đóng khi mức cao. |
+
+[Chạy bài và kiểm tra riêng](../content/vi/lessons/academy.md) · [Kiểm thử](../tests/simulation/academy.test.ts). Chạy `node tools/quality/catalog-audit.mjs` để đối chiếu mục MVP, định nghĩa, kho, BOM và tên chân. Kết quả không xác nhận độ chính xác phần cứng.

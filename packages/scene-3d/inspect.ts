@@ -1,9 +1,12 @@
+import {moduleFor} from '../catalog/training.ts'
 import {board,plate,spec,tactileButton,virtualButton,type Part} from '../model/lab.ts'
 import type {Point} from './layout.ts'
 
 export type Detail={title:string,text:string}
 export function pinInfo(part:Part,id:string):Detail {
   const pin=spec(part).pins.find(x=>x.id===id)!
+  const mod=moduleFor(part.type)
+  if(mod)return {title:mod.title+' · '+id,text:pin.label+'. '+mod.concept}
   if(part.type===plate){
     const holes=spec(part).internalGroups.find(group=>group.includes(id))!
     return {title:'Lỗ '+id,text:'Các lỗ thông nhau: '+holes.join(', ')+'.'}

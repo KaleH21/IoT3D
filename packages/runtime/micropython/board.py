@@ -53,3 +53,61 @@ time.sleep_ms = sleep_ms
 time.sleep = lambda s: sleep_ms(int(s * 1000))
 time.ticks_ms = lambda: _call('ticks', 0, 0)
 sys.modules['machine'] = sys.modules[__name__]
+
+# IoTLab teaching adapters. These calls are functional models only.
+class ADC:
+    def __init__(self, pin):
+        self.pin = pin
+
+    def read(self):
+        return _call('adc', self.pin, 0)
+
+class LabDHT:
+    def __init__(self, pin):
+        self.pin = pin
+
+    def read(self):
+        packed = _call('climate', self.pin, 0)
+        return packed // 1000, packed % 1000
+
+def _byte(n):
+    if type(n) is not int or not 0 <= n <= 255:
+        raise ValueError("0..255")
+    return n
+
+class LabI2C:
+    def __init__(self, sda, scl):
+        self.bus = (_byte(sda) << 16) | (_byte(scl) << 8)
+
+    def display(self, address, temperature, humidity):
+        _call('screen', self.bus | _byte(address), _byte(temperature) * 1000 + _byte(humidity))
+
+class LabPWM:
+    def __init__(self, pin):
+        self.pin = pin
+
+    def width_us(self, width):
+        _call('pwm', self.pin, width)
+
+    def duty(self, level):
+        _call('duty', self.pin, level)
+
+    def tone(self, hz):
+        _call('tone', self.pin, hz)
+
+def pulse_us(trigger, echo, timeout):
+    return _call('pulse', (_byte(trigger) << 8) | _byte(echo), timeout)
+
+class LabMQTT:
+    @staticmethod
+    def publish(topic, temperature):
+        if topic != 'greenhouse/temperature' or type(temperature) is not int:
+            raise ValueError('greenhouse/temperature')
+        _call('publish', 0, temperature)
+
+    @staticmethod
+    def read(topic):
+        if topic != 'greenhouse/temperature':
+            raise ValueError('greenhouse/temperature')
+        value = _call('receive', 0, 0)
+        return None if value < 0 else value

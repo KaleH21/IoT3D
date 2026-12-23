@@ -13,10 +13,10 @@ export default function SignalBench({design:b,save,close,saved}:Props){
   const [received,receive]=useState<number|undefined>(()=>b.inputs.includes('weather')?room.transmit(e.weather,e.network):undefined)
   const [search,query]=useState('')
   const normalize=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
-  function transmit(design:Bench,next:typeof e){
+  function transmit(design:Bench,next:typeof e,previous=fan){
     const value=design.inputs.includes('weather')&&next.power?room.transmit(next.weather,next.network):undefined
     receive(value)
-    latch(value!==undefined&&!!output(design,'fan',{...next,weather:value},fan).level)
+    latch(value!==undefined&&!!output(design,'fan',{...next,weather:value},previous).level)
   }
   function change(next:typeof e){
     set(next)
@@ -45,7 +45,7 @@ export default function SignalBench({design:b,save,close,saved}:Props){
       <button onClick={close}>← Bàn điện</button><strong>Bàn thử tín hiệu</strong><span>{saved}</span>
       <button onClick={()=>change({...e,power:!e.power})}>{e.power?'Tắt nguồn':'Bật nguồn'}</button>
       <button onClick={()=>change({...e,network:!e.network})}>{e.network?'Ngắt mạng':'Nối lại mạng'}</button>
-      <button onClick={()=>{room.history.length=0;change(environment())}}>Đặt lại môi trường</button>
+      <button onClick={()=>{room.history.length=0;const next=environment();set(next);transmit(b,next,false)}}>Đặt lại môi trường</button>
     </div>
     <p>Chọn đầu vào và đầu ra rồi nối tín hiệu trong từng ô. Thử LDR → LED RGB hoặc DHT22 → OLED và quạt. Bấm lại linh kiện để tháo.</p>
     <div className="signalgrid">

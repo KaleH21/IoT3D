@@ -1,0 +1,22 @@
+{
+  "type": "lab-relay-module",
+  "version": 1,
+  "family": "relay-module",
+  "title": "Relay ảo",
+  "concept": "Mức cao đóng tiếp điểm thường hở của tải ảo tích hợp.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "IN",
+      "label": "IN"
+    }
+  ],
+  "internalGroups": []
+}

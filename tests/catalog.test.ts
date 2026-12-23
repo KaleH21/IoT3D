@@ -1,3 +1,7 @@
+import {levelFor} from '../packages/scene-3d/quality.ts'
+import {training} from '../packages/catalog/training.ts'
+import {draft,checkBatch} from '../tools/quality/catalog-batch.mjs'
+import {libraryStock,matchesPart} from '../apps/web/src/catalog.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {readFileSync} from 'node:fs'
@@ -64,4 +68,69 @@ test('Thiếu đúng phiên bản thì không tự đổi sang phiên bản khá
   const p = structuredClone(example)
   p.parts[0].version=9999
   assert.throws(()=>buildConnectivity(p,specs),/Thiếu định nghĩa/)
+})
+
+test('Gộp công cụ Bàn tín hiệu vào tìm kiếm, giữ quạt riêng',()=>{
+  assert.equal(libraryStock.length,new Set(libraryStock.map(x=>x.id)).size)
+  for(const query of ['DHT22','HC-SR04','servo','nhiệt độ','photoresistor','relay','quạt']){
+    const results=libraryStock.filter(p=>matchesPart(query,p.title+' '+p.keywords))
+    assert.equal(results.length,1,query)
+  }
+})
+
+test('Lô tiếp theo phải có mã riêng, nguồn, ảnh và chân',()=>{
+  const rows=draft('boards')
+  assert.throws(()=>checkBatch(rows))
+  const row={...rows[0],revision:'test',datasheet:'https://example.org/doc',
+    photos:['https://example.org/a','https://example.org/b'],pins:['a','b']}
+  assert.equal(checkBatch([row]),1)
+  assert.throws(()=>checkBatch([row,row]))
+  assert.throws(()=>checkBatch([{...row,pins:['a','a']}]))
+  assert.throws(()=>checkBatch([{...row,photos:['https://example.org/a','https://example.org/a']}]))
+})
+
+test('LOD giữ vùng đệm, chế độ tiết kiệm giới hạn thân chi tiết',()=>{
+  assert.equal(levelFor(3,'auto',0),2)
+  assert.equal(levelFor(4,'auto',2),2)
+  assert.equal(levelFor(4,'auto',1),1)
+  assert.equal(levelFor(8.5,'auto',1),1)
+  assert.equal(levelFor(8.5,'auto',0),0)
+  assert.equal(levelFor(12,'auto',2),0)
+  assert.equal(levelFor(60,'eco',0),1)
+})
+
+test('GLB ba mức cho từng mô-đun, vật liệu và chi tiết động không bị mất',()=>{
+  for(const {family} of training){
+    let previous=Infinity
+    for(const lod of [0,1,2]){
+      const file=readFileSync(new URL('../apps/web/src/models/'+family+'-'+lod+'.glb',import.meta.url))
+      assert.equal(file.toString('utf8',0,4),'glTF')
+      assert.equal(file.readUInt32LE(4),2)
+      assert.equal(file.readUInt32LE(8),file.length)
+      const length=file.readUInt32LE(12)
+      const doc=JSON.parse(file.toString('utf8',20,20+length))
+      assert.equal(file.readUInt32LE(20+length),doc.buffers[0].byteLength)
+      assert.deepEqual(doc.extensionsRequired,['EXT_meshopt_compression'])
+      let triangles=0
+      for(const {primitives} of doc.meshes){
+        for(const primitive of primitives){
+          const {attributes,indices,material}=primitive
+          assert.ok(doc.materials[material].pbrMetallicRoughness)
+          assert.equal(doc.accessors[attributes.NORMAL].count,doc.accessors[attributes.POSITION].count)
+          triangles+=doc.accessors[indices].count/3
+        }
+      }
+      for(const view of doc.bufferViews){
+        const data=view.extensions?.EXT_meshopt_compression??view
+        assert.ok(data.byteOffset+data.byteLength<=doc.buffers[0].byteLength)
+      }
+      for(const node of doc.nodes)assert.deepEqual(node.scale,[.001,.001,.001])
+      const names=doc.nodes.map((n:{name:string})=>n.name)
+      if(family==='sg90')assert.ok(names.includes('horn'))
+      if(family==='led-rgb')assert.ok(names.includes('lens'))
+      if(['relay-module','buzzer-passive'].includes(family))assert.ok(names.includes('indicator'))
+      assert.ok(triangles>0&&triangles<previous,family+' LOD '+lod)
+      previous=triangles
+    }
+  }
 })

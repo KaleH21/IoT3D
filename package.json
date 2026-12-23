@@ -11,8 +11,8 @@
     "typecheck": "tsc -p apps/web",
     "lint": "eslint apps/web/src packages tests",
     "e2e": "playwright test",
-    "test": "node --test tests/blink.test.ts tests/catalog.test.ts tests/simulation/digital.test.ts tests/simulation/workshop.test.ts",
-    "check": "node tools/quality/kit.mjs && node --test tests/blink.test.ts tests/catalog.test.ts tests/simulation/digital.test.ts tests/simulation/workshop.test.ts",
+    "test": "node --test tests/blink.test.ts tests/catalog.test.ts tests/simulation/digital.test.ts tests/simulation/workshop.test.ts tests/simulation/academy.test.ts",
+    "check": "node tools/quality/kit.mjs && node --test tests/blink.test.ts tests/catalog.test.ts tests/simulation/digital.test.ts tests/simulation/workshop.test.ts tests/simulation/academy.test.ts",
     "status": "node tools/quality/kit.mjs --status"
   },
   "devDependencies": {

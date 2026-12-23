@@ -12,6 +12,19 @@ Luôn đọc [prompt sản phẩm](PROMPT_IOTLAB_3D.md), [trạng thái](STATUS.
 6. Không commit bí mật, build output, dữ liệu người dùng, asset không có quyền hoặc tệp nhị phân giả. Không tự đẩy thay đổi lên remote hoặc triển khai công khai. Chạy kiểm thử nghiệp vụ, lint, typecheck, build và E2E khi đã có. Báo cáo trung thực lệnh nào chưa chạy.
 7. Trong báo cáo cho người dùng, mô tả việc có thể thử ngay, cách chạy và hạn chế có ảnh hưởng. Khi gần hết phiên, cập nhật hành động kế tiếp đủ cụ thể cho người tiếp tục.
 
+## Mô hình 3D của linh kiện
+
+Khi tạo linh kiện mới hoặc nâng cấp linh kiện hiện có, bắt buộc thực hiện các bước sau cho từng linh kiện.
+
+1. Tra cứu trên web theo tên, mã sản phẩm và phiên bản để xác định đúng biến thể cần dựng.
+2. Tìm ảnh thật từ nhiều góc nhìn, ưu tiên ảnh của nhà sản xuất. Chọn các góc cho thấy rõ thân, ký hiệu, chân cắm và đầu nối.
+3. Đối chiếu datasheet và bản vẽ cơ khí đúng phiên bản để xác định kích thước theo mm, khoảng cách, vị trí và hướng các chân kết nối.
+4. Dựng mô hình 3D theo ảnh và kích thước đã xác minh. Thể hiện đúng hình dáng, tỷ lệ, màu sắc, vật liệu, chữ in, chân cắm và các chi tiết đặc trưng.
+5. Mở mô hình trong trình duyệt, chụp từ nhiều góc tương ứng với ảnh thật và đối chiếu từng góc. Kiểm tra điểm nối dây trên mô hình có khớp với chân hiển thị hay không.
+6. Ghi mã linh kiện, phiên bản, liên kết đến ảnh và tài liệu gốc, ảnh chụp mô hình cùng kết quả đối chiếu vào `docs/evidence/Mxx.md` của mốc tương ứng. Nếu thiếu tài liệu, ghi rõ phần chưa xác minh và không tự suy đoán.
+
+Không đánh dấu linh kiện hoàn thành nếu mô hình còn sơ sài, chỉ dùng khối hộp đại diện hoặc chưa đối chiếu với ảnh thật.
+
 ## Quy tắc bất biến
 
 - Phân biệt điện, hình học, cơ khí, chương trình và bài học. Dùng cùng mô hình dự án cho tất cả.

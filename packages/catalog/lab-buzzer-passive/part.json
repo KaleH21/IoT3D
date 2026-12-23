@@ -1,0 +1,22 @@
+{
+  "type": "lab-buzzer-passive",
+  "version": 1,
+  "family": "buzzer-passive",
+  "title": "Còi thụ động ảo",
+  "concept": "Điều khiển tần số bằng lệnh tone. Giá trị 0 làm tắt còi.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "PWM",
+      "label": "PWM"
+    }
+  ],
+  "internalGroups": []
+}

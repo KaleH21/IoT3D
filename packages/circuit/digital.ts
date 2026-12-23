@@ -72,8 +72,10 @@ function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,sig
     if (connected(a,ground) && !connected(k,ground)) notes.push(id+' đảo cực. Đổi chân A và K.')
     else if (!connected(k,ground)) notes.push(k+' chưa nối GND. Kiểm tra đường về mass.')
     if (connected(a,k)) notes.push(a+' và '+k+' đang chung một nhóm lỗ.')
-    if ([a,k].some(end => pins.some(pin => pin.role !== 'ground' && connected(end,pin.key))) &&
-        [a,k].some(end => connected(end,ground)))
+    // A switch may ground an input on the cathode net. Only a driver on
+    // the opposite leg can bypass the series resistor through the LED.
+    if ([[a,k],[k,a]].some(([end,other])=>connected(other,ground)&&
+      pins.some(pin=>pin.role!=='ground'&&connected(end,pin.key))))
       errors.push(id+' nối trực tiếp, thiếu điện trở hạn dòng. Thêm điện trở nối tiếp.')
     const rs = resistors.filter(r => connected(a,r.id+'.1') || connected(a,r.id+'.2'))
     if (rs.length !== 1 || near(a).length !== 2) {
@@ -114,6 +116,10 @@ function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,sig
     }
     for (const rail of rails) if (connected(pin.key,rail.key)) levels.add(rail.role === 'ground' ? 0 : 1)
     if (levels.size > 1) throw Error('Xung đột mức tại '+pin.key+'. Kiểm tra dây nguồn và GPIO.')
+    // A passive pull-up only supplies a level when no active driver is present.
+    if(!levels.size&&resistors.some(r=>['1','2'].some(end=>
+      connected(pin.key,r.id+'.'+end)&&connected(esp!.id+'.J2-1',r.id+(end==='1'?'.2':'.1')))))
+      levels.add(1)
     if (!levels.size) throw Error('GPIO'+n+' đang thả nổi.')
     return [...levels][0]
   }

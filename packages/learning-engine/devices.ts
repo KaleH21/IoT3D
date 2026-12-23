@@ -1,0 +1,107 @@
+import {board,catalog,spec,type Lab,type Part} from '../model/lab.ts'
+import {buildConnectivity} from '../circuit/connectivity.ts'
+import {moduleFor} from '../catalog/training.ts'
+
+export const defaults={light:70,temperature:25,humidity:60,distance:80}
+export type Conditions=typeof defaults
+// Single atomic value. Distance zero selects no echo. The dial shares the light slider.
+export const pack=(e:Conditions)=>e.temperature+(e.humidity<<6)+(e.light<<13)+(e.distance<<20)
+export const unpack=(n:number):Conditions=>({temperature:n&63,humidity:(n>>6)&127,light:(n>>13)&127,distance:(n>>20)&255})
+type Values={
+  adc?:number, climate?:number, screen?:number, echo?:number, angle?:number, tone?:number, rgb?:number, relay?:number,color?:string
+}
+export type Instruments=Values&{byPart?:Record<string,Values>}
+export function devices(p:Lab){
+  const modules=p.parts.filter(x=>moduleFor(x.type))
+  const esp=p.parts.find(x=>x.type===board)
+  const {connected}=buildConnectivity(p,catalog)
+  const state:Values={}
+  const byPart:Record<string,Values>=Object.create(null)
+  const duty=new Map<string,number>()
+  function save(m:Part,key:Exclude<keyof Values,'color'>,value:number){
+    state[key]=value
+    byPart[m.id]??={}
+    byPart[m.id][key]=value
+    return value
+  }
+  const samples=new Map<string,number>()
+  function linked(part:Part,port:string,pin:string){
+    return !!esp&&connected(part.id+'.'+port,esp.id+'.'+pin)
+  }
+  function powered(m:Part,reverse=false){
+    return esp?.power==='virtual-usb'&&linked(m,reverse?'G':'V','J2-1')&&linked(m,reverse?'V':'G','J2-14')
+  }
+  function device(family:string,port:string,gpio:number,drive=false){
+    const pin=esp&&spec(esp).pins.find(x=>x.gpio===gpio&&(x.role==='io'||(!drive&&x.role==='input-only')))
+    if(!pin)throw Error('GPIO'+gpio+' không hỗ trợ '+port+'.')
+    const candidates=modules.filter(m=>m.type==='lab-'+family&&linked(m,port,pin.id))
+    if(candidates.length!==1)throw Error('Cần đúng một '+family+' nối '+port+' với GPIO'+gpio+'. Kiểm tra dây tín hiệu.')
+    const m=candidates[0]
+    if(!powered(m)&&!(family==='ldr'&&powered(m,true)))throw Error(m.id+' thiếu nguồn. Nối V tới 3V3 và G tới GND.')
+    if(linked(m,port,'J2-1')||linked(m,port,'J2-14'))throw Error(m.id+'.'+port+' đang nối nguồn, hãy tách dây.')
+    return m
+  }
+  function call(action:string,pin:number,value:number,ms:number,e:Conditions){
+    switch(action){
+      case 'adc': {
+        if(![32,33,34,35,36,39].includes(pin))throw Error('ADC ảo hỗ trợ GPIO32–36 và 39.')
+        const id=esp&&spec(esp).pins.find(x=>x.gpio===pin)?.id
+        const dial=id&&modules.some(m=>m.type==='lab-potentiometer'&&linked(m,'OUT',id))
+        const m=device(dial?'potentiometer':'ldr','OUT',pin)
+        return save(m,'adc',Math.round(4095*(powered(m)?e.light:100-e.light)/100))
+      }
+      case 'climate': {
+        const m=device('dht22','DATA',pin,true)
+        if(ms-(samples.get(m.id)??-Infinity)<2000)throw Error('DHT22 cần cách hai lần đọc ít nhất 2000 ms.')
+        samples.set(m.id,ms)
+        return save(m,'climate',e.temperature*1000+e.humidity)
+      }
+      case 'screen': {
+        const address=pin&255,scl=(pin>>8)&255,sda=pin>>16
+        if(address!==60)throw Error('OLED không phản hồi. Địa chỉ I²C của mô-đun ảo là 0x3C.')
+        const m=device('ssd1306-i2c','SDA',sda,true)
+        if(sda===scl||m!==device('ssd1306-i2c','SCL',scl,true))
+          throw Error('Nối SDA và SCL riêng vào cùng một OLED.')
+        if(value<0||value>50000+100||value%1000>100)throw Error('Dữ liệu OLED ngoài phạm vi.')
+        return save(m,'screen',value)
+      }
+      case 'pulse': {
+        const trigger=pin>>8,echo=pin&255
+        const m=device('hc-sr04','TRIG',trigger,true)
+        if(trigger===echo||m!==device('hc-sr04','ECHO',echo))
+          throw Error('Kiểm tra TRIG và ECHO trên cùng cảm biến.')
+        const duration=e.distance*58
+        return save(m,'echo',duration&&duration<=value?duration:-1)
+      }
+      case 'pwm':
+        if(value<1000||value>2000)throw Error('Servo ảo nhận xung từ 1000 đến 2000 µs.')
+        return save(device('sg90','PWM',pin,true),'angle',Math.round((value-1000)*.18))
+      case 'tone':
+        if(value<0||value>20000)throw Error('Còi ảo nhận 0–20000 Hz.')
+        return save(device('buzzer-passive','PWM',pin,true),'tone',value)
+      case 'duty': {
+        if(value<0||value>255)throw Error('PWM RGB nhận mức từ 0 đến 255.')
+        const port=esp&&spec(esp).pins.find(x=>x.gpio===pin)
+        const channel=port&&['R','GREEN','B'].find(id=>modules.some(m=>m.type==='lab-led-rgb'&&linked(m,id,port.id)))
+        if(!channel)throw Error('Nối GPIO PWM tới R, GREEN hoặc B.')
+        const m=device('led-rgb',channel,pin,true)
+        duty.set(m.id+'.'+channel,value)
+        return value
+      }
+      default:throw Error('API không hỗ trợ')
+    }
+  }
+  function observe(levels:Record<number,number>):Instruments{
+    for(const m of modules){
+      if(m.type!=='lab-led-rgb'&&m.type!=='lab-relay-module')continue
+      const high=(port:string)=>Number(powered(m)&&!!esp&&spec(esp).pins.some(pin=>pin.gpio!=null&&levels[pin.gpio]===1&&linked(m,port,pin.id)))
+      if(m.type==='lab-led-rgb'){
+        const channels=['R','GREEN','B'].map(name=>powered(m)?(duty.get(m.id+'.'+name)??high(name)*255):0)
+        save(m,'rgb',channels.reduce((bits,value)=>2*bits+Number(value>0),0))
+        byPart[m.id].color='#'+channels.map(n=>n.toString(16).padStart(2,'0')).join('')
+      }else save(m,'relay',high('IN'))
+    }
+    return Object.keys(byPart).length?{...state,byPart:structuredClone(byPart)}:{...state}
+  }
+  return {call,observe}
+}

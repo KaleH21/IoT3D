@@ -1,3 +1,5 @@
+import {Courses,progress} from './Academy'
+import type {LessonId} from '../../../packages/model/lab'
 import {useEffect,useState} from 'react'
 import {Box,CircuitBoard,FolderOpen,Plus,Upload} from 'lucide-react'
 import {projectKinds,type Lab,type ProjectKind} from '../../../packages/model/lab'
@@ -5,6 +7,7 @@ import './projects.css'
 
 type Row={id:string,design:Lab,updated?:number,thumbnail?:string}
 type Props={
+  startLesson:(id:LessonId,empty:boolean)=>Promise<void>
   list:()=>Promise<Row[]>
   create:(kind:ProjectKind,title:string)=>Promise<void>
   open:(id:string)=>void
@@ -13,7 +16,7 @@ type Props={
   copy:(id:string)=>Promise<void>
 }
 
-export function Projects({list,create,open,importFile,samples,copy}:Props) {
+export function Projects({startLesson,list,create,open,importFile,samples,copy}:Props) {
   const [rows,setRows]=useState<Row[]>()
   const [creating,showForm]=useState(false)
   const [title,setTitle]=useState('')
@@ -64,9 +67,10 @@ export function Projects({list,create,open,importFile,samples,copy}:Props) {
         </div>
         {!rows?<p>Đang đọc dự án…</p>:rows.length===0?<p className="noProjects">Chưa có dự án đã lưu.</p>:
           <div className="projectGrid">{rows.map(row=><button className="projectCard" key={row.id} onClick={()=>open(row.id)}>
-            {row.thumbnail?.startsWith('data:image/webp;base64,')?<img width="160" height="90" alt="" src={row.thumbnail}/>:<FolderOpen/>}<strong>{row.design.title||'Chưa đặt tên'}</strong><span>{projectKinds[row.design.kind??'circuit']}</span>
+            {row.thumbnail?.startsWith('data:image/webp;base64,')?<img width="160" height="90" alt="" src={row.thumbnail}/>:<FolderOpen/>}<strong>{row.design.title||'Chưa đặt tên'}</strong>{row.design.lesson&&progress(row.id,row.design.lesson).completed&&<small>Đã đạt bài học</small>}<span>{projectKinds[row.design.kind??'circuit']}</span>
           </button>)}</div>}
       </section>
+      <Courses disabled={pending} open={(id,empty)=>void act(()=>startLesson(id,empty))}/>
       <section aria-labelledby="sample-projects">
         <h2 id="sample-projects">Dự án mẫu</h2>
         <div className="projectGrid">{samples.map(sample=><button className="projectCard" key={sample.id} disabled={pending} onClick={()=>void act(()=>copy(sample.id))}>

@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {ArrowLeft,Check,Plus,RotateCcw} from 'lucide-react'
-import {distance,kits,missing,origin,stepSeconds,tick,toggleSlot,type Assembly,type Slot,type Vehicle} from '../../../packages/robotics/workshop'
+import {distance,kits,missing,origin,physicsClock,tick,toggleSlot,type Assembly,type Slot,type Vehicle} from '../../../packages/robotics/workshop'
 import VehicleScene from './VehicleScene'
 import {board,type Lab} from '../../../packages/model/lab'
 import {useRunner} from './useRunner'
@@ -31,6 +31,7 @@ export default function Workshop({design,assembly,save,close,undo,redo,saved,pro
   const [paused,pause]=useState(false)
   const [picked,pick]=useState('')
   const [pose,reset]=useState(origin)
+  const [advance,setClock]=useState(physicsClock)
   const [values,display]=useState(()=>readout(pose))
   const [wall,move]=useState(1)
   const [reverse,flip]=useState(false)
@@ -74,7 +75,7 @@ export default function Workshop({design,assembly,save,close,undo,redo,saved,pro
     keys.current.clear()
     run(false);pause(false);kill(false)
     const p=origin()
-    reset(p);display(readout(p))
+    setClock(physicsClock);reset(p);display(readout(p))
   }
   useEffect(()=>{
     function clear(){keys.current.clear()}
@@ -100,23 +101,22 @@ export default function Workshop({design,assembly,save,close,undo,redo,saved,pro
   })
   useEffect(()=>{
     if(!running||paused)return
-    let last=performance.now(),pending=0,frame=0,shown=0
+    let last=performance.now(),frame=0,shown=0
     function loop(now:number){
-      pending+=Math.min(.15,(now-last)/1000)
+      const elapsed=now-last
       last=now
       const held=(k:string)=>Number(keys.current.has(k))
-      while(pending>=stepSeconds){
+      advance(elapsed,()=>{
         tick(vehicle,ids,pose,{forward:automatic?(car?(left+right)/2:0):held('w')-held('s'),
           turn:automatic?(car?(right-left)/2:right):held('a')-held('d'),
           lift:automatic&&!car&&!left?0:lift,wall,reverse,avoid,payload,cut})
-        pending-=stepSeconds
-      }
+      })
       if(now-shown>80){display(readout(pose));shown=now}
       frame=requestAnimationFrame(loop)
     }
     frame=requestAnimationFrame(loop)
     return ()=>cancelAnimationFrame(frame)
-  },[running,paused,vehicle,pose,ids,wall,reverse,avoid,lift,payload,cut,automatic,left,right,car])
+  },[advance,running,paused,vehicle,pose,ids,wall,reverse,avoid,lift,payload,cut,automatic,left,right,car])
   return <div className="workshop">
     <div className="workbar">
       <button onClick={projects}>Dự án</button>

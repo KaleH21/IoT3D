@@ -23,6 +23,13 @@ test('Bàn thử nhiệt độ và quạt, tải BOM và mã nguồn',async({pag
   await page.screenshot({path:'docs/evidence/signals.png'})
   await click('Tắt nguồn')
   await expect(page.locator('output')).toHaveText(['Mất nguồn','Mất nguồn'])
+  await click('Bật nguồn')
+  const threshold=page.getByRole('slider',{name:/Ngưỡng bật/})
+  for(let i=0;i<4;i++)await threshold.press('ArrowLeft')
+  await expect(page.getByText('Đang quay')).toBeVisible()
+  // At 25 °C and a 26 °C threshold a stale latch would keep the fan spinning.
+  await click('Đặt lại môi trường')
+  await expect(page.locator('output').last()).toHaveText('Dừng')
   await click('← Bàn điện')
   for(const [button,filename] of [['Xuất linh kiện BOM','bom.csv'],['Xuất mã nguồn MicroPython','main.py']]){
     await page.locator('.project>button').click()

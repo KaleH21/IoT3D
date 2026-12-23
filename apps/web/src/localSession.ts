@@ -1,15 +1,18 @@
+import {defaults,pack} from '../../../packages/learning-engine/devices'
 import type { Lab } from '../../../packages/model/lab'
-import {gateBytes,serialQueue,type Output,type Start,type WorkerEvent} from '../../../packages/runtime/session'
+import {environmentIndex,gateBytes,serialQueue,type Output,type Start,type WorkerEvent} from '../../../packages/runtime/session'
 
-export function localSession(design: Lab, speed:number, receive: (event: Output) => void) {
+export function localSession(design: Lab, speed:number, receive: (event: Output) => void,trial?:Start['trial'],node?:Start['node']) {
   if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined')
     throw Error('Cần mở bằng localhost hoặc HTTPS có COOP/COEP. Xem README.')
   // Word 0 releases the VM. Words 1 and 2 hold the probe and virtual buttons.
   const gate = new SharedArrayBuffer(gateBytes)
   const rx=serialQueue(gate)
+  const environment=(value:number)=>Atomics.store(new Int32Array(gate),environmentIndex,value)
+  environment(pack(defaults))
   const worker = new Worker(new URL('./workers/simulation.ts',import.meta.url), {type:'module'})
   const sleep={c:'delay_ms',arduino:'delay',micropython:'sleep_ms'}[design.program.language]
-  let timer = 0, paused = false, pending = false, delay = 0, due = 0, closed = false
+  let timer = 0, paused = !!node, pending = false, delay = 0, due = 0, closed = false
   let last = -1, same = 0
   function close() {
     closed = true
@@ -56,7 +59,7 @@ export function localSession(design: Lab, speed:number, receive: (event: Output)
     receive(data)
   }
   watchdog(10000,'Khởi tạo môi trường chạy vượt 10 giây.')
-  worker.postMessage({gate,design} satisfies Start)
+  worker.postMessage({gate,design,trial,node} satisfies Start)
   return {
     send:(text:string)=>!closed&&rx.write(text),
     rate(value:number){
@@ -67,7 +70,7 @@ export function localSession(design: Lab, speed:number, receive: (event: Output)
         schedule()
       }else speed=value
     },
-    close, step:release, setInput:(level:number)=>Atomics.store(new Int32Array(gate),1,level),
+    environment,close, step:release, setInput:(level:number)=>Atomics.store(new Int32Array(gate),1,level),
     setButtons:(mask:number)=>Atomics.store(new Int32Array(gate),2,mask),
     pause(value: boolean) {
       paused = value

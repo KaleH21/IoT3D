@@ -2,7 +2,11 @@
 
 Mở **Dự án → Tạo dự án** rồi chọn **Mạch điện**, **Xe hai bánh** hoặc **Drone** để bắt đầu với bàn trống. Chọn bài trong **Dự án mẫu** nếu muốn tạo bản sao có mạch hoặc mã sẵn. Xem [cách tự lắp](docs/workshop.md).
 
-**Có thể lắp mạch và chạy MicroPython, sketch Arduino cơ bản hoặc C ngay trên trình duyệt.** Xem [hướng dẫn lắp](content/vi/lessons/blink.md), [Arduino, C và Monitor](docs/c-monitor.md), [ảnh giao diện](docs/evidence/assembly.png) và [kế hoạch phát triển](plan/README.md).
+**Có thể lắp mạch và chạy MicroPython, sketch Arduino cơ bản hoặc C ngay trên trình duyệt.** Xem [hướng dẫn lắp](content/vi/lessons/blink.md), [bài nút bốn chân Omron](content/vi/lessons/b3f.md), [Arduino, C và Monitor](docs/c-monitor.md), [ảnh giao diện](docs/evidence/assembly.png) và [kế hoạch phát triển](plan/README.md).
+
+## Học viện · M04
+
+Trên trang Dự án, chọn [một trong năm bài](content/vi/lessons/academy.md), rồi chọn **Mở mẫu** hoặc **Tự lắp**. Chọn MicroPython hoặc C. Bấm **Chạy mô phỏng** để thử thủ công. Dừng, mở **Hướng dẫn → Chấm bài** để chạy chuỗi kiểm tra riêng. Điểm và lần thử được lưu tại trình duyệt, độc lập với bản nhân đôi. Các mô-đun có nhãn ảo dùng [giao diện chức năng của IoTLab](docs/catalog.md), chưa đối chiếu chân và điện áp thiết bị vật lý.
 
 ## Chạy trên máy
 

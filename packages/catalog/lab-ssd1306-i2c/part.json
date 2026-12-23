@@ -1,0 +1,26 @@
+{
+  "type": "lab-ssd1306-i2c",
+  "version": 1,
+  "family": "ssd1306-i2c",
+  "title": "OLED SSD1306 ảo",
+  "concept": "Màn hình hai giá trị, địa chỉ I²C 0x3C. SDA truyền dữ liệu, SCL cấp nhịp.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "SDA",
+      "label": "SDA"
+    },
+    {
+      "id": "SCL",
+      "label": "SCL"
+    }
+  ],
+  "internalGroups": []
+}

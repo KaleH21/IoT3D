@@ -1,0 +1,5 @@
+{
+  "blink-regular": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 ON\n500 ms  GPIO25 → 0  d1 OFF\n1000 ms  GPIO25 → 1  d1 ON",
+  "blink-fast": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 ON\n100 ms  GPIO25 → 0  d1 OFF\n200 ms  GPIO25 → 1  d1 ON",
+  "blink-asymmetric": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 ON\n100 ms  GPIO25 → 0  d1 OFF\n600 ms  GPIO25 → 1  d1 ON\n700 ms  GPIO25 → 0  d1 OFF"
+}

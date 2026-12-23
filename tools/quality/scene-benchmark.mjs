@@ -1,3 +1,4 @@
+import {training} from '../../packages/catalog/training.ts'
 import {chromium} from '@playwright/test'
 
 // Instrument only the Vite response in this isolated browser. Stress is render-only.
@@ -11,6 +12,7 @@ function stress(design) {
   }
   return {...design,parts,wires,insertions:[]}
 }
+const modules=process.argv.includes('--modules')
 const running=process.argv.includes('--running')
 const slow=process.argv.includes('--slow')
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -56,7 +58,38 @@ try{
     console.log('shadows disabled after simulated slow frames',disabled)
     if(!disabled)process.exitCode=1
   }
-  for(const load of slow?[]:running?[false]:[false,true]){
+  if(modules){
+    const parts=[...training,...training].map(({type,version},i)=>({
+      type,version,id:'m'+i,turn:0,positionMm:[-67+(i%6)*22,0,-22+Math.floor(i/6)*22]
+    }))
+    await page.evaluate(parts=>{
+      window.fixture={parts,wires:[],insertions:[]}
+      window.loadScene=true
+    },parts)
+    await page.getByText('Từ trên',{exact:true}).click()
+    await page.getByText('3D',{exact:true}).click()
+    for(const quality of ['balanced','eco','ultra','balanced']){
+      await page.getByLabel('Chất lượng 3D').selectOption(quality)
+      await page.waitForTimeout(1600)
+      console.log('modules',quality,await page.evaluate(async()=>{
+        const {gl,controls,invalidate}=window.probe
+        const orbit=controls.current
+        const frames=[]
+        let prev=await new Promise(requestAnimationFrame)
+        for(let i=0;i<300;i++){
+          orbit.object.position.sub(orbit.target).applyAxisAngle(orbit.object.up,Math.PI/150).add(orbit.target)
+          orbit.update()
+          invalidate()
+          const now=await new Promise(requestAnimationFrame)
+          frames.push(now-prev)
+          prev=now
+        }
+        return {lod:gl.domElement.dataset.lod,p95:frames.sort((a,b)=>a-b)[284],
+          calls:gl.info.render.calls,triangles:gl.info.render.triangles,...gl.info.memory}
+      }))
+    }
+  }
+  for(const load of slow||modules?[]:running?[false]:[false,true]){
     if(load){
       await page.evaluate(()=>window.loadScene=true)
       await page.getByText('Từ trên',{exact:true}).click()

@@ -76,6 +76,17 @@ export function missing(v:Vehicle,ids:string[]){
 export const origin=()=>({x:0,z:0,y:0,yaw:0,vy:0,speed:0,angle:[0,0,0,0],time:0})
 export type Pose=ReturnType<typeof origin>
 export const stepSeconds=1/120
+// Retain fractional steps across frames and command changes. Limit catch-up after a long pause.
+export function physicsClock(){
+  let fraction=0
+  return (elapsedMs:number,advance:()=>void)=>{
+    if(!Number.isFinite(elapsedMs)||elapsedMs<=0)return
+    fraction+=Math.min(elapsedMs,150)/(stepSeconds*1000)
+    const count=Math.floor(fraction+1e-9)
+    fraction-=count
+    for(let i=0;i<count;i++)advance()
+  }
+}
 const clamp=(x:number,max:number)=>Math.max(-max,Math.min(max,x))
 export function distance(p:Pose,wall:number,reverse:boolean){
   const cos=Math.cos(p.yaw)

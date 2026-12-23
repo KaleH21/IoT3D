@@ -1,7 +1,11 @@
+import {ComponentBody} from './ComponentBody'
+import {profiles,levelFor,type Quality,type DetailLevel} from '../../../packages/scene-3d/quality'
+import {moduleFor} from '../../../packages/catalog/training'
+import type {Instruments} from '../../../packages/learning-engine/devices'
 import {wirePath,wireSegments} from './wirePath'
 import {Calibration,Probe,type Reading} from './Calibration'
 import {Camera,Scan,ScanSearch,ScanLine} from 'lucide-react'
-import {bands} from '../../../packages/model/resistance'
+import {Resistor} from './Resistor'
 import {place,center} from '../../../packages/assembly-engine/place'
 import {boardInfo,pinInfo,type Detail} from '../../../packages/scene-3d/inspect'
 import {buildConnectivity} from '../../../packages/circuit/connectivity'
@@ -17,6 +21,7 @@ import { anchors, local, type Point } from '../../../packages/scene-3d/layout'
 import type { Snapshot } from '../../../packages/circuit/digital'
 
 type Props = {
+  devices?:Instruments
   thumbnail:(url:string)=>void, design: Lab, selectedId?:string, lights: Snapshot['lights'], buttons:number, start: string,
   placement?:{design:Lab,id:string},
   wireId?:string, selectWire:(id:string)=>void, deselect:()=>void
@@ -84,13 +89,13 @@ function HeaderPins(){
   </instancedMesh>
 }
 
-const Surface=memo(function Surface({part}:{part:Part}) {
+const Surface=memo(function Surface({part,pixels}:{part:Part,pixels:number}) {
   const pcb = part.type===board
   const [w,h,y] = pcb?[27.94,48.26,2]:[36,48,5]
   const tex = useMemo(()=>{
     const canvas=document.createElement('canvas')
-    canvas.width=Math.ceil(w*32)
-    canvas.height=Math.ceil(h*32)
+    canvas.width=Math.ceil(w*pixels/h)
+    canvas.height=pixels
     const c=canvas.getContext('2d')!
     c.scale(canvas.width/w,canvas.height/h)
     c.translate(w/2,h/2)
@@ -140,7 +145,7 @@ const Surface=memo(function Surface({part}:{part:Part}) {
     t.colorSpace=T.SRGBColorSpace
     t.anisotropy=4
     return t
-  },[part.type]) // geometry is shared across placements
+  },[part.type,pixels])
   useEffect(()=>()=>tex.dispose(),[tex])
   return <>
     <Rounded at={[0,y/2,0]} size={[w,y,h]} color={pcb?black:'#edeadf'} r={.6}/>
@@ -165,10 +170,10 @@ const Surface=memo(function Surface({part}:{part:Part}) {
       </group>)}
     </>}
   </>
-},(prev,next)=>prev.part.type===next.part.type&&prev.part.version===next.part.version)
+},(prev,next)=>prev.part.type===next.part.type&&prev.part.version===next.part.version&&prev.pixels===next.pixels)
 const lensProfile=[new T.Vector2(2.4,-3.25),...Array.from({length:9},(_,i)=>
   new T.Vector2(2.4*Math.cos(i*Math.PI/16),2.4*Math.sin(i*Math.PI/16)))]
-const Passive=memo(function Passive({part,map,on}:{part:Part,map:Map<string,Point>,on:boolean}) {
+const Passive=memo(function Passive({part,map,on,lod}:{part:Part,map:Map<string,Point>,on:boolean,lod:DetailLevel}) {
   const led=part.type==='led-red'
   const [a,b]=(led?['A','K']:['1','2']).map(k=>map.get(part.id+'.'+k)!)
   const mid=vector(a).lerp(vector(b),.5)
@@ -177,31 +182,90 @@ const Passive=memo(function Passive({part,map,on}:{part:Part,map:Map<string,Poin
   const red=on?'#ff1508':'#ab0912'
   const d=vector(b).sub(vector(a)); d.y=0; d.normalize()
   const along=(v:number)=>mid.clone().addScaledVector(d,v).toArray()
-  const stripes=bands(part.ohms??330)
   return <group>
     {[a,b].map((v,i)=><Rod key={i} a={v} b={along((i?1:-1)*(led?1:3.6))} color={metal} r={.24}/>)}
     {led?<group position={top} rotation={[0,Math.atan2(-d.z,d.x),0]}>
       <Rod a={[0,0,0]} b={[0,.7,0]} color={red} lit={on} r={2.8}/>
+      {lod!==2&&<>
       <Rod a={[-.9,0,0]} b={[-.9,3.7,0]} color={metal} r={.22}/>
       <Rod a={[.9,0,0]} b={[.9,3.1,0]} color={metal} r={.28}/>
       <mesh position={[0,3.2,0]}><cylinderGeometry args={[1.22,.46,1.2,20]}/><meshStandardMaterial color={metal} emissive={on?'#ffb15b':'#460606'}/></mesh>
+      </>}
       <mesh position={[0,3.8,0]} castShadow>
-        <latheGeometry args={[lensProfile,32]}/>
-        <meshPhysicalMaterial color={red} roughness={.18} clearcoat={1} transparent opacity={on?.74:.84} emissive={on?'#ff1e04':'#350000'}/>
+        <latheGeometry args={[lensProfile,[32,16,8][lod]]}/>
+        <meshPhysicalMaterial color={red} roughness={.18} clearcoat={lod===0?1:0} transparent opacity={on?.74:.84} emissive={on?'#ff1e04':'#350000'}/>
       </mesh>
-      {on&&<pointLight color="#ff3315" intensity={90} distance={17}/>}
-    </group>:<>
-      <Rod a={along(-3.2)} b={along(3.2)} r={1.25} color="#e3bc80"/>
-      {[-1,1].map(s=><mesh castShadow key={s} position={along(2.73*s)} quaternion={new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d)}>
-        <sphereGeometry args={[1.37,20,16]}/><meshStandardMaterial color="#deb27c" roughness={.39}/>
-      </mesh>)}
-      {stripes.map(({color},i)=>{
-        const x=-2.22+i*3.8/(stripes.length-1)+(i===stripes.length-1?.32:0)
-        return <Rod key={i} a={along(x)} b={along(x+.43)} r={1.39} color={color}/>
-      })}
-    </>}
+      {on&&lod!==2&&<pointLight color="#ff3315" intensity={90} distance={17}/>}
+    </group>:<Resistor ohms={part.ohms??330} lod={lod} at={top} angle={Math.atan2(-d.z,d.x)}/>}
   </group>
 })
+function Display({value}:{value?:number}){
+  const texture=useMemo(()=>{
+    const buffer=document.createElement('canvas')
+    buffer.width=256;buffer.height=128
+    const ctx=buffer.getContext('2d')!
+    ctx.fillStyle='#101c2c'
+    ctx.fillRect(0,0,256,128)
+    ctx.font='bold 48px monospace'
+    ctx.fillStyle='#6ff8ff'
+    if(value!=null){
+      ctx.fillText(Math.floor(value/1000)+' °C',28,53)
+      ctx.fillText(value%1000+' %',28,111)
+    }
+    const map=new T.CanvasTexture(buffer)
+    map.colorSpace=T.SRGBColorSpace
+    return map
+  },[value])
+  useEffect(()=>()=>texture.dispose(),[texture])
+  return <mesh position={[0,1.52,-1.8]} rotation-x={-Math.PI/2}>
+    <planeGeometry args={[10.4,5.2]}/><meshBasicMaterial map={texture}/>
+  </mesh>
+}
+
+function TrainingModule({part,data,lod}:{part:Part,data?:Instruments,lod:DetailLevel}){
+  const mod=moduleFor(part.type)!
+  const strip=useMemo(()=>{
+    const c=document.createElement('canvas')
+    c.width=mod.pins.length*96;c.height=80
+    const ctx=c.getContext('2d')!
+    ctx.fillStyle='#202c37'
+    ctx.fillRect(0,0,c.width,c.height)
+    ctx.textAlign='center'
+    ctx.font='bold 25px Arial'
+    mod.pins.forEach(({id},i)=>{
+      ctx.fillStyle=id==='V'?'#ff947a':id==='G'?'#dae0e4':'#80ebdb'
+      ctx.fillText(id,96*i+48,73,88)
+    })
+    const texture=new T.CanvasTexture(c)
+    texture.colorSpace=T.SRGBColorSpace
+    return texture
+  },[mod])
+  useEffect(()=>()=>strip.dispose(),[strip])
+  const pins=useRef<T.InstancedMesh>(null)
+  useLayoutEffect(()=>{
+    const terminals=pins.current!
+    mod.pins.forEach(({id},index)=>{
+      const [x,y,z]=local(mod.type,id)
+      terminals.setMatrixAt(index,new T.Matrix4().makeTranslation(x,y-.36,z))
+    })
+    terminals.instanceMatrix.needsUpdate=true
+    terminals.computeBoundingSphere()
+  },[mod])
+  const width=mod.pins.length*3.5
+  return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
+    <ComponentBody family={mod.family} lod={lod} data={data}/>
+    <Block at={[0,.92,6.4]} size={[width,1.84,3.2]} color="#202c37"/>
+    <mesh position={[0,1.86,6.4]} rotation-x={-Math.PI/2}>
+      <planeGeometry args={[width,3.2]}/><meshBasicMaterial map={strip}/>
+    </mesh>
+    <instancedMesh ref={pins} args={[undefined,undefined,mod.pins.length]} castShadow raycast={()=>null}>
+      <cylinderGeometry args={[.69,.69,.72,[20,12,8][lod]]}/>
+      <meshStandardMaterial color={gold} metalness={.3} roughness={.28}/>
+    </instancedMesh>
+    {mod.family==='ssd1306-i2c'&&<Display value={data?.screen}/>}
+  </group>
+}
+
 function LogicButton({part,pressed}:{part:Part,pressed:boolean}) {
   if(part.type===tactileButton)return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
     <Block at={[0,1.55,0]} size={[6,3.1,6]} color="#202932"/>
@@ -223,14 +287,14 @@ function LogicButton({part,pressed}:{part:Part,pressed:boolean}) {
     {[-1,1].map(side=><Block key={side} at={[side*4.7,1,0]} size={[2.2,.8,1.8]} color={gold}/>)}
   </group>
 }
-function Wire({id,a,b,color,selected,pick,bends}:{id:string,bends?:Point[],a:Point,b:Point,color:string,selected:boolean,pick?:(e:ThreeEvent<PointerEvent>)=>void}) {
+function Wire({id,a,b,color,selected,pick,bends,lod}:{lod:DetailLevel,id:string,bends?:Point[],a:Point,b:Point,color:string,selected:boolean,pick?:(e:ThreeEvent<PointerEvent>)=>void}) {
   const path=useMemo(()=>wirePath(a,b,bends),[a,b,bends])
   return <group userData={{target:id}} onPointerDown={pick}>
     {pick&&<mesh>
-      <tubeGeometry args={[path,wireSegments,1.05,12,false]}/>
+      <tubeGeometry args={[path,wireSegments,1.05,6,false]}/>
       <meshBasicMaterial color="#00b89c" visible={selected} side={selected?T.BackSide:T.FrontSide} transparent depthWrite={false}/>
     </mesh>}
-    <mesh castShadow><tubeGeometry args={[path,wireSegments,.62,12,false]}/><meshStandardMaterial color={color} roughness={.26}/></mesh>
+    <mesh castShadow><tubeGeometry args={[path,wireSegments,.62,[12,8,6][lod],false]}/><meshStandardMaterial color={color} roughness={.26}/></mesh>
     {[a,b].map((v,i)=><Block key={i} at={up(v,1.7)} size={[1.85,3.5,1.85]} color="#303137"/>)}
   </group>
 }
@@ -238,13 +302,19 @@ type View = { top:boolean, factor:number, reset:number, frame?:{target:Point,wid
 type Press={x:number,y:number,pointer:number}
 type PartGesture=Press & {part:Part,origin:Point,at:Point,pin?:string,detail?:Detail}
 type Gesture=PartGesture | (Press & {wireId:string})
-function RendererState({lost,capture}:{lost:(value:boolean)=>void,capture:React.RefObject<(()=>string)|null>}){
+function RendererState({lost,capture,quality,reduce}:{quality:Quality,reduce:()=>void,lost:(value:boolean)=>void,capture:React.RefObject<(()=>string)|null>}){
   const {gl,scene,camera,invalidate}=useThree()
   const slow=useRef(0)
+  useLayoutEffect(()=>{
+    slow.current=0
+    gl.shadowMap.enabled=quality!=='eco'
+    gl.shadowMap.needsUpdate=true
+    invalidate()
+  },[gl,quality,invalidate])
   useFrame((_,delta)=>{
     if(!gl.shadowMap.enabled)return
     slow.current=delta>.034&&delta<.25?slow.current+1:0
-    if(slow.current>=12)gl.shadowMap.enabled=false
+    if(slow.current>=12){gl.shadowMap.enabled=false;if(quality==='auto')reduce()}
   })
   useEffect(()=>{
     const canvas=gl.domElement
@@ -273,9 +343,15 @@ function RendererState({lost,capture}:{lost:(value:boolean)=>void,capture:React.
 }
 
 type ViewProps=Omit<Props,'lights'> & {active:ReadonlySet<string>}
-function Table(props: ViewProps & {controls:React.RefObject<OrbitControls|null>,view:View,report?:(rows:Reading[])=>void,hover:(s:string)=>void,inspect:boolean,show:(info?:Detail)=>void}) {
+function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<OrbitControls|null>,view:View,report?:(rows:Reading[])=>void,hover:(s:string)=>void,inspect:boolean,show:(info?:Detail)=>void}) {
   const {design,view,hover}=props
   const {camera,gl,invalidate,size}=useThree()
+  const [lod,setLod]=useState<DetailLevel>(1)
+  useFrame(()=>{
+    const next=levelFor(camera.zoom,props.quality,lod)
+    if(gl.domElement.dataset.lod!==String(lod))gl.domElement.dataset.lod=String(lod)
+    if(next!==lod)setLod(next)
+  })
   const [preview,previewAt]=useState<Lab>()
   const [trace,draw]=useState<{x:number,y:number,ex:number,ey:number}>()
   const p=preview??props.placement?.design??design
@@ -410,10 +486,10 @@ function Table(props: ViewProps & {controls:React.RefObject<OrbitControls|null>,
   }
   const latest=useRef(press)
   useLayoutEffect(()=>{latest.current=press})
-  const wires=useMemo(()=>p.wires.map(w=><Wire key={w.id} id={w.id} bends={w.bendsMm}
+  const wires=useMemo(()=>p.wires.map(w=><Wire lod={lod} key={w.id} id={w.id} bends={w.bendsMm}
     a={map.get(w.from)!} b={map.get(w.to)!} color={w.color} selected={props.wireId===w.id}
     pick={props.inspect?undefined:e=>latest.current(e,{wireId:w.id})}/>),
-    [p.wires,map,props.wireId,props.inspect])
+    [p.wires,map,props.wireId,props.inspect,lod])
   const pinGroups=useMemo(()=>new Map(p.parts.map(a=>[a.id,spec(a).pins.map(pin=>{
     const id=a.id+'.'+pin.id
     const active=network?.connected(props.start,id)||props.placement?.design.insertions.some(([leg,hole])=>
@@ -448,10 +524,10 @@ function Table(props: ViewProps & {controls:React.RefObject<OrbitControls|null>,
       return <group key={a.id} userData={{target:a.id}}>
         {solid?<group position={a.positionMm} rotation={[0,a.turn*Math.PI/2,0]} onPointerDown={e=>press(e,{part:a})}>
           <Contact pcb={a.type===board}/>
-          <Surface part={a}/>
+          <Surface part={a} pixels={profiles[props.quality].pixels}/>
         </group>:<group onPointerDown={e=>press(e,{part:a})}>
-          {isButton(a)?<LogicButton part={a} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
-            <Passive part={a} map={map} on={props.active.has(a.id)}/>}
+          {moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)?<LogicButton part={a} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
+            <Passive lod={lod} part={a} map={map} on={props.active.has(a.id)}/>}
         </group>}
         {pinGroups.get(a.id)}
       </group>
@@ -472,10 +548,12 @@ export default function Scene(props:Props) {
     move:(next,id)=>latest.current.move(next,id),
     selectWire:id=>latest.current.selectWire(id)
   } satisfies Pick<Props,'thumbnail'|'choose'|'deselect'|'pin'|'move'|'selectWire'>),[])
+  const deviceKey=props.devices?.byPart?JSON.stringify(props.devices):undefined
+  const devices=useMemo(()=>deviceKey?JSON.parse(deviceKey) as Instruments:undefined,[deviceKey])
   const lit=JSON.stringify(props.lights.filter(light=>light.ma).map(light=>light.id))
   const active=useMemo(()=>new Set<string>(JSON.parse(lit)),[lit])
   const {design,selectedId,buttons,start,placement,wireId,projector}=props
-  return <Workbench {...actions} design={design} selectedId={selectedId} buttons={buttons}
+  return <Workbench {...actions} devices={devices} design={design} selectedId={selectedId} buttons={buttons}
     start={start} placement={placement} wireId={wireId} projector={projector} active={active}/>
 }
 
@@ -489,6 +567,15 @@ const Workbench=memo(function Workbench(props:ViewProps) {
     lookupUniform?.value?.dispose()
     lookupUniform=undefined
   },[])
+  const [mode,chooseMode]=useState<Quality>(()=>{
+    try{
+      const value=localStorage.getItem('iotlab.graphics')
+      if(value&&Object.hasOwn(profiles,value))return value as Quality
+    }catch{/* Storage is optional. */}
+    return 'auto'
+  })
+  const [reduced,reduce]=useState(false)
+  const quality=mode==='auto'&&reduced?'eco':mode
   const [view,set]=useState<View>({top:false,factor:1,reset:0})
   const [calibrating,calibrate]=useState(false)
   const [rows,report]=useState<Reading[]>([])
@@ -529,9 +616,9 @@ const Workbench=memo(function Workbench(props:ViewProps) {
     return !!test
   })
   return <div className="scene">
-    {available?<Canvas onPointerMissed={()=>{show(undefined);props.deselect()}} shadows orthographic camera={{near:.1,far:1500}} dpr={[1,2]} frameloop="demand" gl={{antialias:true}}>
-      <RendererState lost={markLost} capture={capture}/>
-      <Table {...props} controls={controls} report={calibrating?report:undefined} view={view} hover={setHover} inspect={inspect} show={show}/>
+    {available?<Canvas onPointerMissed={()=>{show(undefined);props.deselect()}} shadows orthographic camera={{near:.1,far:1500}} dpr={[1,profiles[quality].dpr]} frameloop="demand" gl={{antialias:true}}>
+      <RendererState quality={quality} reduce={()=>reduce(true)} lost={markLost} capture={capture}/>
+      <Table {...props} quality={quality} controls={controls} report={calibrating?report:undefined} view={view} hover={setHover} inspect={inspect} show={show}/>
     </Canvas>:<p>Không có WebGL 2. Dùng danh sách chân bên phải để lắp mạch và xem Serial.</p>}
     {lost&&<div className="contextLost" role="alert">Mất WebGL. Đang chờ khôi phục. Bạn vẫn có thể xuất dự án.</div>}
     <div className="tools">
@@ -539,6 +626,14 @@ const Workbench=memo(function Workbench(props:ViewProps) {
       <button className={view.top?'active':''} onClick={()=>set({...view,top:true})}><Grid2X2/>Từ trên</button>
       <button title="Tra cứu chân và chip" className={inspect?'active':''} aria-pressed={inspect} onClick={()=>{props.deselect();lookup(!inspect);show(undefined)}}><Info/>Tra cứu</button>
     </div>
+    <select className="graphics" aria-label="Chất lượng 3D" title="Chất lượng 3D" value={mode}
+      onChange={e=>{
+        const value=e.target.value as Quality
+        chooseMode(value);reduce(false)
+        try{localStorage.setItem('iotlab.graphics',value)}catch{/* Session only. */}
+      }}>
+      {Object.entries(profiles).map(([key,p])=><option key={key} value={key}>{p.label}{key==='auto'&&reduced?' · Tiết kiệm':''}</option>)}
+    </select>
     {calibrating&&<Calibration rows={rows} close={()=>calibrate(false)} choose={id=>{
       calibrate(false)
       const [part,pin]=id.split('.')

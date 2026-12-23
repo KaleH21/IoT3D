@@ -1,3 +1,8 @@
+import {devices,unpack} from '../../../../packages/learning-engine/devices'
+import {stimulus} from '../../../../packages/learning-engine/grade'
+import {environmentIndex} from '../../../../packages/runtime/session'
+import {tactileButton,catalog,board,spec} from '../../../../packages/model/lab'
+import {buildConnectivity} from '../../../../packages/circuit/connectivity'
 import {wasmPath} from '../../../../packages/runtime/micropython/budget'
 import wrapper from '@micropython/micropython-webassembly-pyscript/micropython.mjs?url'
 import shim from '../../../../packages/runtime/micropython/board.py?raw'
@@ -7,12 +12,24 @@ import {serialQueue,type Start,type WorkerEvent} from '../../../../packages/runt
 const send = (msg: WorkerEvent) => self.postMessage(msg)
 const ready=()=>send({kind:'phase',phase:'execute'})
 self.onmessage = async ({data}: MessageEvent<Start>) => {
-  const {design,gate} = data
+  const {design,gate,trial} = data
   const {language,source} = design.program
   const sleepLabel = language === 'arduino' ? 'delay' : 'sleep_ms'
   const lock = new Int32Array(gate)
   const rx=serialQueue(gate)
   const sim = circuit(design)
+  const hardware=devices(design)
+  const btnPins=new Set<number>()
+  if(trial?.lesson==='button'){
+    const esp=design.parts.find(p=>p.type===board)
+    const {connected}=buildConnectivity(design,catalog)
+    if(esp)for(const pin of spec(esp).pins){
+      if(pin.gpio!=null&&design.parts.some(p=>p.type===tactileButton&&
+        ['1','3'].some(end=>connected(esp.id+'.'+pin.id,p.id+'.'+end)&&
+          connected(p.id+(end==='1'?'.3':'.1'),esp.id+'.J2-14'))))btnPins.add(pin.gpio)
+    }
+  }
+  let readButton=false
   let us = 0, count = 0, bytes = 0, lines = 0, buffer = ''
   const decoder = new TextDecoder()
   function flush() {
@@ -27,10 +44,12 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
     buffer+=parts[0]
     for(let i=1;i<parts.length;i++){flush();buffer=parts[i]}
   }
-  function frame(event: string, wait = 0) {
+  function frame(event: string, wait = 0, publication?:number) {
     if (++count > 50000) throw Error('Đã đạt 50.000 sự kiện. Hãy chạy lại.')
     Atomics.store(lock,0,0)
-    send({kind:'frame',us,wait,event,state:sim.snapshot()})
+    const state=sim.snapshot()
+    send({kind:'frame',publication,us,wait,event,state,devices:hardware.observe(state.levels),readButton})
+    if(wait)readButton=false
     Atomics.wait(lock,0,0)
     us += wait*1000
   }
@@ -38,10 +57,17 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
     try {
       if (!Number.isInteger(pin) || !Number.isInteger(value)) throw Error('Tham số không hợp lệ')
       if(action==='write'||action==='read'||action==='sleep'||action==='input'){
-        sim.setButtons(Atomics.load(lock,2))
+        sim.setButtons(trial?stimulus(trial,us/1000).buttons:Atomics.load(lock,2))
         if(sim.errors.length)throw Error(sim.errors[0])
       }
       switch (action) {
+        case 'publish':
+          if(data.node!=='A'||value<0||value>63)throw Error('Cần bo A và nhiệt độ 0–63 °C.')
+          frame('publish',0,value)
+          break
+        case 'receive':
+          if(data.node!=='B')throw Error('Cần bo B.')
+          return Atomics.load(lock,1)
         case 'available': return rx.available()
         case 'serial': return rx.read()
         case 'ticks': return us/1000
@@ -51,11 +77,12 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
           frame(sleepLabel+'('+value+')',value)
           break
         case 'read':
+          if(btnPins.has(pin))readButton=true
           if(design.inputGpio!==undefined)sim.setInput(Atomics.load(lock,1))
           return sim.read(pin)
         case 'input': sim.drive(pin,null); frame('GPIO'+pin+' IN'); break
         case 'write': sim.drive(pin,value); frame('GPIO'+pin+' → '+value); break
-        default: return 'API không hỗ trợ'
+        default: return hardware.call(action,pin,value,us/1000,trial?stimulus(trial,us/1000):unpack(Atomics.load(lock,environmentIndex)))
       }
       return null
     } catch (e) { return String(e) }
@@ -83,6 +110,7 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
     mp.FS.writeFile('/machine.py',shim)
     mp.runPython('import machine')
     ready()
+    if(data.node)frame('sync')
     mp.runPython(source)
     flush()
     send({kind:'done',text:'Đã chạy xong.'})

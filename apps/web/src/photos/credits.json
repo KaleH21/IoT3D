@@ -1,0 +1,79 @@
+{
+  "lab-dht22": {
+    "file": "lab-dht22.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:DHT22-Temperatur-Sensor.jpg",
+    "author": "Ubahnverleih",
+    "license": "CC0",
+    "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "lab-hc-sr04": {
+    "file": "lab-hc-sr04.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:HC_SR04_Ultrasonic_sensor_1480322_3_4_HDR_Enhancer.jpg",
+    "author": "Nevit Dilmen (talk)",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "lab-sg90": {
+    "file": "lab-sg90.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Tower_Pro_SG90_micro_servo_motor.jpg",
+    "author": "Suyash Dwivedi",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "lab-ldr": {
+    "file": "lab-ldr.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:GL5528_photoresistors_02.jpg",
+    "author": "Retired electrician",
+    "license": "CC0",
+    "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "lab-led-rgb": {
+    "file": "lab-led-rgb.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:LED_5mm_RGB.jpg",
+    "author": "Mister rf",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "lab-buzzer-passive": {
+    "file": "lab-buzzer-passive.png",
+    "url": "https://commons.wikimedia.org/wiki/File:Cjam-piezo-buzzer.png",
+    "author": "Andy Oakley",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "lab-relay-module": {
+    "file": "lab-relay-module.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:SRD-05VDC-SL-C_5V_one-channel_relay_module.jpg",
+    "author": "Suyash Dwivedi",
+    "license": "CC BY-SA 4.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "lab-potentiometer": {
+    "file": "lab-potentiometer.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:10K_Potentiomer_(x3).jpg",
+    "author": "oomlout",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "led-red": {
+    "file": "led-red.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:5_mm_Red_LED.jpg",
+    "author": "oomlout",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "resistor": {
+    "file": "resistor.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:330_Ohm_Resistor_1480827.jpg",
+    "author": "Nevit Dilmen (talk)",
+    "license": "CC BY-SA 3.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "omron-b3f-1000": {
+    "file": "omron-b3f-1000.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:BUTA-06-X-STAN-01.jpg",
+    "author": "oomlout",
+    "license": "CC BY-SA 2.0",
+    "terms": "https://creativecommons.org/licenses/by-sa/2.0"
+  }
+}

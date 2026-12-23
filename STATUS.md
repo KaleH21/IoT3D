@@ -1,6 +1,6 @@
 # Nhật ký thực hiện
 
-**M00 đã đạt thử nghiệm nền. M01 là mốc tiếp theo cần nghiệm thu.** M01–M09 đang làm. Các phần độc lập đã có thể thử gồm [xưởng tự lắp, bàn tín hiệu và xuất tệp](docs/workshop.md). Xem [cách chạy](README.md).
+**M00 đã đạt thử nghiệm nền. M01 là mốc tiếp theo cần nghiệm thu.** M04 đã qua kiểm tra chức năng và chờ M03. M01–M03 và M05–M09 đang làm. Các phần độc lập đã có thể thử gồm [xưởng tự lắp, bàn tín hiệu và xuất tệp](docs/workshop.md). Xem [cách chạy](README.md).
 
 Đọc trạng thái trong [phases.json](planning/phases.json). Mỗi mốc chuyển từ todo sang doing rồi done nếu đủ bằng chứng, hoặc blocked nếu còn phụ thuộc thật. Kiểm tra lại khi mã đã thay đổi.
 
@@ -18,6 +18,22 @@
 | M09 | Nghiệm thu và đóng gói | [Mở prompt](prompts/phases/M09-release.md) |
 
 ## Lịch sử phiên
+
+### 23/12/2026 · M04.1 · Đồ họa cho máy phổ thông
+
+[Bằng chứng](docs/evidence/M04.md) · 9 mô-đun có GLB nén ba mức, tải theo nhu cầu. Trên bàn 3D, chọn **Tiết kiệm** để giảm tải hoặc **Tự động** để ứng dụng tự hạ chất lượng khi chậm. Hàng cổng ảo tách khỏi thân và giữ nguyên mạch v1. Cần đối chiếu tiếp các biến thể vật lý, đo Iris Xe 1366 × 768 và kiểm tra thiết bị cảm ứng. M04 còn phụ thuộc M03.
+
+### 23/12/2026 · M04 · Học viện trên bàn 3D
+
+[Học viện](content/vi/lessons/academy.md) có 5 bài tự lắp hoặc mở mẫu, với MicroPython và C. [Báo cáo M04](docs/evidence/M04.md) đối chiếu 15 mục MVP, thử mạch tương đương, rút dây, tiến độ, nhân đôi và tìm kiếm không dấu. Chín mô-đun mang nhãn ảo chỉ mô phỏng chức năng. Chưa xác nhận biến thể phần cứng hoặc giao thức mức bit.
+
+Trạng thái M04 là **blocked** vì [kiểm tra điều kiện phụ thuộc](tools/quality/kit.mjs) yêu cầu M03 đạt done trước. Khi M03 được nghiệm thu, chạy lại kiểm tra kho, kiểm thử lõi và academy.spec.ts trước khi chuyển trạng thái. Dừng ở M04 theo yêu cầu.
+
+### 23/12/2026 · Chọn chân, va chạm, bài B3F và lưu dự án
+
+[M01](docs/evidence/M01.md) đã thử 212 ID và 32 cấu hình chiếu. Máy chỉ có GT 1030. Việc cần làm để nghiệm thu là chạy lại benchmark trên Iris Xe ở 1366×768 và thử chạm, xoay, kéo dây trên màn hình cảm ứng thật. [M02](docs/evidence/M02.md) kiểm tra thân, chân và dây. [M03](docs/evidence/M03.md) lưu trace thời gian ảo và lỗi mạch. Hai mốc chờ nghiệm thu theo thứ tự phụ thuộc.
+
+Mở **Dự án mẫu → Nút bốn chân B3F-1000** để [tự lắp và thử đấu sai](content/vi/lessons/b3f.md). [M04](docs/evidence/M04.md) dùng dây rời. Tiếp theo đối chiếu độ uốn chân trước khi tự cắm lên breadboard. [M05](docs/evidence/M05.md) có Nhà kính IoT hai VM MicroPython, gộp 10 thẻ trùng, 11 ảnh thật và 7 thân 3D tham chiếu. Chưa nghiệm thu cơ khí, bus mới minh họa từng byte. Đã giữ phần lẻ bước vật lý M06 và bảo vệ bản lưu giữa hai tab M07. M08 chưa chạy firmware thật. [Kiểm thử M09](docs/evidence/M09.md). Chưa phát hành.
 
 ### 23/12/2026 · M03, hai LED và môi trường thực thi tách biệt
 

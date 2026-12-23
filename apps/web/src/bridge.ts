@@ -9,7 +9,7 @@ function connect(event:MessageEvent){
   const port=event.ports[0]
   const reply=(value:Reply)=>port.postMessage(value)
   try{
-    const vm=localSession(validate(event.data.design),event.data.speed,reply)
+    const vm=localSession(validate(event.data.design),event.data.speed,reply,event.data.trial,event.data.node)
     window.addEventListener('pagehide',vm.close,{once:true})
     port.onmessage=({data}:MessageEvent<Command>)=>{
       switch(data.op){
@@ -17,6 +17,7 @@ function connect(event:MessageEvent){
         case 'pause':vm.pause(data.value);break
         case 'rate':vm.rate(data.value);break
         case 'setButtons':vm.setButtons(data.value);break
+        case 'environment':vm.environment(data.value);break
         case 'setInput':vm.setInput(data.value);break
         case 'send':reply({kind:'accepted',ok:vm.send(data.text)});break
       }

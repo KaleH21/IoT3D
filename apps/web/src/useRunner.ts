@@ -53,6 +53,7 @@ export function useRunner() {
   return {run,stop,mode,frame,log,error,level,clear:()=>setLog([]),
     speed,rate:(value:number)=>{setSpeed(value);current.current?.rate(value)},
     send:(text:string)=>current.current?.send(text)??false,
+    environment:(value:number)=>current.current?.environment(value),
     buttons,setButtons:(mask:number)=>{current.current?.setButtons(mask);setButtons(mask)},
     signal:(value:number)=>{current.current?.setInput(value);setLevel(value)},
     step:()=>current.current?.step(),

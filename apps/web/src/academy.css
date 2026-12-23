@@ -1,0 +1,20 @@
+.courses input{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px;width:min(100%,230px)}
+.courseGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.courseGrid article{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:6px}
+.courseGrid strong,.lesson strong{font-size:16px}
+.courseGrid small,.lesson a{color:var(--teal);font-weight:650}
+.courseGrid p{flex:1;font-size:14px;margin:0 0 10px}
+.courseGrid article>div{display:flex;gap:6px}
+.courseGrid button,.lesson button{border:1px solid var(--line);padding:8px;font-weight:600;border-radius:8px}
+.courseGrid button:first-child,.lesson .check{background:var(--teal);color:white}
+.courseGrid button:hover,.lesson .check:hover{filter:brightness(.92)}
+.lessonEnv,.grade{display:grid;gap:5px;padding:10px;background:#edf8f6;border-radius:9px;margin:8px 0}
+.lessonEnv label,.lessonEnv input{display:block;width:100%}
+.lessonEnv input{accent-color:var(--teal)}
+.lessonEnv output{color:#075853;font-weight:bold}
+.grade[data-pass=false]{background:#fff3dd;color:#783a09}
+.lesson p,.grade p{margin:5px 0}
+.lesson details{margin:10px 0}
+.lesson summary{cursor:pointer;color:var(--teal);font-weight:650}
+.lesson code{display:block;white-space:pre-wrap;background:#f4f7f9;padding:8px;overflow-wrap:anywhere}
+.lesson small,.lessonEnv small{line-height:1.5;color:#405968}

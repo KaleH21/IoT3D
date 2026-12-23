@@ -9,6 +9,8 @@
 
 ## P1 · Mở rộng theo bài chạy
 
+23/12/2026 · [Năm bài học](../content/vi/lessons/academy.md) có bàn trống, mẫu MicroPython/C và chấm theo hành vi. [Bằng chứng M04](../docs/evidence/M04.md) ghi giới hạn của bộ chuyển đổi ảo, nút B3F và các thử nghiệm. Bảng dưới là mục tiêu theo đợt. Các đặc tính như dội tiếp điểm, chuyển mức vật lý và truyền từng bit chưa được mô phỏng.
+
 | Đợt | Linh kiện và mô hình | Đầu ra để kiểm tra |
 | --- | --- | --- |
 | 1 | Nút nhấn bốn chân, kéo lên, trạng thái nhấn, nhả, dội | Đèn theo trạng thái thực của nút. Tháo dây báo đầu vào thả nổi |

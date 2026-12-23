@@ -1,3 +1,4 @@
+import {training} from '../catalog/training.ts'
 import tactile from '../catalog/omron-b3f-1000/part.json' with {type:'json'}
 import esp from '../catalog/esp32-devkitc-v4-wroom32e/part.json' with { type: 'json' }
 import bread from '../catalog/breadboard-mini/part.json' with { type: 'json' }
@@ -10,7 +11,7 @@ import {validAssembly,type Assembly} from '../robotics/workshop.ts'
 import {validBench,type Bench} from './bench.ts'
 import {programEntries,type Language} from './language.ts'
 
-export const catalog: PartSpec[] = [esp, bread, resistor, led, button, tactile]
+export const catalog: PartSpec[] = [esp, bread, resistor, led, button, tactile,...training]
 export const board = esp.type
 export const plate = bread.type
 export const virtualButton = button.type
@@ -19,9 +20,13 @@ export const isButton = (part:Part)=>part.type===virtualButton||part.type===tact
 export const projectKinds = {circuit:'Mạch điện',car:'Xe hai bánh',drone:'Drone'} as const
 export type ProjectKind = keyof typeof projectKinds
 export type Part = Project['parts'][number] & { turn: number, positionMm: [number,number,number] }
+export const lessonIds=['blink','button','street','climate','gate'] as const
+export type LessonId=typeof lessonIds[number]
 export type Lab = {
+  lesson?:LessonId
   kind?: ProjectKind
   assembly?: Assembly
+  greenhouse?: {A:string,B:string,temperature:number,seed:number}
   bench?: Bench
   schemaVersion: 2
   title: string
@@ -72,7 +77,8 @@ function keys(obj: object, allowed: string) {
 const validId = (x: string) => typeof x === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(x)
 export function validate(raw: unknown): Lab {
   const p = raw as Lab
-  keys(p,'schemaVersion title parts program insertions wires inputGpio assembly bench kind')
+  keys(p,'schemaVersion title parts program insertions wires inputGpio assembly bench greenhouse kind lesson')
+  check(p.lesson===undefined||lessonIds.includes(p.lesson),'Bài học không hợp lệ.')
   check(p.kind===undefined||typeof p.kind==='string'&&Object.hasOwn(projectKinds,p.kind),'Loại dự án không hợp lệ.')
   if(p.bench!==undefined)check(validBench(p.bench),'Bàn tín hiệu không hợp lệ.')
   if(p.assembly!==undefined)check(validAssembly(p.assembly),'Bản lắp xe hoặc drone không hợp lệ.')
@@ -84,6 +90,12 @@ export function validate(raw: unknown): Lab {
   check(typeof language==='string'&&Object.hasOwn(programEntries,language)&&entry===programEntries[language],
     'Chỉ hỗ trợ main.py (MicroPython), main.ino (Arduino) và main.c (C).')
   check(validSource(source))
+  if(p.greenhouse!==undefined){
+    keys(p.greenhouse,'A B temperature seed')
+    const {A,B,temperature,seed}=p.greenhouse
+    check(validSource(A)&&validSource(B)&&Number.isInteger(temperature)&&temperature>=0&&temperature<=50&&
+      Number.isInteger(seed)&&seed>=0&&seed<=65535,'Cấu hình nhà kính không hợp lệ.')
+  }
   if (alternateSource !== undefined) {
     check(language !== 'arduino' && savedSources === undefined && validSource(alternateSource))
   }

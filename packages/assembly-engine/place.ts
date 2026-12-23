@@ -1,8 +1,9 @@
+import {moduleFor} from '../catalog/training.ts'
 import {board,plate,spec,tactileButton,type Lab,type Part} from '../model/lab.ts'
 import {anchors,world,local,type Point} from '../scene-3d/layout.ts'
 
 export function center(p:Lab,part:Part):Point {
-  if(part.type===plate||part.type===board||part.type===tactileButton)return part.positionMm
+  if(moduleFor(part.type)||part.type===plate||part.type===board||part.type===tactileButton)return part.positionMm
   const points=anchors(p)
   const [a,b]=spec(part).pins.map(pin=>points.get(part.id+'.'+pin.id)!)
   return [(a[0]+b[0])/2,0,(a[2]+b[2])/2]
@@ -62,6 +63,7 @@ function volumes(part:Part,points:Map<string,Point>){
     const [w,h]=type===plate?[18,24]:[13.97,29.02]
     return [volume(x,z,0,type===plate?5:6,turn%2?h:w,turn%2?w:h)]
   }
+  if(moduleFor(type))return [volume(part.positionMm[0],part.positionMm[2],0,7,turn%2?8:10,turn%2?10:8)]
   if(type===tactileButton){
     const [x,,z]=part.positionMm
     return [volume(x,z,0,4.3,turn%2?3:3.85,turn%2?3.85:3)]

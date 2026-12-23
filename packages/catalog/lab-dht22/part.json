@@ -1,0 +1,22 @@
+{
+  "type": "lab-dht22",
+  "version": 1,
+  "family": "dht22",
+  "title": "DHT22 ảo",
+  "concept": "Đọc nhiệt độ và độ ẩm cách nhau ít nhất 2 giây.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "DATA",
+      "label": "DATA"
+    }
+  ],
+  "internalGroups": []
+}

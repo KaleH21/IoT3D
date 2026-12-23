@@ -1,0 +1,26 @@
+{
+  "type": "lab-hc-sr04",
+  "version": 1,
+  "family": "hc-sr04",
+  "title": "HC-SR04 ảo",
+  "concept": "Phát yêu cầu trên TRIG, đo xung ECHO. Mất phản hồi trả về −1.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "TRIG",
+      "label": "TRIG"
+    },
+    {
+      "id": "ECHO",
+      "label": "ECHO"
+    }
+  ],
+  "internalGroups": []
+}

@@ -1,3 +1,4 @@
+import {training} from '../../../packages/catalog/training.ts'
 import {board,plate,tactileButton,virtualButton} from '../../../packages/model/lab.ts'
 import {loads,sensors} from '../../../packages/model/bench.ts'
 
@@ -19,6 +20,7 @@ export const circuitStock = [
   {id:'resistor',title:'Điện trở',keywords:'resistor 330 ohm Ω',group:'Thụ động',level:'simulate'},
   {id:'led-red',title:'LED đỏ',keywords:'diode phát quang light emitting diode',group:'Đầu ra',level:'simulate'},
   {id:tactileButton,title:'Omron B3F-1000',keywords:'nút nhấn bốn chân 4 chân tactile push button',group:'Cảm biến',level:'simulate'},
+  ...training.map(({type:id,title,family})=>({id,title,keywords:family+' học viện',group:'Học viện',level:'simulate' as const})),
   {id:virtualButton,title:'Nút nhấn ảo',keywords:'push button logic GPIO công tắc',group:'Cảm biến',level:'simulate'}
 ] as const
 const signalKeywords:Record<string,string> = {
@@ -29,3 +31,18 @@ const signalKeywords:Record<string,string> = {
 export const signalStock = [...Object.entries(sensors).map(([id,title])=>({id,title,group:'Cảm biến'})),
   ...Object.entries(loads).map(([id,title])=>({id,title,group:'Đầu ra'}))]
   .map(part=>({...part,keywords:signalKeywords[part.id],level:'simulate' as const}))
+
+// The signal bench keeps its own saved identifiers. Search their aliases
+// here, with one add action per physical part in the main library.
+const signalParts:Record<string,string>={
+  button:virtualButton,dial:'lab-potentiometer',light:'lab-ldr',weather:'lab-dht22',
+  distance:'lab-hc-sr04',rgb:'lab-led-rgb',buzzer:'lab-buzzer-passive',servo:'lab-sg90',
+  screen:'lab-ssd1306-i2c',relay:'lab-relay-module'
+}
+export const libraryStock=[
+  ...circuitStock.map(part=>{
+    const alias=signalStock.find(item=>signalParts[item.id]===part.id)
+    return {...part,keywords:alias?[part.keywords,alias.id,alias.title,alias.keywords].join(' '):part.keywords}
+  }),
+  ...signalStock.filter(item=>!Object.hasOwn(signalParts,item.id))
+]

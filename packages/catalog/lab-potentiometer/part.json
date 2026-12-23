@@ -1,0 +1,22 @@
+{
+  "type": "lab-potentiometer",
+  "version": 1,
+  "family": "potentiometer",
+  "title": "Biến trở ảo",
+  "concept": "Đọc vị trí núm bằng ADC từ 0 đến 4095.",
+  "pins": [
+    {
+      "id": "V",
+      "label": "Nguồn ảo"
+    },
+    {
+      "id": "G",
+      "label": "GND"
+    },
+    {
+      "id": "OUT",
+      "label": "OUT"
+    }
+  ],
+  "internalGroups": []
+}

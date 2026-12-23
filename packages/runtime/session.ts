@@ -1,8 +1,10 @@
+import type {Instruments} from '../learning-engine/devices.ts'
+import type {Trial} from '../learning-engine/grade.ts'
 import type { Lab } from '../model/lab.ts'
 import type { Snapshot } from '../circuit/digital.ts'
 
-export type Start = { design: Lab, gate: SharedArrayBuffer }
-export type Frame = { kind: 'frame', us: number, wait: number, state: Snapshot, event: string }
+export type Start = { node?:"A"|"B", trial?:Trial, design: Lab, gate: SharedArrayBuffer }
+export type Frame = { publication?:number, kind: 'frame', devices?:Instruments, readButton?:boolean, us: number, wait: number, state: Snapshot, event: string }
 export type Output = Frame | {kind:'serial',text:string,us:number} | {kind:'error',text:string} | {kind:'done',text:string}
 export type WorkerEvent = Output | {kind:'phase',phase:'compile'|'execute'}
 
@@ -10,7 +12,8 @@ export type LogLine={us:number,kind:'gpio'|'output',text:string,edge?:{pin:numbe
 
 // Single producer (UI), single consumer (VM). Publish only complete UTF-8 messages.
 const capacity=256
-export const gateBytes=5*4+capacity
+export const environmentIndex=5+capacity/4
+export const gateBytes=(environmentIndex+1)*4
 export function serialQueue(gate:SharedArrayBuffer){
   const indices=new Int32Array(gate,12,2)
   const data=new Uint8Array(gate,20,capacity)

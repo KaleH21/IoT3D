@@ -1,0 +1,22 @@
+{
+  "open-ground": {
+    "log": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 OFF",
+    "message": "d1.K chưa nối GND. Kiểm tra đường về mass."
+  },
+  "reversed": {
+    "log": "0 ms  GPIO25 → 0  d1 OFF\n0 ms  GPIO25 → 1  d1 OFF",
+    "message": "d1 đảo cực. Đổi chân A và K."
+  },
+  "wrong-pin": {
+    "log": "0 ms  GPIO26 → 0  d1 OFF\n0 ms  GPIO26 → 1  d1 OFF",
+    "message": "d1 đang nối GPIO25. Kiểm tra Pin trong code."
+  },
+  "power-off": {
+    "log": "Nguồn USB ảo đang tắt. Hãy bật nguồn trước khi chạy.",
+    "message": "Nguồn USB ảo đang tắt. Hãy bật nguồn trước khi chạy."
+  },
+  "short": {
+    "log": "Chập nguồn giữa u1.J2-1 và u1.J2-14. Rút dây xung đột.\nChập nguồn giữa u1.J2-1 và u1.J3-1. Rút dây xung đột.\nChập nguồn giữa u1.J2-1 và u1.J3-7. Rút dây xung đột.\nd1 nối trực tiếp, thiếu điện trở hạn dòng. Thêm điện trở nối tiếp.",
+    "message": "Chập nguồn giữa u1.J2-1 và u1.J2-14. Rút dây xung đột.\nChập nguồn giữa u1.J2-1 và u1.J3-1. Rút dây xung đột.\nChập nguồn giữa u1.J2-1 và u1.J3-7. Rút dây xung đột.\nd1 nối trực tiếp, thiếu điện trở hạn dòng. Thêm điện trở nối tiếp."
+  }
+}

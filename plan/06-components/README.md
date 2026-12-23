@@ -2,6 +2,8 @@
 
 [Toàn bộ kế hoạch](../README.md) · [146 ID gốc](../../planning/catalog.json) · [Mốc sản phẩm](../../planning/phases.json) · [Trạng thái thực tế](../../STATUS.md) · [Phiếu cho từng biến thể](phieu.md)
 
+**23/12/2026 · C00 và C01 đang làm.** [Omron B3F-1000](../../docs/evidence/M04.md) đã có mô hình, tọa độ theo bản vẽ, dây rời, bài mẫu, thử sai cặp chân và kiểm tra BOM. Chạy `node tools/quality/catalog-audit.mjs` để đối chiếu kho. Tiếp theo kiểm chứng độ uốn chân và hướng lắp trước khi cho phép bắt dính lên lưới 2,54 mm.
+
 **Bắt đầu từ [C00](C00-du-lieu.md) và [C01](C01-mo-hinh-3d.md)** với mẫu nút nhấn bốn chân. Mục tiêu đầu tiên là đặt nút thật theo đúng biến thể lên breadboard 3D, xoay xem mặt dưới, đấu với ESP32, chạy mã điều khiển LED và thấy lỗi khi nối nhầm cặp chân. Giữ bài nút ảo cũ để thử hồi quy.
 
 Đây là kế hoạch triển khai. Các mã C00–C11 chia công việc trong kho, không thay đổi quan hệ phụ thuộc hay trạng thái M00–M09. Khi bắt đầu, đọc [hướng dẫn](../../AGENTS.md), prompt của mốc M liên quan và bằng chứng gần nhất. Tái sử dụng [bàn 3D](../01-workbench.md), [runtime](../02-runtime.md), [bài học](../03-learning.md), [nguồn](../04-sources.md) và [tra cứu ESP32](../05-esp32-inspector.md).
