@@ -1,0 +1,92 @@
+import {test,expect,type Page} from '@playwright/test'
+import {blankProject,board} from '../../packages/model/lab'
+import {kits} from '../../packages/robotics/workshop'
+
+async function blank(page:Page,kind:string,title:string) {
+  await page.goto('/')
+  await page.getByRole('button',{name:'Tạo dự án',exact:true}).click()
+  await page.getByLabel('Tên dự án').fill(title)
+  await page.getByLabel('Loại dự án').selectOption(kind)
+  await page.getByRole('button',{name:'Mở bàn trống'}).click()
+}
+
+test('Trang Dự án mở bàn trống, lọc kho và lưu dự án riêng',async({page},info)=>{
+  await page.goto('/')
+  await expect(page.getByRole('heading',{name:'Dự án',exact:true})).toBeVisible()
+  await expect(page.getByText('Chưa có dự án đã lưu.')).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Dự án mẫu'})).toBeVisible()
+  await info.attach('du-an',{body:await page.screenshot(),contentType:'image/png'})
+  await blank(page,'circuit','Bàn điện trống')
+  await expect(page.locator('.row')).toHaveCount(0)
+  await page.getByLabel('Ngôn ngữ').selectOption('arduino')
+  await expect(page.getByLabel('main.ino',{exact:true})).toHaveText('')
+  await page.getByLabel('Tìm linh kiện').fill('wroom 32e')
+  await expect(page.getByTitle('Lý thuyết ESP32')).toBeVisible()
+  await page.getByTitle('Thêm ESP32',{exact:true}).press('Enter')
+  await expect(page.locator('.row')).toHaveCount(1)
+  await page.getByLabel('Tìm linh kiện').fill('dien tro')
+  await expect(page.getByTitle('Lý thuyết Điện trở')).toBeVisible()
+  await page.getByLabel('Mức hỗ trợ').selectOption('connect')
+  await expect(page.getByText('Không tìm thấy linh kiện.')).toBeVisible()
+  await expect(page.locator('.saved')).toHaveText('Đã lưu')
+  await blank(page,'car','Xe tự lắp')
+  await expect(page.getByRole('button',{name:'Xe 2 bánh',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.stock [aria-pressed=true]')).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'Chạy thử'})).toBeDisabled()
+  const yard=page.locator('.yard canvas')
+  await page.locator('#slot-base').dragTo(yard,{targetPosition:{x:20,y:20}})
+  await expect(page.getByText('Vị trí này không khớp.',{exact:false})).toBeVisible()
+  await expect(page.locator('#slot-base')).toHaveAttribute('aria-pressed','false')
+  const source=(await page.locator('#slot-base').boundingBox())!
+  await page.mouse.move(source.x+source.width/2,source.y+source.height/2)
+  await page.mouse.down()
+  await page.mouse.move(source.x+source.width/2+12,source.y+source.height/2,{steps:4})
+  const mount=page.getByLabel('Khớp Khung xe 2WD')
+  await expect(mount).toBeVisible()
+  const target=(await mount.boundingBox())!
+  await page.mouse.move(target.x+target.width/2,target.y+target.height/2,{steps:8})
+  await page.mouse.move(target.x+target.width/2+2,target.y+target.height/2)
+  await page.mouse.up()
+  await expect(page.locator('#slot-base')).toHaveAttribute('aria-pressed','true')
+  await page.locator('#slot-caster').press('Enter')
+  await expect(page.locator('#slot-caster')).toHaveAttribute('aria-pressed','true')
+  await blank(page,'drone','Drone tự lắp')
+  await expect(page.getByRole('button',{name:'Drone 4 cánh',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.stock [aria-pressed=true]')).toHaveCount(0)
+  await page.getByRole('button',{name:'Dự án',exact:true}).click()
+  for(const title of ['Bàn điện trống','Xe tự lắp','Drone tự lắp'])
+    await expect(page.locator('.projectCard').getByText(title,{exact:true})).toBeVisible()
+})
+
+test('Bản mẫu nút nhấn đổi mức GPIO và LED theo dây đã lắp',async({page},info)=>{
+  await page.goto('/')
+  await page.getByText('Nút nhấn điều khiển LED',{exact:true}).click()
+  await page.getByRole('button',{name:'Chạy mô phỏng'}).click()
+  const monitor=page.getByLabel('Monitor',{exact:true})
+  await expect(monitor).toContainText('IN: 0')
+  await page.getByRole('button',{name:'Nhấn nút s1'}).click()
+  await expect(monitor).toContainText('IN: 1')
+  await expect(page.locator('.readout')).toContainText('d1 sáng')
+  await info.attach('nut-nhan-led',{body:await page.screenshot(),contentType:'image/png'})
+  await page.getByRole('button',{name:'Nhả nút s1'}).click()
+  await expect(page.locator('.readout')).toContainText('d1 tắt')
+})
+
+test('Xưởng Drone đọc lệnh giữ cao từ chương trình ESP32',async({page})=>{
+  const project=blankProject('drone','Drone điều khiển bằng mã')
+  project.assembly={version:1,car:[],drone:kits.drone.map(slot=>slot.id)}
+  project.parts.push({id:'u1',type:board,version:1,positionMm:[0,0,0],turn:0,power:'virtual-usb'})
+  project.program.boardId='u1'
+  await page.goto('/')
+  await page.getByLabel('Nhập dự án').setInputFiles({
+    name:'drone.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))
+  })
+  await page.getByText('Code ESP32',{exact:true}).click()
+  await page.locator('.cm-content').fill('from machine import Pin\nfrom time import sleep_ms\nPin(25, Pin.OUT).on()\nwhile True:\n    sleep_ms(100)\n')
+  await page.getByLabel('Lái bằng mã ESP32').check()
+  await page.getByRole('button',{name:'Chạy thử'}).click()
+  await expect(page.getByText('Giữ cao 1 · Xoay 0',{exact:true})).toBeVisible()
+  await expect(page.getByTestId('meter2')).toHaveText(/^0\.6/, {timeout:10000})
+  await page.getByRole('button',{name:'Đặt lại'}).click()
+  await expect(page.getByTestId('meter2')).toHaveText('0.00')
+})

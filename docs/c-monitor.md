@@ -1,6 +1,39 @@
-# Viết C và xem Monitor
+# Viết sketch Arduino, C và xem Monitor
 
-1. [Mở website](../README.md). Trong thanh bên phải, đổi **MicroPython** sang **C · WASM**. Nếu bị ẩn, chọn **Mở lại kết nối và code**. Monitor nằm dưới bàn. Trên điện thoại chọn tab **Code**.
+## Sketch Arduino cho GPIO số
+
+Trong **Ngôn ngữ**, chọn **Arduino · GPIO cơ bản**. Lần đầu mở sẽ có [sketch nhấp nháy GPIO25](../examples/blink/main.ino) hoặc [sketch đọc GPIO34](../examples/gpio-input/main.ino) cho dự án tín hiệu ảo.
+
+1. Đặt cấu hình chân trong `void setup()`. Đặt thao tác lặp trong `void loop()`. Thử `pinMode(pin, INPUT)`, `pinMode(pin, OUTPUT)`, `digitalWrite(pin, HIGH)`, `digitalRead(pin)` và `delay(ms)`.
+2. Bấm **Chạy mô phỏng**. Đổi `delay(500)` thành `delay(100)` để thấy cạnh tín hiệu đổi thời điểm. Rút GND và chạy lại để quan sát LED tắt dù GPIO vẫn ghi HIGH.
+3. Dùng `Serial.begin(115200)` và `Serial.print()` hoặc `Serial.println()` để in chuỗi literal hoặc giá trị số nguyên kiểu `int` ở hệ thập phân. `Serial.println()` trống kết thúc dòng. Monitor dùng thời gian ảo và không mô phỏng tốc độ baud.
+4. Mở menu tên dự án → **Xuất mã nguồn Arduino** để tải `main.ino`. Chép sketch vào thư mục `main` nếu mở dưới tên `main.ino` trong Arduino IDE. Trong lab, MicroPython, Arduino và C lưu mã riêng theo dự án.
+
+Lab chạy tập con cú pháp C dùng được trong sketch qua Worker WASM. Phần hỗ trợ gồm `setup`, `loop`, GPIO số, `delay` từ 0 đến 60.000 ms và các dạng Serial nêu trên. Các tính năng C++ như lớp, đối tượng `String`, thư viện Arduino, `INPUT_PULLUP`, PWM và nạp bo chưa có trong chế độ này. Khai báo hàm trợ giúp trước khi gọi. Mã C cũ vẫn mở được qua mục **C · Tương thích dự án cũ**.
+
+## Đồ thị và nhập Serial
+
+Mở **Đèn LED nhấp nháy**, bấm **Chạy mô phỏng** rồi chọn **Đồ thị** trong Monitor. Trên điện thoại mở tab **Code**. Chọn tốc độ 0,5×, 1×, 2× hoặc 4× để đổi thời gian chờ thực. Các mốc thời gian ảo trong đồ thị và CSV vẫn tính theo chương trình. Đồ thị vẽ mức ghi GPIO từ tối đa 100 bản ghi GPIO gần nhất. Xem trạng thái LED riêng để biết mạch có dẫn điện hay không. Bấm **Đồ thị** lần nữa để quay về nhật ký.
+
+Để thử nhập, chọn Arduino và thay sketch bằng đoạn sau.
+
+```cpp
+void setup() { Serial.begin(9600); }
+void loop() {
+  if (Serial.available()) Serial.println(Serial.read());
+  delay(30);
+}
+```
+
+Bấm **Chạy mô phỏng → Serial**, nhập `A`, chọn CRLF rồi **Gửi**. Monitor in 65, 13, 10 trên ba dòng. Chọn Không, LF, CR hoặc CRLF để thay đổi đuôi bản tin. C dùng `serial_available()` và `serial_read()` trong `"iotlab.h"`. Hàm đọc trả về một byte 0–255 hoặc −1 nếu rỗng. MicroPython chưa có API nhập này.
+
+Mỗi phiên có hàng đợi 256 byte UTF-8 kể cả ký tự kết thúc dòng. Nếu không đủ chỗ, cả bản tin bị từ chối. Khi tạm dừng, có thể gửi trước rồi bấm **Tiếp tục**. Dừng hoặc chạy lại sẽ bỏ dữ liệu chưa đọc. Đây là hàng đợi phần mềm, chưa mô phỏng đường UART hay tốc độ baud.
+
+Khi compiler cung cấp đoạn mã có thể xác định duy nhất trong tệp, bấm **Đến dòng** để chọn dòng lỗi trong CodeMirror. Số dòng thô của C có thể tính cả header. Với macro, câu lệnh trùng hoặc dòng đã biến đổi, nút có thể không xuất hiện. Xem [bảng tương thích và giới hạn](evidence/M03.md).
+
+## Chế độ C dành cho dự án cũ
+
+1. [Mở website](../README.md). Trong thanh bên phải, chọn **C · Tương thích dự án cũ**. Nếu bị ẩn, chọn **Mở lại kết nối và code**. Monitor nằm dưới bàn. Trên điện thoại chọn tab **Code**.
 2. Lần đầu chuyển từ Python, trình soạn thảo nạp [mẫu LED C](../examples/blink/main.c) hoặc [mẫu đọc GPIO34](../examples/gpio-input/main.c) khi dự án có nguồn thử GPIO34. Có thể thay toàn bộ nội dung bằng chương trình C của bạn. Đổi ngôn ngữ sẽ dừng phiên chạy và giữ lại bản mã trước.
 3. Bấm **Chạy mô phỏng**. Monitor có bộ lọc **Output** cho printf, puts hoặc print, **GPIO** cho thời điểm ảo, mức chân và kết quả LED, **Tất cả** cho cả hai. Có thể tắt tự cuộn để đọc và xóa log. Lỗi hiện ở mọi bộ lọc. Để xem kết quả khi đang viết, kéo mép trên khay hoặc chọn thanh chia bằng Tab và dùng phím ↑/↓.
 4. Thử đổi delay_ms(500) thành delay_ms(100). Rút dây GND rồi chạy lại. Lệnh printf vẫn in mức do chương trình yêu cầu, nhưng GPIO báo LED tắt vì mạch hở.

@@ -2,6 +2,8 @@
 
 [Danh sách đề xuất](../planning/catalog.json) là backlog biên soạn, không phải danh sách linh kiện đã mô phỏng. Bốn mục seed-data có JSON cơ sở. Mỗi tên sản phẩm hoặc họ chip cần được xác định đúng revision trước khi đưa vào app. Tạo biến thể mới khi hình học hoặc mức logic khác.
 
+[Nút nhấn ảo](../packages/catalog/button-virtual/part.json) là nguồn logic giáo dục của IoTLab, không mang mã biến thể phần cứng. Điểm OUT và GND dùng chung bởi kho, cảnh 3D và mạch. Khi GND nối về bo, OUT do nút nhấn điều khiển ở mức 0 hoặc 1. Các mục DHT22, HC-SR04, OLED, LDR và đầu ra trong Bàn tín hiệu dùng mô hình chức năng riêng, hiện được ghi rõ ngay tại kho.
+
 1. Tìm tài liệu nhà sản xuất ghi rõ mã, revision, sơ đồ chân, kích thước, thông số và điều kiện. Ghi URL, trang, ngày truy cập. Tệp CAD và texture có thông tin tác giả, quyền phân phối và chỉnh sửa. Khi thiếu quyền, tạo mô hình riêng hoặc dùng liên kết tham khảo.
 2. Giữ part.json của kit làm nguồn định nghĩa. Thêm anchors.json, behavior.ts, model.glb hoặc geometry.ts, thông tin tương thích, thẻ học và test. Chỉ tạo tệp thực sự dùng. Tách hành vi dùng chung của chip khỏi cấu hình module và mạch phụ trợ.
 3. Dùng [phiếu linh kiện](../templates/part.md). Kiểm tra mọi ID pin có anchor, đúng mặt và hướng. Tên trùng như GND được phân biệt bằng ID đầu cắm. Không tạo tọa độ đoán rồi đánh dấu đã đối chiếu.

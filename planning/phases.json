@@ -8,6 +8,8 @@
   },
   {
     "id": "M01",
+    "plan": "plan/01-workbench.md",
+    "evidence": "docs/evidence/M01.md",
     "title": "Bàn thực hành 3D",
     "prompt": "prompts/phases/M01-scene.md",
     "dependsOn": [
@@ -17,6 +19,7 @@
   },
   {
     "id": "M02",
+    "evidence": "docs/evidence/M02.md",
     "title": "Lắp ráp và nối dây",
     "prompt": "prompts/phases/M02-wiring.md",
     "dependsOn": [
@@ -26,6 +29,8 @@
   },
   {
     "id": "M03",
+    "plan": "plan/02-runtime.md",
+    "evidence": "docs/evidence/M03.md",
     "title": "Chương trình điều khiển mạch",
     "prompt": "prompts/phases/M03-runtime.md",
     "dependsOn": [

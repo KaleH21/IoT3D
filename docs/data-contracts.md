@@ -2,9 +2,11 @@
 
 ## Bản v2 đang dùng
 
+Trường tùy chọn `kind` lưu `circuit`, `car` hoặc `drone` và chọn môi trường mở đầu. Bản lưu cũ thiếu trường này vẫn mở ở bàn điện. Dự án trắng có danh sách linh kiện, dây và chân cắm rỗng, mã nguồn rỗng và chưa chỉ định bo. Bản lắp cơ khí và bàn tín hiệu chỉ được ghi sau khi có thay đổi.
+
 Hai trường tùy chọn mới đều có version 1. `assembly` lưu hai danh sách ID vị trí car và drone. Mỗi ID xuất hiện tối đa một lần và phải đủ khớp, thiết bị phụ thuộc. `bench` lưu inputs, links và threshold. Mỗi liên kết chỉ tham chiếu đến đầu vào đã gắn hoặc chuỗi rỗng. Xem [bộ xác thực](../packages/model/lab.ts) và [hướng dẫn khôi phục](workshop.md). Không lưu trạng thái chạy hoặc bản tin.
 
-Xem [bộ xác thực](../packages/model/lab.ts) và [chuyển ngôn ngữ](../packages/model/language.ts). Tệp v2 cũ có program.language là micropython và entry là main.py vẫn đọc được. Bản mới cho phép c đi cùng main.c. Trường source chứa code đang chọn, alternateSource tùy chọn chứa code còn lại, mỗi trường tối đa 32.768 ký tự. Khi đổi ngôn ngữ, đổi hai giá trị và giữ cả chuỗi rỗng. Mẫu chỉ dùng nếu bản thứ hai chưa tồn tại. Tệp v2 có trường mới cần mở bằng phiên bản web hỗ trợ C. Trạng thái khay, bộ lọc và log không xuất cùng mạch.
+Xem [bộ xác thực](../packages/model/lab.ts) và [chuyển ngôn ngữ](../packages/model/language.ts). Các cặp `program.language` và `entry` hợp lệ là `micropython` / `main.py`, `arduino` / `main.ino` và `c` / `main.c`. `source` chứa mã đang chọn. `savedSources` lưu mã của các ngôn ngữ khác theo khóa ngôn ngữ, mỗi nguồn tối đa 32.768 ký tự. Tệp v2 cũ dùng `alternateSource` vẫn đọc được và chuyển sang `savedSources` khi đổi ngôn ngữ. Mẫu chỉ dùng khi chưa có mã đã lưu. Mã rỗng được giữ nguyên. Cần phiên bản web có hỗ trợ Arduino để mở tệp chứa sketch hoặc `savedSources`. Trạng thái khay, bộ lọc và log không xuất cùng mạch.
 
 Xem [kiểu TypeScript nền](../packages/model/project.ts), [ví dụ v1](../examples/blink/project.json) và [mã gộp tiếp điểm](../packages/circuit/connectivity.ts). Kiểu TypeScript không xác thực JSON lúc chạy. M00–M02 cần bổ sung parser với giới hạn kích thước và độ sâu.
 
@@ -13,7 +15,7 @@ Xem [kiểu TypeScript nền](../packages/model/project.ts), [ví dụ v1](../ex
 | Định nghĩa | type và version bất biến, pins[].id duy nhất, internalGroups chỉ tham chiếu chân hợp lệ |
 | Bản đặt | ID duy nhất không chứa dấu chấm, tham chiếu type/version, vị trí mm hữu hạn và tham số riêng |
 | Đầu nối | ghép ID bản đặt, dấu chấm và ID chân. Ví dụ u1.J2-9 khác GPIO số 9 |
-| Dây | hai đầu, màu và điểm uốn. Từ v2 thêm ID ổn định |
+| Dây | Hai đầu, màu, ID ổn định từ v2. Trường tùy chọn `bendsMm` là tối đa 8 bộ [X,Y,Z] hữu hạn theo mm trong hệ tọa độ bàn. X và Z từ −300 đến 300, Y từ 6 đến 80. Thiếu hoặc rỗng dùng đường tự động. Không đưa điểm uốn vào netlist. |
 | Chân cắm | cặp chân linh kiện và lỗ bảng. Hình học chân suy ra từ liên kết, ưu tiên liên kết đã chấp nhận |
 | Khớp | hai điểm gắn cơ khí, loại trục, chiều và giới hạn. Không tạo tiếp xúc điện ngầm |
 | Mã | v1 có entry và tệp kèm. Bản dùng được cần đóng gói nội dung và gắn chương trình theo bo |

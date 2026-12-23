@@ -7,6 +7,7 @@ test('Bàn thử nhiệt độ và quạt, tải BOM và mã nguồn',async({pag
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
   await page.goto('/')
+  await page.getByText('Đèn LED nhấp nháy',{exact:true}).click()
   await click('Bàn thử tín hiệu')
   await click('+ DHT22')
   for(const k of ['OLED SSD1306','Quạt qua driver']){

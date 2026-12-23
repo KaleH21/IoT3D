@@ -8,7 +8,16 @@
 .workshop p,.yard span{color:#48616b;font-size:13px;line-height:1.5}
 .stock button{width:100%;justify-content:flex-start;margin:4px 0;text-align:left}
 .stock button:disabled{opacity:.6}
+.stock select{margin-top:5px}
+.robotCode{margin-top:14px}
+.robotCode .code{height:190px;border:1px solid var(--line);border-radius:8px}
+.robotCode summary{cursor:pointer}
+.robotWire{padding:8px;background:#edf8f5;border-radius:7px}
+.robotWire button{display:inline-flex}
 .yard{position:relative;min-width:0;min-height:0;overflow:hidden}
+.mountTarget{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:62px;height:62px;border:2px dashed #92601a;border-radius:50%;background:#fff3cd80;color:#725014}
+.mountTarget[data-ready=true]{border-color:#006b61;background:#ccf5e8b0;color:#006b61}
+.mountTarget svg{pointer-events:none}
 .yard>strong,.yard>span{position:absolute;left:50%;transform:translateX(-50%);padding:9px 14px;background:#ffffffea;border-radius:9px;text-align:center;pointer-events:none;width:max-content;max-width:95%}
 .yard>strong{top:40%}.yard>span{bottom:16px}
 .launch,.cut{background:var(--teal);color:white;width:100%;padding:12px}

@@ -2,9 +2,15 @@ import {ExternalLink,X} from 'lucide-react'
 import {bands} from '../../../packages/model/resistance'
 import {PartIcon} from './PartIcon'
 import notes from '../../../content/vi/components/notes.json'
+import {virtualButton} from '../../../packages/model/lab'
 
 export function Theory({type,ohms,close}:{type:string,ohms?:number,close:()=>void}) {
-  const note=notes[type as keyof typeof notes]
+  const note=type===virtualButton?{
+    title:'Nút nhấn ảo',concept:'Nguồn logic của IoTLab, dùng để học cách đọc đầu vào GPIO.',
+    pins:'Nối GND về GND của ESP32 và OUT đến chân nhập, ví dụ GPIO34.',
+    tryIt:'Khi chạy, bấm Nhấn nút để OUT lên 1, bấm Nhả nút để về 0. Đây là mô hình logic ảo.',
+    sources:[]
+  }:notes[type as keyof typeof notes]
   const value=ohms??330
   return <article className="theory">
     <div className="summary"><PartIcon type={type} ohms={value}/><strong>{note.title}{type==='resistor'?' · '+value+' Ω':''}</strong>

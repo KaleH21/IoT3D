@@ -1,13 +1,14 @@
-import { board, plate, spec, type Lab, type Part } from '../model/lab.ts'
+import { board, plate, spec, virtualButton, type Lab, type Part } from '../model/lab.ts'
 
 export type Point = [number,number,number]
 // Approximate dimensions in mm for this educational view.
 export function local(type: string, pin: string): Point {
-  if (type === board) return [pin.startsWith('J2') ? -12.7 : 12.7, 4, (+pin.slice(3)-10)*2.54]
+  if (type === board) return [pin.startsWith('J2') ? -12.73 : 12.67, 4, (+pin.slice(3)-10)*2.54-.02]
   if (type === plate) {
     const i = pin.charCodeAt(0)-65
     return [(i-4.5+(i<5?-1:1))*2.54, 5, (+pin.slice(1)-9)*2.54]
   }
+  if (type === virtualButton) return [pin==='OUT'?-5:5,1,0]
   const side = ['1','A'].includes(pin) ? -1 : 1
   return [side*(type==='resistor'?5:1.27),1,0]
 }
@@ -32,4 +33,14 @@ export function anchors(p: Lab) {
     map.set(lead,end)
   }
   return map
+}
+
+// DevKitC V4, front face, origin at PCB centre, +Z towards USB.
+// Reference derived from the PCB edges, independently of the scene anchors.
+export function headerError(header:'J2'|'J3') {
+  const refX=27.94/2-1.30-(header==='J2'?25.40:0)
+  return Math.max(...Array.from({length:19},(_,i)=>{
+    const [x,,z]=local(board,header+'-'+(i+1))
+    return Math.hypot(x-refX,z-(48.26/2-1.29-(18-i)*2.54))
+  }))
 }

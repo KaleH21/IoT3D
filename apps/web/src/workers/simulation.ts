@@ -2,12 +2,16 @@ import wasm from '@micropython/micropython-webassembly-pyscript/micropython.wasm
 import wrapper from '@micropython/micropython-webassembly-pyscript/micropython.mjs?url'
 import shim from '../../../../packages/runtime/micropython/board.py?raw'
 import { circuit } from '../../../../packages/circuit/digital'
-import type { Start, Output } from '../../../../packages/runtime/session'
+import {serialQueue,type Start,type WorkerEvent} from '../../../../packages/runtime/session'
 
-const send = (msg: Output) => self.postMessage(msg)
+const send = (msg: WorkerEvent) => self.postMessage(msg)
+const ready=()=>send({kind:'phase',phase:'execute'})
 self.onmessage = async ({data}: MessageEvent<Start>) => {
   const {design,gate} = data
+  const {language,source} = design.program
+  const sleepLabel = language === 'arduino' ? 'delay' : 'sleep_ms'
   const lock = new Int32Array(gate)
+  const rx=serialQueue(gate)
   const sim = circuit(design)
   let us = 0, count = 0, bytes = 0, lines = 0, buffer = ''
   const decoder = new TextDecoder()
@@ -17,9 +21,11 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
     buffer = ''
   }
   function print(chunk: Uint8Array) {
-    if (++bytes > 65536) throw Error('Monitor vượt 64 KiB. Hãy giảm số lần in.')
-    if (chunk[0] === 10) flush()
-    else buffer += decoder.decode(chunk,{stream:true})
+    bytes+=chunk.byteLength
+    if (bytes > 65536) throw Error('Monitor vượt 64 KiB. Hãy giảm số lần in.')
+    const parts=decoder.decode(chunk,{stream:true}).split('\n')
+    buffer+=parts[0]
+    for(let i=1;i<parts.length;i++){flush();buffer=parts[i]}
   }
   function frame(event: string, wait = 0) {
     if (++count > 50000) throw Error('Đã đạt 50.000 sự kiện. Hãy chạy lại.')
@@ -32,14 +38,17 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
     try {
       if (!Number.isInteger(pin) || !Number.isInteger(value)) throw Error('Tham số không hợp lệ')
       switch (action) {
+        case 'available': return rx.available()
+        case 'serial': return rx.read()
         case 'ticks': return us/1000
         case 'sleep':
-          if (value < 0 || value > 60000) return 'sleep_ms: 0..60000'
+          if (value < 0 || value > 60000) return sleepLabel+': 0..60000'
           flush()
-          frame('sleep_ms('+value+')',value)
+          frame(sleepLabel+'('+value+')',value)
           break
         case 'read':
           if(design.inputGpio!==undefined)sim.setInput(Atomics.load(lock,1))
+          sim.setButtons(Atomics.load(lock,2))
           return sim.read(pin)
         case 'input': sim.drive(pin,null); frame('GPIO'+pin+' IN'); break
         case 'write': sim.drive(pin,value); frame('GPIO'+pin+' → '+value); break
@@ -49,9 +58,10 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
     } catch (e) { return String(e) }
   }
   try {
-    if(design.program.language==='c'){
+    if(language==='c'||language==='arduino'){
       const {runC}=await import('./c')
-      await runC(design.program.source,io,print)
+      send({kind:'phase',phase:'compile'})
+      await runC(source,io,print,language==='arduino',ready)
       flush()
       send({kind:'done',text:'Đã chạy xong.'})
       return
@@ -69,7 +79,8 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
     mp.registerJsModule('_lab',Object.freeze(Object.assign(Object.create(null),{io:Object.freeze(io)})))
     mp.FS.writeFile('/machine.py',shim)
     mp.runPython('import machine')
-    mp.runPython(design.program.source)
+    ready()
+    mp.runPython(source)
     flush()
     send({kind:'done',text:'Đã chạy xong.'})
   } catch (e) { flush(); send({kind:'error',text:String(e).slice(0,3000)}) }

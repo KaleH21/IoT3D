@@ -1,8 +1,8 @@
 # IoTLab 3D · Phòng thực hành ESP32 trên trình duyệt
 
-Mở **Linh kiện → Xưởng xe và drone** để [tự lắp và lái](docs/workshop.md). Menu tên dự án có **Mã xe tự phanh · Tự lắp**. Mở **Bàn thử tín hiệu** để thử cảm biến và đầu ra ảo. Xem [xe](docs/evidence/car.png), [drone](docs/evidence/drone.png) và [nhà kính](docs/evidence/signals.png).
+Mở **Dự án → Tạo dự án** rồi chọn **Mạch điện**, **Xe hai bánh** hoặc **Drone** để bắt đầu với bàn trống. Chọn bài trong **Dự án mẫu** nếu muốn tạo bản sao có mạch hoặc mã sẵn. Xem [cách tự lắp](docs/workshop.md).
 
-**Có thể lắp mạch và chạy MicroPython hoặc C ngay trên trình duyệt.** Xem [hướng dẫn lắp](content/vi/lessons/blink.md), [C và Monitor](docs/c-monitor.md), [ảnh giao diện](docs/evidence/assembly.png) và [kế hoạch phát triển](plan/README.md).
+**Có thể lắp mạch và chạy MicroPython, sketch Arduino cơ bản hoặc C ngay trên trình duyệt.** Xem [hướng dẫn lắp](content/vi/lessons/blink.md), [Arduino, C và Monitor](docs/c-monitor.md), [ảnh giao diện](docs/evidence/assembly.png) và [kế hoạch phát triển](plan/README.md).
 
 ## Chạy trên máy
 
@@ -13,17 +13,19 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Mở địa chỉ Vite in ra, thường là [http://localhost:5173](http://localhost:5173). Vào **Chạy mô phỏng**, quan sát LED và Serial. Thay hai số 500 bằng 100 rồi chạy lại. Rút dây GND bằng dấu × và thử lại. Dùng **Hoàn tác** để nối lại.
+Mở [http://localhost:5180](http://localhost:5180). Nếu cổng này đang bận, Vite sẽ báo lỗi. Vite chuyển yêu cầu `/api` tới `http://127.0.0.1:5181` và giữ nguyên đường dẫn. [Backend](apps/api/README.md) chưa được triển khai. Các bài thực hành cục bộ chạy độc lập.
 
-- Bấm tên dự án để tạo mạch mới với một ESP32, nhân bản, xuất, nhập hoặc chuyển bản lưu. Các dự án được lưu trong IndexedDB riêng theo địa chỉ web, cổng và hồ sơ trình duyệt. Hãy xuất JSON để sao lưu hoặc chuyển máy.
-- Thử **LED theo tín hiệu ảo** trong cùng menu. Chạy rồi đổi mức GPIO34 trong **Kết nối**. [Bài thứ hai](examples/gpio-input/README.md) minh họa cách đọc đầu vào và phản hồi ngay khi chương trình đang chạy.
+Để thử nhanh, chọn **Dự án mẫu → Đèn LED nhấp nháy → Chạy mô phỏng**. Quan sát LED và Serial. Thay hai số 500 bằng 100 rồi chạy lại. Rút dây GND bằng dấu × và thử lại. Dùng **Hoàn tác** để nối lại.
+
+- Mở **Dự án** để tạo hoặc chọn bản lưu. Trong xưởng, bấm tên dự án để đổi tên, nhân bản, xuất hoặc nhập. Các dự án được lưu trong IndexedDB riêng theo địa chỉ web, cổng và hồ sơ trình duyệt. Xuất JSON để sao lưu hoặc chuyển máy.
+- Thử **Nút nhấn điều khiển LED** trong **Dự án mẫu**. Chạy rồi bấm **Nhấn nút** hoặc **Nhả nút** trên bàn. Dây OUT nối vào GPIO34. Dây GND làm mốc logic cho nút nhấn ảo.
 - Kéo hình từ thư viện vào bàn trắng hoặc nhấn **+**. Mỗi dự án có tối đa một ESP32. Khi bo đã có trên bàn, kéo thẻ ESP32 để đặt lại vị trí. Kéo thân linh kiện để di chuyển. Các chân, dây và linh kiện đã cắm đi theo breadboard.
 - Ở góc **Từ trên**, thả LED vào giữa hai lỗ trống cùng cột cách nhau một hàng, ví dụ D7 và D8. Điện trở dùng khoảng cách bốn hàng, ví dụ B3 và B7. Để nối thủ công, đặt linh kiện ngoài bảng rồi chọn chân và lỗ trong **Kết nối**. Có thể kéo trực tiếp từ chân tới chân.
 - Thêm điện trở để nhập số Ω. Bấm thân điện trở và chọn **Đổi Ω** để sửa. Giá trị có tối đa ba chữ số có nghĩa dùng 4–5 vạch. Các số còn lại được giữ nguyên và hiển thị thân trơn.
 - Trong chế độ lắp mạch, bấm **thân linh kiện** hoặc **sợi dây** rồi nhấn **Delete**. [Dây được chọn](docs/evidence/wire-selection.png) có viền xanh, tên hai đầu và nút **Xóa** ngay trên bàn. Xóa linh kiện sẽ rút các kết nối của nó. Nhấn Esc hoặc bấm nền trống để bỏ chọn, Ctrl+Z để hoàn tác. Khi nhập code, Delete chỉ sửa văn bản.
 - Bật **Tra cứu** để xem chức năng chân. Bấm vào mô-đun, cầu USB–UART, cổng USB, EN hoặc BOOT để xem mô tả. Bấm Esc để nối dây trở lại. Xem [kế hoạch tra cứu ESP32](plan/05-esp32-inspector.md).
-- Viết code bên phải, chọn **C · WASM** để mở main.c. Hai bản mã được lưu riêng. Dùng **Hướng dẫn** để lấy code mẫu. Sau khi sửa mạch hoặc code, bấm chạy lại. Monitor dưới bàn hỗ trợ lọc và tải CSV. Dùng ba nút bố cục để thu gọn hai bên và Monitor. Kéo thanh chia ngang để đổi chiều cao Monitor.
-- Chỉ chạy mã đáng tin cậy. Đây là mô phỏng chức năng GPIO và LED cho học tập. Chưa có Arduino C++, firmware ESP32, điều khiển bo thật hoặc dịch vụ mạng IoT.
+- Viết code bên phải, chọn **Arduino · GPIO cơ bản** để mở sketch `main.ino` có sẵn. Dùng **Hướng dẫn** để lấy code mẫu. Mỗi ngôn ngữ lưu bản mã riêng. Sau khi sửa mạch hoặc code, bấm chạy lại. Monitor dưới bàn hỗ trợ lọc và tải CSV. Dùng ba nút bố cục để thu gọn hai bên và Monitor. Kéo thanh chia ngang để đổi chiều cao Monitor.
+- Chỉ chạy mã đáng tin cậy. Chế độ Arduino mô phỏng GPIO số, thời gian chờ và Serial cơ bản. Thư viện Arduino, build firmware ESP32 và nạp bo thật vẫn thuộc phạm vi phát triển tiếp theo.
 
 ## Kiểm tra và build
 

@@ -1,4 +1,4 @@
-import {board,plate} from '../../../packages/model/lab'
+import {board,plate,virtualButton} from '../../../packages/model/lab'
 import {bands} from '../../../packages/model/resistance'
 import {useId} from 'react'
 export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
@@ -34,6 +34,11 @@ export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
       <rect x="-29" y="-22" width="58" height="42" fill="#f9f6ee" stroke="#e0dcd1" rx="2"/>
       <path strokeWidth="3" stroke="#d6d2c8" d="M-29 -1H29"/>
       {Array.from({length:10},(_,i)=><path key={i} d={'M-25 '+(-18+i*3.3+(i>4?4:0))+'H26'} stroke="#767676" strokeDasharray="1.4 1.7" strokeWidth="1.5"/>)}
+    </g>:type===virtualButton?<g>
+      <rect x="12" y="28" width="56" height="14" rx="4" fill="#194d54"/>
+      <path stroke="#e8ae48" strokeWidth="4" d="M8 35H25M55 35H72"/>
+      <rect x="25" y="21" width="30" height="18" rx="3" fill="#262d34"/>
+      <circle cx="40" cy="26" r="8" fill="#ea8a33"/>
     </g>:type==='led-red'?<g>
       <path stroke="#9ba3af" strokeWidth="2.8" d="M35 30V56M45 30V51"/>
       <ellipse fill="#ac0911" cx="40" cy="32" rx="16" ry="5"/>

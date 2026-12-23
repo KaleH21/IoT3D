@@ -1,17 +1,39 @@
+# Dependencies, build output and caches
 node_modules/
+.pnpm-store/
 dist/
 build/
+.turbo/
+.vite/
+.vite-temp/
+.eslintcache
+*.tsbuildinfo
+
+# Local test runs and browser diagnostics
 coverage/
 playwright-report/
 test-results/
-.turbo/
-.vite/
+blob-report/
+/output/playwright/
+/playwright/.cache/
+/playwright/.auth/
+*.heapsnapshot
+
+# Local environment and logs
 .env
 .env.*
 !.env.example
 *.log
-*.tsbuildinfo
-*.blend1
+
+# Blender backups and Python bytecode
+*.blend[0-9]*
 __pycache__/
+*.pyc
+
+# Editor and OS temporary files
+*.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
+Desktop.ini

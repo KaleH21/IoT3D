@@ -9,8 +9,13 @@ const headers = {
 export default defineConfig({
   plugins: [react()],
   optimizeDeps: {include:['@ictrobot/c2wasm','three/addons/geometries/RoundedBoxGeometry.js','three/addons/controls/OrbitControls.js']},
-  server: { headers },
+  server: {
+    headers,
+    port: 5180,
+    strictPort: true,
+    proxy: { '/api': 'http://127.0.0.1:5181' }
+  },
   preview: { headers },
   worker: { format: 'es' },
-  build: { target: 'es2022' }
+  build: { target: 'es2022',rollupOptions:{input:['index.html','runner.html']} }
 })

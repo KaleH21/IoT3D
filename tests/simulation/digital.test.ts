@@ -5,13 +5,53 @@ import { circuit } from '../../packages/circuit/digital.ts'
 import {bands} from '../../packages/model/resistance.ts'
 import {center,place,placementIssue,removePart} from '../../packages/assembly-engine/place.ts'
 import {boardInfo,pinInfo} from '../../packages/scene-3d/inspect.ts'
-import {appendLog,monitorCsv,type LogLine} from '../../packages/runtime/session.ts'
-import { upgrade, validate, spec } from '../../packages/model/lab.ts'
-import { anchors } from '../../packages/scene-3d/layout.ts'
+import {appendLog,monitorCsv,diagnosticLine,gateBytes,serialQueue,type LogLine} from '../../packages/runtime/session.ts'
+import { blankProject, upgrade, validate, spec, virtualButton } from '../../packages/model/lab.ts'
+import { anchors, headerError, local } from '../../packages/scene-3d/layout.ts'
 import { switchLanguage } from '../../packages/model/language.ts'
 
 const read=(name:string)=>readFileSync(new URL('../../examples/blink/'+name,import.meta.url),'utf8')
 const demo=()=>upgrade(JSON.parse(read('project.json')),read('main.py'))
+test('Serial UTF-8 qua vòng đệm, từ chối cả gói khi đầy, phiên mới rỗng',()=>{
+  const gate=new SharedArrayBuffer(gateBytes)
+  const tx=serialQueue(gate),rx=serialQueue(gate)
+  assert.ok(tx.write('a'.repeat(255)))
+  assert.equal(tx.write('đ'),false)
+  assert.equal(rx.available(),255)
+  for(let i=0;i<255;i++)assert.equal(rx.read(),97)
+  assert.ok(tx.write('đ\r\n'))
+  assert.deepEqual(Array.from({length:5},rx.read),[196,145,13,10,-1])
+  assert.ok(tx.write('b'))
+  assert.equal(serialQueue(new SharedArrayBuffer(gateBytes)).read(),-1)
+})
+test('Không nhảy nhầm dòng trong header hoặc câu lệnh trùng',()=>{
+  const error='Location:\nL20: int a = ;\n           ^'
+  assert.equal(diagnosticLine(error,'#include <stdio.h>\nint a = ;',false),2)
+  assert.equal(diagnosticLine(error,'int a = ;\nint a = ;',false),undefined)
+  assert.equal(diagnosticLine('File "<stdin>", line 2','a\nb',true),2)
+})
+test('Dự án mới giữ loại xưởng và bắt đầu với thiết kế trống',()=>{
+  for(const kind of ['circuit','car','drone'] as const){
+    const p=validate(JSON.parse(JSON.stringify(blankProject(kind,'Bài tự lắp'))))
+    assert.equal(p.kind,kind)
+    assert.deepEqual([p.parts,p.wires,p.insertions,p.program.source,p.program.boardId],[[],[],[],'',''])
+    assert.equal(p.assembly,undefined)
+  }
+})
+test('Nút nhấn ảo truyền mức số qua dây và trở về mức thấp khi reset',()=>{
+  const p=demo()
+  p.parts.push({id:'s1',type:virtualButton,version:1,positionMm:[0,0,30],turn:0})
+  p.wires.push({id:'signal',from:'s1.OUT',to:'u1.J2-5',color:'#2773ae'})
+  assert.throws(()=>circuit(validate(p)).read(34),/thả nổi/)
+  p.wires.push({id:'reference',from:'s1.GND',to:'u1.J3-1',color:'#171924'})
+  const sim=circuit(validate(p))
+  assert.equal(sim.read(34),0)
+  sim.setButtons(1)
+  assert.equal(sim.read(34),1)
+  sim.setButtons(0)
+  assert.equal(sim.read(34),0)
+  assert.equal(circuit(p).read(34),0)
+})
 test('Mở bản MicroPython cũ, giữ cả hai tệp khi chuyển ngôn ngữ và nhập lại',()=>{
   const p=demo()
   const py=p.program.source
@@ -25,6 +65,22 @@ test('Mở bản MicroPython cũ, giữ cả hai tệp khi chuyển ngôn ngữ 
   assert.equal(copy.program.source,p.program.source)
   assert.throws(()=>validate({...p,program:{...p.program,entry:'main.py'}}))
   assert.throws(()=>validate({...p,program:{...p.program,alternateSource:123}}))
+})
+test('Giữ sketch và cả hai nguồn từ dự án v2 cũ khi đổi ngôn ngữ',()=>{
+  const p=demo()
+  const python=p.program.source
+  p.program.alternateSource=''
+  switchLanguage(p,'arduino',read('main.ino'))
+  const restored=validate(JSON.parse(JSON.stringify(p)))
+  assert.equal(restored.program.entry,'main.ino')
+  assert.equal(restored.program.source,read('main.ino'))
+  switchLanguage(restored,'c',read('main.c'))
+  assert.equal(restored.program.source,'')
+  switchLanguage(restored,'micropython','')
+  assert.equal(restored.program.source,python)
+  switchLanguage(restored,'arduino','')
+  assert.equal(restored.program.source,read('main.ino'))
+  assert.throws(()=>validate({...restored,program:{...restored.program,savedSources:{other:'code'}}}))
 })
 test('Tín hiệu ảo theo mạng, từ chối lái chồng và reset',()=>{
   const p=demo()
@@ -178,4 +234,55 @@ test('Monitor giới hạn riêng từng kênh, thoát dấu nháy và công th�
   assert.equal(lines[0].us,10)
   assert.equal(lines[100].us,225)
   assert.ok(monitorCsv([{us:12,kind:'output',text:'=1,"x"'}]).endsWith(`12,output,"'=1,""x"""`))
+})
+
+test('DevKitC V4 nhìn từ trước, khoảng cách tâm và mép PCB theo mm',()=>{
+  const esp=demo().parts[0]
+  for(const header of ['J2','J3'] as const)assert.ok(headerError(header)<1e-10)
+  const [left,,front]=local(esp.type,'J2-1')
+  const [right,,back]=local(esp.type,'J3-19')
+  assert.ok(Math.abs(right-left-25.4)<1e-10)
+  assert.ok(Math.abs(13.97-right-1.30)<1e-10)
+  assert.ok(Math.abs(24.13-back-1.29)<1e-10)
+  assert.ok(Math.abs(back-front-18*2.54)<1e-10)
+})
+
+test('Điểm uốn giao nhau, di chuyển và xoay giữ mạch và dữ liệu v2',()=>{
+  const original=demo()
+  const current=(p:typeof original)=>{
+    const sim=circuit(validate(p))
+    sim.drive(25,1)
+    return sim.snapshot()
+  }
+  const expected=current(original)
+  const p=structuredClone(original)
+  for(const wire of p.wires)wire.bendsMm=[[0,12,0],[12,20,-4]]
+  for(let turn=0;turn<4;turn++){
+    p.parts[0].turn=turn
+    p.parts[1].positionMm=[25+turn,0,10]
+    const restored=validate(JSON.parse(JSON.stringify(p)))
+    assert.deepEqual(restored,p)
+    assert.deepEqual(current(restored),expected)
+    assert.equal(anchors(restored).size,212)
+  }
+  for(const point of [[0,0,0],[301,10,0],[0,81,0],[0,NaN,0],['0',12,2],[0,12]]){
+    assert.throws(()=>validate({...p,wires:[{...p.wires[0],bendsMm:[point]}]}))
+  }
+  assert.throws(()=>validate({...p,wires:[{...p.wires[0],bendsMm:Array(9).fill([1,12,3])}]}))
+  assert.deepEqual(original,demo())
+})
+
+test('Vùng bao theo góc quay, cả khi tâm nằm ngoài bo và hai LED cắm lỗ khác nhau',()=>{
+  const p=demo()
+  const esp=p.parts[0]
+  const near=place(p,esp,[-18,0,0])
+  assert.equal(placementIssue(near,esp.id),undefined)
+  near.parts[0].turn=1
+  assert.match(placementIssue(near,esp.id)!,/Va chạm/)
+  const extra={...p.parts[3],id:'second'}
+  const [x,,z]=center(p,p.parts[3])
+  const adjacent=place(p,extra,[x+2.54,0,z])
+  assert.equal(adjacent.insertions.length,6)
+  assert.match(placementIssue(adjacent,extra.id)!,/Va chạm/)
+  assert.equal(placementIssue(p,'b1'),undefined)
 })

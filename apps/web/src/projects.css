@@ -1,0 +1,22 @@
+.projectsPage{min-height:100dvh;background:#f5f8f9}
+.projectsPage header{background:white}
+.projectsPage .brand{border:0}
+.projectsHome{display:block;height:auto;max-width:1100px;margin:auto;padding:clamp(22px,5vw,64px) 24px}
+.projectsHeading,.projectsSection{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.projectsHome h1{font-size:clamp(30px,4vw,44px);margin:0}
+.projectsHome h2{font-size:20px;margin:0 0 14px}
+.projectsHome p,.projectCard span{color:#48616b;line-height:1.5}
+.projectsHome section{margin-top:32px}
+.projectForm,.noProjects,.projectCard{background:white;border:1px solid var(--line);border-radius:12px}
+.projectForm{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:16px;margin-top:16px}
+.projectForm label{display:grid;gap:6px;flex:1 1 180px}
+.projectForm button{min-height:38px}
+.projectGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.projectCard{align-items:start;justify-content:start;text-align:left;flex-direction:column;padding:17px;min-height:118px}
+.projectCard svg{color:var(--teal);width:23px;height:23px}
+.projectCard strong{font-size:16px;overflow-wrap:anywhere}
+.noProjects{padding:20px}
+.importProject{display:inline-flex;position:relative;align-items:center;gap:7px;padding:8px;margin-bottom:14px;cursor:pointer}
+.importProject:focus-within{outline:2px solid var(--teal)}
+.importProject input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.projectsHome .projectError{color:#b42318}

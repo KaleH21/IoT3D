@@ -8,6 +8,16 @@ def _call(action, pin, value):
         raise ValueError(result)
     return result
 
+class Serial:
+    """IoTLab Monitor byte queue. No UART pin or baud emulation."""
+    @staticmethod
+    def available():
+        return _call('available', 0, 0)
+
+    @staticmethod
+    def read():
+        return _call('serial', 0, 0)
+
 class Pin:
     IN = 0
     OUT = 1

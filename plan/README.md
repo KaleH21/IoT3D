@@ -1,6 +1,8 @@
 # Kế hoạch phát triển bàn thực hành IoTLab 3D
 
-Cập nhật 22/12/2026. Thư mục này chia công việc theo sản phẩm. Trạng thái các mốc tổng thể vẫn nằm ở [planning/phases.json](../planning/phases.json) và [STATUS](../STATUS.md).
+Cập nhật 23/12/2026. Thư mục này chia công việc theo sản phẩm. Trạng thái các mốc tổng thể vẫn nằm ở [planning/phases.json](../planning/phases.json) và [STATUS](../STATUS.md).
+
+**Phát triển kho linh kiện** · [12 phase C00–C11](06-components/README.md) phân lô 146 mục đã dự kiến và đặt mục tiêu mở rộng đến 2.580 loại và biến thể. Bắt đầu với [hồ sơ linh kiện](06-components/C00-du-lieu.md), [tiêu chuẩn 3D](06-components/C01-mo-hinh-3d.md) và [phiếu nghiệm thu](06-components/phieu.md).
 
 | Thứ tự | Hạng mục | Hiện có | Việc ưu tiên tiếp theo |
 | --- | --- | --- | --- |

@@ -1,0 +1,9 @@
+{
+  "type": "button-virtual",
+  "version": 1,
+  "pins": [
+    { "id": "OUT", "label": "OUT", "role": "logic" },
+    { "id": "GND", "label": "GND", "role": "reference" }
+  ],
+  "internalGroups": []
+}

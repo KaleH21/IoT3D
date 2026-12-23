@@ -55,11 +55,21 @@ function Harness({slot,vehicle}:{slot:Slot,vehicle:Vehicle}){
   return <mesh><tubeGeometry args={[curve,20,2,8,false]}/><meshStandardMaterial color={slot.needs[0]==='battery'?'#e63e42':'#8c4fd3'}/></mesh>
 }
 
-type Props={vehicle:Vehicle,ids:string[],pose:Pose,wall:number,reverse:boolean,running:boolean,select:(id:string)=>void}
-function Stage({vehicle,ids,pose,wall,reverse,running,select}:Props){
+type Props={vehicle:Vehicle,ids:string[],pose:Pose,wall:number,reverse:boolean,running:boolean,select:(id:string)=>void,
+  target?:Slot,ready?:boolean,screenPoint:React.RefObject<((slot:Slot)=>{x:number,y:number})|null>}
+function Stage({vehicle,ids,pose,wall,reverse,running,select,target,ready,screenPoint}:Props){
   const body=useRef<Group>(null)
   const {camera,gl}=useThree()
   const orbit=useMemo(()=>new OrbitControls(camera,gl.domElement),[camera,gl])
+  useEffect(()=>{
+    screenPoint.current=slot=>{
+      const rect=gl.domElement.getBoundingClientRect()
+      camera.updateMatrixWorld()
+      const projected=new Vector3(slot.x,slot.y,slot.z).multiplyScalar(.001).project(camera)
+      return {x:(projected.x+1)*rect.width/2,y:(1-projected.y)*rect.height/2}
+    }
+    return ()=>{screenPoint.current=null}
+  },[screenPoint,camera,gl])
   useEffect(()=>{
     orbit.enablePan=false
     orbit.maxPolarAngle=1.54
@@ -93,6 +103,9 @@ function Stage({vehicle,ids,pose,wall,reverse,running,select}:Props){
     <gridHelper args={[6,60,'#7d9fa6','#cedfe3']}/>
     {vehicle==='car'&&<Box size={[4.4,.15,.025]} at={[0,.075,-wall]} color="#f39a43"/>}
     <group ref={body} scale={.001}>
+      {target&&<mesh position={[target.x,target.y+2,target.z]} rotation-x={-half}>
+        <ringGeometry args={[12,18,32]}/><meshBasicMaterial color={ready?'#00a086':'#df861d'} side={2} depthTest={false}/>
+      </mesh>}
       {kits[vehicle].filter(s=>ids.includes(s.id)).map(s=><group key={s.id} name={s.id} position={[s.x,s.y,s.z]} rotation-y={s.id==='range'&&reverse?Math.PI:0}
         onClick={e=>{e.stopPropagation();select(s.id)}}>
         {s.kind==='cable'?<Harness slot={s} vehicle={vehicle}/>:<Part slot={s}/>}

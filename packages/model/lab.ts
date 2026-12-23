@@ -2,25 +2,45 @@ import esp from '../catalog/esp32-devkitc-v4-wroom32e/part.json' with { type: 'j
 import bread from '../catalog/breadboard-mini/part.json' with { type: 'json' }
 import resistor from '../catalog/resistor/part.json' with { type: 'json' }
 import led from '../catalog/led-red/part.json' with { type: 'json' }
+import button from '../catalog/button-virtual/part.json' with { type: 'json' }
 import type { PartSpec, Project } from './project.ts'
 import { buildConnectivity } from '../circuit/connectivity.ts'
 import {validAssembly,type Assembly} from '../robotics/workshop.ts'
 import {validBench,type Bench} from './bench.ts'
+import {programEntries,type Language} from './language.ts'
 
-export const catalog: PartSpec[] = [esp, bread, resistor, led]
+export const catalog: PartSpec[] = [esp, bread, resistor, led, button]
 export const board = esp.type
 export const plate = bread.type
+export const virtualButton = button.type
+export const projectKinds = {circuit:'Mạch điện',car:'Xe hai bánh',drone:'Drone'} as const
+export type ProjectKind = keyof typeof projectKinds
 export type Part = Project['parts'][number] & { turn: number, positionMm: [number,number,number] }
 export type Lab = {
+  kind?: ProjectKind
   assembly?: Assembly
   bench?: Bench
   schemaVersion: 2
   title: string
   inputGpio?: number
   parts: Part[]
-  wires: (Project['wires'][number] & { id: string })[]
+  wires: (Project['wires'][number] & { id: string, bendsMm?: [number,number,number][] })[]
   insertions: Project['insertions']
-  program: Project['program'] & { source: string, boardId: string, alternateSource?: string }
+  program: {
+    language: Language
+    entry: typeof programEntries[Language]
+    source: string
+    boardId: string
+    alternateSource?: string
+    savedSources?: Partial<Record<Language,string>>
+  }
+}
+
+export function blankProject(kind:ProjectKind,title:string):Lab {
+  return {
+    kind,title,schemaVersion:2,parts:[],wires:[],insertions:[],
+    program:{language:'micropython',entry:'main.py',source:'',boardId:''}
+  }
 }
 
 export function spec(part: Part) {
@@ -49,17 +69,25 @@ function keys(obj: object, allowed: string) {
 const validId = (x: string) => typeof x === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(x)
 export function validate(raw: unknown): Lab {
   const p = raw as Lab
-  keys(p,'schemaVersion title parts program insertions wires inputGpio assembly bench')
+  keys(p,'schemaVersion title parts program insertions wires inputGpio assembly bench kind')
+  check(p.kind===undefined||typeof p.kind==='string'&&Object.hasOwn(projectKinds,p.kind),'Loại dự án không hợp lệ.')
   if(p.bench!==undefined)check(validBench(p.bench),'Bàn tín hiệu không hợp lệ.')
   if(p.assembly!==undefined)check(validAssembly(p.assembly),'Bản lắp xe hoặc drone không hợp lệ.')
   check(p.schemaVersion === 2, 'Chỉ mở tệp IoTLab v2 có sẵn mã nguồn.')
   check(typeof p.title === 'string' && p.title.length <= 80)
-  keys(p.program,'language entry source boardId alternateSource')
-  const {language,entry,source,alternateSource}=p.program
+  keys(p.program,'language entry source boardId alternateSource savedSources')
+  const {language,entry,source,alternateSource,savedSources}=p.program
   const validSource=(s:string)=>typeof s==='string'&&s.length<=32768&&!s.includes('\0')
-  check((entry==='main.py'&&language==='micropython')||(entry==='main.c'&&language==='c'),
-    'Chỉ hỗ trợ main.py (MicroPython) và main.c (C).')
-  check(validSource(source)&&(alternateSource===undefined||validSource(alternateSource)))
+  check(typeof language==='string'&&Object.hasOwn(programEntries,language)&&entry===programEntries[language],
+    'Chỉ hỗ trợ main.py (MicroPython), main.ino (Arduino) và main.c (C).')
+  check(validSource(source))
+  if (alternateSource !== undefined) {
+    check(language !== 'arduino' && savedSources === undefined && validSource(alternateSource))
+  }
+  if (savedSources !== undefined) {
+    keys(savedSources,Object.keys(programEntries).join(' '))
+    check(!Object.hasOwn(savedSources,language)&&Object.values(savedSources).every(validSource))
+  }
   check(Array.isArray(p.parts) && p.parts.length <= 24 &&
     Array.isArray(p.wires) && p.wires.length <= 80 && Array.isArray(p.insertions) && p.insertions.length <= 48)
   for (const a of p.parts) {
@@ -85,7 +113,10 @@ export function validate(raw: unknown): Lab {
   }
   const ids = new Set<string>()
   for (const w of p.wires) {
-    keys(w,'from to id color')
+    keys(w,'from to id color bendsMm')
+    if(w.bendsMm!==undefined)check(Array.isArray(w.bendsMm)&&w.bendsMm.length<=8&&
+      w.bendsMm.every(point=>Array.isArray(point)&&point.length===3&&point[1]>=6&&point[1]<=80&&
+        point.every(n=>Number.isFinite(n)&&Math.abs(n)<=300)))
     check(validId(w.id) && !ids.has(w.id) && typeof w.color === 'string' && /^#[0-9a-f]{6}$/i.test(w.color))
     check(typeof w.from === 'string' && typeof w.to === 'string')
     ids.add(w.id)

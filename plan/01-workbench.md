@@ -14,6 +14,7 @@
 
 ## P1 · Chi tiết và hiệu năng
 
-- [ ] Tách vật thể tĩnh khỏi cập nhật GPIO và thời gian. Gộp hình học lặp, tái sử dụng vật liệu và tắt bóng khi thiết bị chậm. So sánh p95 trước và sau trên cảnh chuẩn và cảnh tải theo [acceptance](../docs/acceptance.md).
-- [ ] Tạo ảnh thu nhỏ từ cùng mô hình. Với GLB từ bên ngoài, ghi nguồn, quyền phân phối, đơn vị, biến thể và tọa độ chân trong [assets](../assets/README.md).
-- [ ] Thử mất WebGL, đổi kích thước, chạm liên tục, hết dung lượng và phục hồi dự án. Đo mục tiêu p95 dưới 33,4 ms trên Iris Xe thật trước khi công bố.
+- [x] Tách vật thể tĩnh khỏi cập nhật GPIO và thời gian. Gộp hình học lặp, tái sử dụng vật liệu và tắt bóng khi thiết bị chậm. [Đo p95 trước và sau trên cảnh chuẩn và cảnh tải](../docs/evidence/M01.md).
+- [x] Tạo ảnh thu nhỏ từ cùng mô hình. Chưa dùng GLB bên ngoài. Nếu bổ sung, ghi nguồn, quyền phân phối, đơn vị, biến thể và tọa độ chân trong [assets](../assets/README.md).
+- [x] [Kiểm thử Chrome](../tests/e2e/calibration.spec.ts) khi mất hoặc thiếu WebGL, đổi kích thước, chạm liên tục mô phỏng, hết dung lượng và phục hồi dự án.
+- [ ] Thử cảm ứng trên thiết bị thật và đo mục tiêu p95 dưới 33,4 ms trên Iris Xe thật trước khi công bố theo [tiêu chí nghiệm thu](../docs/acceptance.md).

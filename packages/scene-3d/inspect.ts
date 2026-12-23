@@ -1,4 +1,4 @@
-import {board,plate,spec,type Part} from '../model/lab.ts'
+import {board,plate,spec,virtualButton,type Part} from '../model/lab.ts'
 import type {Point} from './layout.ts'
 
 export type Detail={title:string,text:string}
@@ -8,6 +8,7 @@ export function pinInfo(part:Part,id:string):Detail {
     const holes=spec(part).internalGroups.find(group=>group.includes(id))!
     return {title:'Lỗ '+id,text:'Các lỗ thông nhau: '+holes.join(', ')+'.'}
   }
+  if(part.type===virtualButton)return {title:part.id+'.'+id,text:id==='OUT'?'Mức số do nút nhấn ảo điều khiển.':'Mốc logic. Nối về GND ESP32.'}
   if(part.type!==board)return {title:part.id+'.'+id,text:part.type==='resistor'?'Chân điện trở không phân cực.':
     id==='A'?'Anode · nối qua điện trở tới GPIO.':'Cathode · nối về GND trong bài LED.'}
   const roles:Record<string,string>={

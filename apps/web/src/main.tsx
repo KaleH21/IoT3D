@@ -1,48 +1,116 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import {createRoot} from 'react-dom/client'
-import {BrowserRouter, Routes, Route, Navigate, useParams, useNavigate} from 'react-router-dom'
+import {BrowserRouter, Routes, Route, Navigate, Link, useParams, useNavigate} from 'react-router-dom'
 import Dexie from 'dexie'
 import { CircuitBoard, Undo2, Redo2, Play, Square, Pause, StepForward, RotateCw, Trash2, CheckCheck, Terminal, Code2, Power, Upload, Download, Plus, Lightbulb, Cable, Save, FilePlus2, BookOpen, X, Activity, ArrowRight, Cpu, Search, ChevronDown } from 'lucide-react'
-import { board,plate,spec,upgrade,validate,type Lab,type Part } from '../../../packages/model/lab'
+import { blankProject,board,plate,spec,upgrade,validate,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
 import type {Project} from '../../../packages/model/project'
 import { circuit } from '../../../packages/circuit/digital'
 import sample from '../../../examples/blink/project.json'
 import python from '../../../examples/blink/main.py?raw'
+import pairPython from '../../../examples/two-led/main.py?raw'
+import pairC from '../../../examples/two-led/main.c?raw'
+import pairArduino from '../../../examples/two-led/main.ino?raw'
 import inputProgram from '../../../examples/gpio-input/main.py?raw'
 import carProgram from '../../../examples/car-stop/main.py?raw'
 import { useRunner } from './useRunner'
+import {isolated} from './runtimeSession'
 import { Editor } from './Editor'
 import { PartIcon } from './PartIcon'
 import {PanelLeft,PanelRight,PanelBottom,ArrowDownToLine} from 'lucide-react'
 import {Theory} from './Theory'
-import {monitorCsv} from '../../../packages/runtime/session'
+import {diagnosticLine,monitorCsv} from '../../../packages/runtime/session'
+import {SerialInput,Waveform} from './Monitor'
 import {useLayout} from './useLayout'
 import {switchLanguage,type Language} from '../../../packages/model/language'
 import blinkC from '../../../examples/blink/main.c?raw'
 import inputC from '../../../examples/gpio-input/main.c?raw'
+import blinkArduino from '../../../examples/blink/main.ino?raw'
+import inputArduino from '../../../examples/gpio-input/main.ino?raw'
 import {LibraryCard} from './LibraryCard'
 import {Ohms} from './Ohms'
 import {place,placementIssue,removePart} from '../../../packages/assembly-engine/place'
-import type {Point} from '../../../packages/scene-3d/layout'
+import {anchors,type Point} from '../../../packages/scene-3d/layout'
 import './style.css'
 import {empty} from '../../../packages/robotics/workshop'
-import {blankBench} from '../../../packages/model/bench'
+import {blankBench,sensors,loads,type Sensor,type Load} from '../../../packages/model/bench'
 import {inventory} from '../../../packages/model/inventory'
+import {Projects} from './Projects'
+import {circuitStock,matchesPart,signalStock,supportLabels,type Support} from './catalog'
 const SignalBench=lazy(()=>import('./SignalBench'))
 const Workshop=lazy(()=>import('./Workshop'))
 
 const Scene=lazy(()=>import('./Scene'))
-const demo=()=>upgrade(sample as Project,python)
 const db=new Dexie('IoTLab3D')
 db.version(1).stores({projects:'id'})
-type Saved = {id:string,design:Lab,updated?:number}
+type Saved = {id:string,design:Lab,updated?:number,thumbnail?:string}
 const table=db.table<Saved>('projects')
-const names:Record<string,string>={[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở'}
+const names:Record<string,string>={[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở',[virtualButton]:'Nút nhấn ảo'}
 const colors=['#ed8731','#21242e','#d83845','#00947a','#3f7acb','#9456ca']
-const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase()
 const uid=()=> 'p'+crypto.randomUUID().slice(0,8)
+const template=(source:string)=>source.replaceAll('\r\n','\n')
+const languages = {
+  micropython: {name:'MicroPython',blink:template(python),input:template(inputProgram),read:'Pin.value()',print:'print()'},
+  arduino: {name:'Arduino',blink:template(blinkArduino),input:template(inputArduino),read:'digitalRead()',print:'Serial.println()'},
+  c: {name:'C',blink:template(blinkC),input:template(inputC),read:'gpio_get_level()',print:'printf()'}
+}
+const demo=()=>upgrade(sample as Project,languages.micropython.blink)
+const projectSamples = [
+  {id:'blink',title:'Đèn LED nhấp nháy',kind:'circuit',description:'Mạch LED GPIO25 đã lắp và mã MicroPython.',design:demo},
+  {id:'pair',title:'Hai LED độc lập',kind:'circuit',description:'Điều khiển hai nhánh GPIO25 và GPIO26 bằng hàm show().',design:():Lab=>{
+    const q=demo()
+    q.title='Hai LED độc lập'
+    q.program.source=template(pairPython)
+    q.program.savedSources={c:template(pairC),arduino:template(pairArduino)}
+    q.parts.push({...q.parts[2],id:'r2'},{...q.parts[3],id:'d2'})
+    q.insertions.push(['r2.1','b1.G10'],['r2.2','b1.G14'],['d2.A','b1.I14'],['d2.K','b1.I15'])
+    q.wires.push({id:'w2',from:'u1.J2-10',to:'b1.F10',color:'#2773ae'},
+      {id:'w3',from:'u1.J3-1',to:'b1.F15',color:'#21242e'})
+    return q
+  }},
+  {id:'input',title:'LED theo tín hiệu ảo',kind:'circuit',description:'Đổi đầu vào GPIO34 và quan sát LED.',design:()=>{
+    const q=demo()
+    return {...q,title:'LED theo tín hiệu ảo',inputGpio:34,program:{...q.program,source:languages.micropython.input}}
+  }},
+  {id:'button',title:'Nút nhấn điều khiển LED',kind:'circuit',description:'Đấu hai dây của nút vào GPIO34 và GND.',design:():Lab=>{
+    const q=demo()
+    q.title='Nút nhấn điều khiển LED'
+    q.program.source=languages.micropython.input
+    q.parts.push({id:'s1',type:virtualButton,version:1,positionMm:[5,0,30],turn:0})
+    q.wires.push({id:'wButton',from:'s1.OUT',to:'u1.J2-5',color:'#2773ae'},
+      {id:'wGround',from:'s1.GND',to:'u1.J3-1',color:'#171924'})
+    return q
+  }},
+  {id:'car',title:'Mã xe tự phanh · Tự lắp',kind:'car',description:'Mã có sẵn. Bạn tự lắp khung, động cơ và đầu đo.',design:()=>{
+    const q=blankProject('car','Xe tự phanh')
+    const esp=demo().parts[0]
+    return {...q,parts:[esp],inputGpio:34,program:{...q.program,boardId:esp.id,source:template(carProgram)}}
+  }}
+] as const
+const listProjects=async()=> (await table.toArray()).sort((a,b)=>(b.updated??0)-(a.updated??0))
+async function storeProject(design:Lab) {
+  const id=uid()
+  await table.add({id,design:validate(design),updated:Date.now()})
+  return id
+}
+async function readProject(input:File) {
+  if(input.size>512*1024)throw Error('Tệp vượt 512 KiB.')
+  return validate(JSON.parse(await input.text()))
+}
+function ProjectsRoute(){
+  const navigate=useNavigate()
+  const open=(id:string)=>navigate('/lab/'+id)
+  const create=async(design:Lab)=>open(await storeProject(design))
+  return <Projects list={listProjects} open={open} samples={[...projectSamples]}
+    create={(kind,title)=>create(blankProject(kind,title))}
+    importFile={async file=>create(await readProject(file))}
+    copy={async id=>{
+      const sample=projectSamples.find(item=>item.id===id)
+      if(sample)await create(sample.design())
+    }}/>
+}
 
-function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}) {
+function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadError:string,id:string}) {
   const navigate=useNavigate()
   const [others,showOthers]=useState<{id:string,title:string}[]>([])
   const [p,set]=useState(initial)
@@ -50,8 +118,15 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const [start,from]=useState('')
   const [color,paint]=useState(colors[0])
   const [notice,tell]=useState('')
+  const thumbnail=useRef(cover)
   const [saved,save]=useState(loadError||'Đã mở')
   const [search,query]=useState('')
+  const [group,setGroup]=useState('')
+  const [support,setSupport]=useState<Support|''>('')
+  const [jumper,useJumper]=useState(false)
+  const [placement,previewPlacement]=useState<{design:Lab,id:string}>()
+  const [placementMessage,setPlacementMessage]=useState('')
+  const dragId=useRef('')
   const [guide,showGuide]=useState(false)
   const {layout,toggle,resize}=useLayout()
   const [learn,study]=useState('')
@@ -62,7 +137,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const [filter,filterBy]=useState('all')
   const [follow,autoScroll]=useState(true)
   const [menu,open]=useState(false)
-  const [world,workshop]=useState(false)
+  const [world,workshop]=useState(initial.kind==='car'||initial.kind==='drone')
   const [signals,benchMode]=useState(false)
   const [past,back]=useState<Lab[]>([])
   const [future,forward]=useState<Lab[]>([])
@@ -70,7 +145,14 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const file=useRef<HTMLInputElement>(null)
   const serial=useRef<HTMLPreElement>(null)
   const runner=useRunner()
-  const isC=p.program.language==='c'
+  const jump=useRef<((line:number)=>void)|null>(null)
+  const errorLine=runner.error?diagnosticLine(runner.error,p.program.source,p.program.language==='micropython'):undefined
+  const [graph,showGraph]=useState(false)
+  const [input,showInput]=useState(false)
+  const language=languages[p.program.language]
+  const stock=[...circuitStock,...signalStock]
+  const visibleStock=stock.filter(part=>(!group||part.group===group)&&(!support||part.level===support)&&
+    matchesPart(search,part.title+' '+part.id+' '+part.keywords))
   const entries=runner.log.filter(line=>filter==='all'||line.kind===filter)
   const visible=entries.map(line=>line.kind==='gpio'?line.us/1000+' ms  '+line.text:line.text)
   if(runner.error)visible.push(runner.error)
@@ -113,14 +195,16 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const esp=p.parts.find(a=>a.type===board)
   const item=selected?.kind==='part'?p.parts.find(a=>a.id===selected.id):undefined
   const wire=selected?.kind==='wire'?p.wires.find(w=>w.id===selected.id):undefined
+  const canRotate=!!item&&([plate,board].includes(item.type)||!!p.kind&&!p.insertions.some(([lead])=>lead.startsWith(item.id+'.')))
   const endpoints=p.parts.flatMap(a=>spec(a).pins.map(pin=>({id:a.id+'.'+pin.id,label:pin.label})))
+  const buttons=p.parts.filter(a=>a.type===virtualButton)
   const label=(id:string)=>endpoints.find(e=>e.id===id)?.label||id.split('.')[1]
   const links=[...p.wires.map(({from,to})=>[from,to]),...p.insertions]
   useEffect(()=>{
     if(loadError) return
     let active=true
     save('Đang lưu…')
-    table.put({id,design:p,updated:Date.now()}).then(()=>{if(active)save('Đã lưu')},()=>{if(active)save('Lỗi lưu · Hãy xuất tệp')})
+    table.put({id,design:p,thumbnail:thumbnail.current,updated:Date.now()}).then(()=>{if(active)save('Đã lưu')},()=>{if(active)save('Lỗi lưu · Hãy xuất tệp')})
     return ()=>{active=false}
   },[p,loadError,id])
   useEffect(()=>{
@@ -130,14 +214,12 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   },[menu,id])
   async function create(design:Lab) {
     try {
-      const key=uid()
-      await table.add({id:key,design:validate(design),updated:Date.now()})
-      navigate('/lab/'+key)
+      navigate('/lab/'+await storeProject(design))
     } catch(e){open(false);tell('Không tạo được bản lưu. '+String(e))}
   }
   useEffect(()=>{
     if(serial.current&&follow) serial.current.scrollTop=serial.current.scrollHeight
-  },[runner.log,runner.error,filter,follow,layout.bottom,mobile])
+  },[runner.log,runner.error,filter,follow,layout.bottom,mobile,graph,input])
   function replace(next:Lab) {
     runner.stop()
     runner.clear()
@@ -173,19 +255,28 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     back([...past,p]);forward(future.slice(1));replace(future[0])
   }
   function update(id:string,fields:Partial<Part>) {
-    edit(q=>Object.assign(q.parts.find(a=>a.id===id)!,fields))
+    const next=structuredClone(p)
+    Object.assign(next.parts.find(a=>a.id===id)!,fields)
+    const issue=fields.turn!==undefined&&placementIssue(next,id)
+    if(issue)tell(issue)
+    else commit(next)
+  }
+  function makePart(type:string,id:string,ohms?:number):Part {
+    return {id,type,version:1,turn:0,positionMm:[0,0,0],
+      ...(type===board?{power:'virtual-usb'}:{}),...(type==='resistor'?{ohms:ohms??330}:{})}
   }
   function add(type:string,at?:Point,ohms?:number) {
     if(type==='resistor'&&ohms===undefined){setOhm({at});return}
     if(type===board&&esp&&!at){select(esp.id);return}
-    const part:Part=type===board&&esp?esp:{
-      id:uid(),type,version:1,turn:0,positionMm:[0,0,0],
-      ...(type===board?{power:'virtual-usb'}:{}),...(type==='resistor'?{ohms}:{})
-    }
+    const part=type===board&&esp?esp:makePart(type,uid(),ohms)
     const n=p.parts.filter(a=>a.type===type).length
-    const fallback:Point=type===plate?[20+40*n,0,0]:type===board?[-45,0,0]:[-12,0,(type==='resistor'?1:-1)*(7+7*n)]
-    const next=place(p,part,at??fallback,!!at)
-    const issue=at&&placementIssue(next,part.id)
+    const fallback:Point=type===plate?[20+40*n,0,0]:type===board?[-45,0,0]:
+      type===virtualButton?[4+12*n,0,32]:[-12,0,(type==='resistor'?1:-1)*(7+7*n)]
+    let next=place(p,part,at??fallback,!!at)
+    if(!at)for(let i=1;i<=48&&placementIssue(next,part.id);i++){
+      next=place(p,part,[fallback[0]+(i%8)*16,0,fallback[2]+Math.ceil(i/8)*12],false)
+    }
+    const issue=placementIssue(next,part.id)
     if(issue){tell(issue);return}
     if(commit(next)){
       theory(type,part)
@@ -196,6 +287,49 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     const at=projector.current?.(x,y,type===board?2:5)
     if(at)add(type,at)
     else tell('Hãy thả linh kiện trong vùng bàn 3D.')
+  }
+  function preview(type:string,point?:{x:number,y:number}) {
+    const at=point&&projector.current?.(point.x,point.y,type===board?2:5)
+    if(!at){previewPlacement(undefined);setPlacementMessage('');return}
+    const part=type===board&&esp?esp:makePart(type,dragId.current)
+    const next=place(p,part,at)
+    const issue=placementIssue(next,part.id)
+    previewPlacement(issue?undefined:{design:next,id:part.id})
+    setPlacementMessage(issue??(next.insertions.some(([leg])=>leg.startsWith(part.id+'.'))?'Đã bắt dính vào lỗ trống':'Thả để đặt linh kiện'))
+  }
+  function shiftPart(part:Part,dx:number,dz:number) {
+    const [x,,z]=part.positionMm
+    const next=place(p,part,[x+dx,0,z+dz])
+    const issue=placementIssue(next,part.id)
+    if(issue)tell(issue)
+    else commit(next)
+  }
+  function addSignal(id:string) {
+    const bench=structuredClone(p.bench??blankBench())
+    if(Object.hasOwn(sensors,id)){
+      const sensor=id as Sensor
+      if(!bench.inputs.includes(sensor))bench.inputs.push(sensor)
+    }else if(Object.hasOwn(loads,id)&&!Object.hasOwn(bench.links,id)){
+      bench.links[id as Load]=''
+    }
+    if(commit({...p,bench}))benchMode(true)
+  }
+  function bend(index:number,point?:Point){
+    if(!wire)return
+    edit(q=>{
+      const w=q.wires.find(entry=>entry.id===wire.id)!
+      const points=w.bendsMm??=[]
+      if(point)points[index]=point
+      else points.splice(index,1)
+      if(!points.length)delete w.bendsMm
+    })
+  }
+  function addBend(){
+    if(!wire)return
+    const map=anchors(p)
+    const a=wire.bendsMm?.at(-1)??map.get(wire.from)!
+    const b=map.get(wire.to)!
+    bend(wire.bendsMm?.length??0,[Math.round((a[0]+b[0])/2),Math.min(80,Math.max(16,a[1]+2)),Math.round((a[2]+b[2])/2)])
   }
   function remove() {
     if(wire)edit(q=>q.wires=q.wires.filter(w=>w.id!==wire.id))
@@ -217,28 +351,14 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     const b=p.parts.find(x=>first.startsWith(x.id+'.'))!
     edit(q=>{
       const pair=[a,b]
-      if(pair.some(x=>x.type===plate)&&pair.some(x=>['led-red','resistor'].includes(x.type)))
+      if(!jumper&&pair.some(x=>x.type===plate)&&pair.some(x=>['led-red','resistor'].includes(x.type)))
         q.insertions.push(a.type===plate?[first,id]:[id,first])
       else q.wires.push({id:uid(),from:first,to:id,color})
     })
   }
-  function blank(car=false) {
-    const q=demo()
-    q.title='Dự án mới'
-    q.parts=[q.parts[0]]
-    q.insertions=[];q.wires=[];q.program.source=''
-    if(car){
-      q.title='Xe tự phanh'
-      q.program.source=carProgram
-      q.inputGpio=34
-    }
-    void create(q)
-  }
   async function load(input:File) {
     try {
-      if(input.size>512*1024)throw Error('Tệp vượt 512 KiB.')
-      const q=validate(JSON.parse(await input.text()))
-      await create(q)
+      await create(await readProject(input))
     }catch(e){open(false);tell('Không mở được tệp. '+String(e))}
   }
   function exportMonitor(){
@@ -267,7 +387,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     function key(e:KeyboardEvent) {
       if(ohm||world)return
       if(signals){if(e.key==='Escape')benchMode(false);return}
-      if(e.key==='Escape'){deselect();tell('');open(false)}
+      if(e.key==='Escape'){deselect();tell('');open(false);from('');useJumper(false)}
       if((e.target as HTMLElement).closest('input,select,textarea,[contenteditable]'))return
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
         e.preventDefault()
@@ -277,7 +397,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         e.preventDefault()
         remove()
       }
-      if(e.key.toLowerCase()==='r' && !e.ctrlKey&&!e.metaKey && item && [plate,board].includes(item.type))update(item.id,{turn:(item.turn+1)%4})
+      if(e.key.toLowerCase()==='r' && !e.ctrlKey&&!e.metaKey && item && canRotate)update(item.id,{turn:(item.turn+1)%4})
     }
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
@@ -286,13 +406,25 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     {busy?<><button className="run" onClick={runner.toggle}>{runner.mode==='running'?<><Pause/>Tạm dừng</>:<><Play/>Tiếp tục</>}</button>
       {runner.mode==='paused'&&<button title="Bước một sự kiện" onClick={runner.step}><StepForward/></button>}
       <button title="Dừng" onClick={runner.stop}><Square/>Dừng</button></>:
-      <button className="run" onClick={()=>{tell('');runner.run(p)}}><Play fill="currentColor"/>Chạy mô phỏng</button>}
+      <button className="run" onClick={()=>{if(!p.program.source.trim()){tell('Viết chương trình trước khi chạy mô phỏng.');return}tell('');runner.run(p)}}><Play fill="currentColor"/>Chạy mô phỏng</button>}
   </>
-  const message=runner.error||notice||state.notes.join(' ')
+  const message=runner.error||notice||(p.parts.length?state.notes.join(' '):'')
+  const programEditor=<div className="code"><h4><Code2/>{p.program.entry}<small><Cpu/>
+    <select aria-label="Ngôn ngữ" value={p.program.language} onChange={e=>{
+      const next=e.target.value as Language
+      const examples=languages[next]
+      edit(q=>switchLanguage(q,next,p.kind?'':p.inputGpio===34?examples.input:examples.blink))
+    }}>
+      <option value="micropython">MicroPython</option><option value="arduino">Arduino · GPIO cơ bản</option><option value="c">C · Tương thích dự án cũ</option>
+    </select></small>
+    {!world&&<button className="expandCode" title={codeOnly?'Hiện thông tin':'Mở rộng code'} onClick={()=>expand(!codeOnly)}><PanelBottom/></button>}</h4>
+    <Editor jump={jump} key={p.program.entry} entry={p.program.entry} source={p.program.source} change={text=>{if(text.length<=32768) edit(q=>q.program.source=text);else tell('Mã nguồn vượt 32.768 ký tự.')}}/>
+  </div>
   if(signals)return <Suspense fallback={<p>Đang mở bàn thử…</p>}><SignalBench design={p.bench??blankBench()}
     save={bench=>commit({...p,bench})} close={()=>benchMode(false)} saved={saved}/></Suspense>
   if(world)return <Suspense fallback={<p>Đang mở xưởng…</p>}><Workshop design={p} assembly={p.assembly??empty()} saved={saved}
-    save={assembly=>commit({...p,assembly})} close={()=>workshop(false)} undo={undo} redo={redo}/></Suspense>
+    save={assembly=>commit({...p,assembly})} close={()=>workshop(false)} projects={()=>navigate('/projects')}
+    editor={programEditor} undo={undo} redo={redo}/></Suspense>
   return <>
     {ohm&&<Ohms initial={ohm.item?.ohms??330} close={()=>setOhm(null)} apply={value=>{
       if(ohm.item)update(ohm.item.id,{ohms:value})
@@ -300,25 +432,16 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
       setOhm(null)
     }}/>}
     <header>
-      <div className="brand"><i><CircuitBoard size={25}/></i>IoTLab 3D</div>
+      <div className="brand"><i><CircuitBoard size={25}/></i>{isolated?'VM tách biệt':'IoTLab 3D'}</div>
       <div className="project">
         <button onClick={()=>open(!menu)}><strong>{p.title||'Chưa đặt tên'}</strong><ChevronDown/></button>
         {menu&&<div className="menu">
           <input aria-label="Tên dự án" maxLength={80} value={p.title} onChange={e=>set({...p,title:e.target.value})}/>
-          <button onClick={()=>blank()}><FilePlus2/>Dự án mới với ESP32</button>
-          <button onClick={()=>blank(true)}><Code2/>Mã xe tự phanh · Tự lắp</button>
-          <button onClick={()=>void create(demo())}><BookOpen/>Tạo bản mẫu LED</button>
-          <button onClick={()=>{
-            const q=demo()
-            q.title='LED theo tín hiệu ảo'
-            q.inputGpio=34
-            q.program.source=inputProgram
-            void create(q)
-          }}><Activity/>LED theo tín hiệu ảo</button>
+          <button onClick={()=>navigate('/projects')}><FilePlus2/>Dự án và dự án mẫu</button>
           <button onClick={()=>void create({...p,title:(p.title+' (bản sao)').slice(0,80)})}><Plus/>Nhân bản dự án</button>
           <button onClick={download}><Download/>Xuất dự án</button>
           <button onClick={()=>exportText('bom.csv','\ufeff'+inventory(p))}><Download/>Xuất linh kiện BOM</button>
-          <button onClick={()=>exportText(isC?'main.c':'main.py',p.program.source)}><Download/>Xuất mã nguồn {isC?'C':'MicroPython'}</button>
+          <button onClick={()=>exportText(p.program.entry,p.program.source)}><Download/>Xuất mã nguồn {language.name}</button>
           <button onClick={()=>file.current?.click()}><Upload/>Nhập dự án v2</button>
           <small>Chỉ chạy mã tin cậy. Tệp nhập tạo bản mới.</small>
           {!!others.length&&<h3>Dự án trên máy</h3>}
@@ -344,11 +467,26 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         <h2>Linh kiện<button title="Đóng thanh linh kiện" onClick={()=>toggle('left')}><PanelLeft/></button></h2>
         <button className="active" style={{width:'100%',marginBottom:10}} onClick={()=>{runner.stop();deselect();open(false);workshop(true)}}>Xưởng xe và drone</button>
         <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);benchMode(true)}}>Bàn thử tín hiệu</button>
-        <label className="search"><Search/><input value={search} onChange={e=>query(e.target.value)} placeholder="Tìm linh kiện…"/></label>
-        <div className="cards">{Object.entries(names).filter(([,v])=>normalize(v).includes(normalize(search))).map(([type,title])=>
-          <LibraryCard key={type} type={type} title={title} existingBoard={type===board&&!!esp}
-            info={()=>{theory(type);if(type==='resistor')setOhm({})}} add={()=>add(type)}
-            drag={()=>panel('Bàn 3D')} drop={(x,y)=>drop(type,x,y)}/>)}</div>
+        <label className="search"><Search/><input aria-label="Tìm linh kiện" value={search} onChange={e=>query(e.target.value)} placeholder="Tìm linh kiện…"/></label>
+        <div className="catalogFilters">
+          <select aria-label="Nhóm linh kiện" value={group} onChange={e=>setGroup(e.target.value)}>
+            <option value="">Mọi nhóm</option>
+            {[...new Set(stock.map(part=>part.group))].map(value=><option key={value}>{value}</option>)}
+          </select>
+          <select aria-label="Mức hỗ trợ" value={support} onChange={e=>setSupport(e.target.value as Support|'')}>
+            <option value="">Mọi mức hỗ trợ</option>
+            {Object.entries(supportLabels).map(([key,value])=><option key={key} value={key}>{value}</option>)}
+          </select>
+        </div>
+        <div className="cards">{visibleStock.map(({id:type,title,level})=>{
+          if(type==='jumper')return <button key={type} className="stockTool" aria-pressed={jumper} onClick={()=>{connections();from('');useJumper(!jumper)}}><Cable/><span>{title}<small className="supportLevel">{supportLabels[level]}</small></span></button>
+          if(type==='usb-power')return <button key={type} className="stockTool" onClick={()=>{connections();if(!esp)tell('Thêm ESP32 trước khi bật nguồn USB ảo.')}}><Power/><span>{title}<small className="supportLevel">{supportLabels[level]}</small></span></button>
+          if(!Object.hasOwn(names,type))return <button key={type} className="stockTool" onClick={()=>addSignal(type)}><Plus/><span>{title}<small className="supportLevel">{supportLabels[level]} · Bàn tín hiệu</small></span></button>
+          return <LibraryCard key={type} type={type} title={title} existingBoard={type===board&&!!esp} level={supportLabels[level]}
+            info={()=>{theory(type);if(type==='resistor')setOhm({})}} add={()=>add(type)} preview={point=>preview(type,point)}
+            drag={()=>{dragId.current=uid();panel('Bàn 3D')}} drop={(x,y)=>drop(type,x,y)}/>
+        })}</div>
+        {!visibleStock.length&&<p>Không tìm thấy linh kiện.</p>}
         <small className="dragHelp">Kéo vào bàn hoặc bấm + để thêm.</small>
         <h3>Trên bàn <small>{p.parts.length}</small></h3>
         {p.parts.map(a=><button key={a.id} className={'row '+(item?.id===a.id?'active':'')} onClick={()=>theory(a.type,a)}>
@@ -358,18 +496,49 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         {!layout.left&&<button className="reopen west" title="Mở lại linh kiện" onClick={()=>toggle('left')}><PanelLeft/></button>}
         {!layout.right&&<button className="reopen east" title="Mở lại kết nối và code" onClick={()=>toggle('right')}><PanelRight/></button>}
         {!layout.bottom&&<button className="reopen south" title="Mở lại Monitor" onClick={()=>toggle('bottom')}><Terminal/>Monitor</button>}
-        <Suspense fallback={<div>Đang tải bàn 3D…</div>}><Scene design={p} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} pin={connect}
+        <Suspense fallback={<div>Đang tải bàn 3D…</div>}><Scene thumbnail={url=>{
+            table.update(id,{thumbnail:url}).then(count=>{
+              if(count)thumbnail.current=url
+              tell(count?'Đã lưu ảnh thu nhỏ trong Dự án.':'Không tìm thấy bản lưu.')
+            },()=>tell('Không lưu được ảnh. Kiểm tra dung lượng trình duyệt.'))
+          }} design={p} selectedId={item?.id} placement={placement} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} buttons={runner.buttons} pin={connect}
           projector={projector} move={(next,id)=>{
             const issue=placementIssue(next,id)
             if(issue)tell(issue)
             else if(commit(next))select(id,true)
           }}/></Suspense>
+        {placementMessage?<div className="placementHint" role="status">{placementMessage}</div>:
+          !p.parts.length&&<div className="placementHint">Bàn trống · Kéo linh kiện từ kho hoặc dùng nút Thêm.</div>}
         {wire&&<div className="wireSelection">
           <Cable/><span>{wire.from} → {wire.to}</span>
+          <button disabled={(wire.bendsMm?.length??0)>=8} onClick={addBend}>+ Điểm uốn</button>
+          {wire.bendsMm?.map((point,i)=><div className="bend" key={i}>
+            <b>{i+1} · mm</b>{point.map((v,j)=><label key={j}>{'XYZ'[j]}
+              <input type="number" aria-label={'Điểm '+(i+1)+' '+'XYZ'[j]} min={j===1?6:-300} max={j===1?80:300}
+                step="any" key={v} defaultValue={v} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
+                onBlur={e=>{
+                  const input=e.currentTarget
+                  if(!input.checkValidity()||!input.value){input.value=String(v);return}
+                  if(input.valueAsNumber!==v){
+                    const next:Point=[...point]
+                    next[j]=input.valueAsNumber
+                    bend(i,next)
+                  }
+                }}/>
+            </label>)}<button title={'Xóa điểm '+(i+1)} onClick={()=>bend(i)}><Trash2/></button>
+          </div>)}
           <button className="danger" title="Xóa dây (Delete)" onClick={remove}><Trash2/>Xóa</button>
         </div>}
         <div className="readout"><Activity/>{({idle:'Sẵn sàng',running:'Đang chạy',paused:'Tạm dừng',done:'Hoàn tất',error:'Lỗi'})[runner.mode]}<span>{(runner.frame?.us||0)/1000} ms</span>
           {state.lights.map(l=><b key={l.id}><i className={l.ma?'on':''}/>{l.id} {l.ma?'sáng':'tắt'} · {l.ma.toFixed(2)} mA</b>)}</div>
+        {!!buttons.length&&<div className="virtualButtons">
+          {buttons.map((button,index)=>{
+            const pressed=!!(runner.buttons&(1<<index))
+            return <button key={button.id} disabled={!busy} aria-pressed={pressed} onClick={()=>runner.setButtons(runner.buttons^(1<<index))}>
+              {pressed?'Nhả nút':'Nhấn nút'} {button.id}
+            </button>
+          })}
+        </div>}
       </section>
       <aside className="right">
         <div className="tabs">
@@ -382,7 +551,11 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         {learn?<>{item&&item.type===learn&&(
         <div className="properties">
           <small>{item.id}</small>
-          {[board,plate].includes(item.type)&&<button onClick={()=>update(item.id,{turn:(item.turn+1)%4})}><RotateCw/>Xoay 90°</button>}
+          {p.kind&&<div className="positionControls" aria-label="Di chuyển linh kiện">
+            <button title="Dịch trái" onClick={()=>shiftPart(item,-5,0)}>←</button><button title="Dịch lên" onClick={()=>shiftPart(item,0,-5)}>↑</button>
+            <button title="Dịch xuống" onClick={()=>shiftPart(item,0,5)}>↓</button><button title="Dịch phải" onClick={()=>shiftPart(item,5,0)}>→</button>
+          </div>}
+          {canRotate&&<button onClick={()=>update(item.id,{turn:(item.turn+1)%4})}><RotateCw/>Xoay 90°</button>}
           {item.type==='resistor'&&<button className="active" onClick={()=>setOhm({item})}>Đổi Ω</button>}
           {item.type==='led-red'&&<button onClick={()=>edit(q=>{
             const swap=(s:string)=>s===item.id+'.A'?item.id+'.K':s===item.id+'.K'?item.id+'.A':s
@@ -395,10 +568,11 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         )}
           <Theory type={learn} ohms={item?.ohms} close={connections}/>
         </>:guide?<article>
-          <h2>Đèn LED nhấp nháy</h2><p>Để tự lắp, tạo dự án mới trong menu tên dự án. Thêm breadboard, điện trở 330 Ω và LED đỏ.</p>
+          <h2>Đèn LED nhấp nháy</h2><p>Thêm ESP32, breadboard, điện trở 330 Ω và LED đỏ vào bàn.</p>
           <ol><li>Chọn IO25 (J2-9) rồi A3 trên bảng.</li><li>Cắm chân 1 và 2 của điện trở vào B3 và B7.</li><li>Cắm A của LED vào D7, K vào D8.</li><li>Nối GND (J2-14) với A8.</li></ol>
-          <button className="check" onClick={()=>edit(q=>q.program.source=isC?blinkC:python)}>Dùng code mẫu LED</button>
-          {isC&&<p>C dùng <code>int main(void)</code> và thư viện mô phỏng <code>iotlab.h</code>. Dùng gpio_set_direction, gpio_set_level, gpio_get_level và delay_ms. In bằng printf. Chưa hỗ trợ Arduino C++ hoặc ESP-IDF đầy đủ.</p>}
+          <button className="check" onClick={()=>edit(q=>q.program.source=language.blink)}>Dùng code mẫu LED</button>
+          {p.program.language==='arduino'&&<p>Viết <code>setup()</code> và <code>loop()</code>. Mô phỏng hỗ trợ GPIO số, <code>delay()</code> và Serial cơ bản. Chưa hỗ trợ thư viện Arduino hoặc nạp bo.</p>}
+          {p.program.language==='c'&&<p>C dùng <code>int main(void)</code> và thư viện mô phỏng <code>iotlab.h</code>. In ra Monitor bằng <code>printf()</code>.</p>}
           <p>Chạy mô phỏng. Đổi cả hai lần chờ từ 500 thành 100 ms rồi chạy lại. Thử rút GND và xem Serial.</p>
           <small>Chỉ mô phỏng nhánh GPIO → điện trở → LED → GND với 3,3 V và LED 2 V lý tưởng. Chỉ chạy mã tin cậy.</small>
         </article>:<>
@@ -418,10 +592,10 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
               <button disabled={!busy} onClick={()=>runner.signal(1-runner.level)} aria-pressed={!!runner.level}>
                 <Activity/>Mức {runner.level} → Đặt mức {1-runner.level}
               </button>
-              <small>Chạy rồi đổi mức. Đọc lại bằng {isC?'gpio_get_level()':'Pin.value()'} ở vòng tiếp theo.</small>
+              <small>Chạy rồi đổi mức. Đọc lại bằng {language.read} ở vòng tiếp theo.</small>
             </>}
           </details></>:<button className="check" onClick={()=>add(board)}><Plus/>Thêm ESP32</button>}
-          <h3>Nối chân</h3>
+          <h3>{jumper?'Nối dây jumper':'Nối chân'}</h3>
           <select aria-label="Chọn chân" value="" onChange={e=>connect(e.target.value)}>
             <option disabled value="">{start?'Chọn chân thứ hai':'Chọn chân đầu tiên'}</option>
             {p.parts.map(a=><optgroup key={a.id} label={names[a.type]+' · '+a.id}>{endpoints.filter(e=>e.id.startsWith(a.id+'.')).map(e=>
@@ -442,51 +616,56 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         </>}
         </div>
       </aside>
-        <div className="code"><h4><Code2/>{p.program.entry}<small><Cpu/>
-          <select aria-label="Ngôn ngữ" value={p.program.language} onChange={e=>{
-            const next=e.target.value as Language
-            const input=p.inputGpio===34
-            edit(q=>switchLanguage(q,next,next==='c'?(input?inputC:blinkC):(input?inputProgram:python)))
-          }}>
-            <option value="micropython">MicroPython</option><option value="c">C · WASM</option>
-          </select></small><button className="expandCode" title={codeOnly?'Hiện thông tin':'Mở rộng code'} onClick={()=>expand(!codeOnly)}><PanelBottom/></button></h4>
-          <Editor key={p.program.entry} isC={isC} source={p.program.source} change={text=>{if(text.length<=32768) edit(q=>q.program.source=text);else tell('Mã nguồn vượt 32.768 ký tự.')}}/></div>
+      {programEditor}
       <section className="bottom">
         <div role="separator" aria-label="Chiều cao Monitor" aria-orientation="horizontal" tabIndex={0} className="resize"
           onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
           onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))resize(window.innerHeight-e.clientY)}}
           onKeyDown={e=>{if(['ArrowUp','ArrowDown'].includes(e.key))resize(e.currentTarget.parentElement!.clientHeight+(e.key==='ArrowUp'?25:-25))}}/>
         <div className="serial"><h4><Terminal/>Monitor
+          <button aria-pressed={graph} title="Đồ thị GPIO" onClick={()=>showGraph(!graph)}><Activity/>Đồ thị</button>
+          <button aria-pressed={input} title="Nhập Serial" onClick={()=>showInput(!input)}>Serial</button>
+          <select aria-label="Tốc độ mô phỏng" value={runner.speed} onChange={e=>runner.rate(Number(e.target.value))}>
+            {[.5,1,2,4].map(n=><option key={n} value={n}>{n}×</option>)}
+          </select>
           <select aria-label="Lọc Monitor" value={filter} onChange={e=>filterBy(e.target.value)}>
             <option value="all">Tất cả</option><option value="output">Output</option><option value="gpio">GPIO</option>
           </select>
           <button title="Tự cuộn Monitor" aria-pressed={follow} className={follow?'active':''} onClick={()=>autoScroll(!follow)}><ArrowDownToLine/></button>
           <button title="Tải Monitor CSV" disabled={!entries.length} onClick={exportMonitor}><Download/></button>
           <button title="Xóa log" onClick={runner.clear}><Trash2/></button></h4>
-          <pre ref={serial} aria-label="Monitor">{visible.join('\n')||(filter==='gpio'?'Chờ tín hiệu GPIO…':'Chờ dữ liệu từ '+(isC?'printf()':'print()')+'…')}</pre></div>
+          {graph?<Waveform log={runner.log} us={runner.frame?.us??0}/>:
+            <pre ref={serial} aria-label="Monitor">{visible.join('\n')||(filter==='gpio'?'Chờ tín hiệu GPIO…':'Chờ dữ liệu từ '+language.print+'…')}</pre>}
+          {input&&<SerialInput key={p.program.entry} enabled={busy} send={runner.send}/>}
+        </div>
       </section>
-      {message&&<div className="notice" role="status">{message}{notice&&!runner.error&&<button title="Đóng" onClick={()=>tell('')}><X/></button>}</div>}
+      {message&&<div className="notice" role="status">{errorLine&&<button className="jump" onClick={()=>{
+        reveal();panel('Code');requestAnimationFrame(()=>jump.current?.(errorLine))
+      }}>Đến dòng {errorLine}</button>}{message}{notice&&!runner.error&&<button title="Đóng" onClick={()=>tell('')}><X/></button>}</div>}
     </main>
   </>
 }
 
 function ProjectRoute() {
   const {id='local'}=useParams()
-  const [record,ready]=useState<{id:string,p:Lab,error:string}>()
+  const [record,ready]=useState<{id:string,p:Lab,error:string,cover?:string}>()
   useEffect(()=>{
     let active=true
     table.get(id).then(row=>{
-      if(!row&&id!=='local') throw Error('Thiếu bản lưu')
-      if(active)ready({id,p:row?validate(row.design):demo(),error:''})
+      if(!row) throw Error('Thiếu bản lưu')
+      if(active)ready({id,cover:row.thumbnail,p:validate(row.design),error:''})
     }).catch(()=>{
-      if(active)ready({id,p:demo(),error:'Không đọc được bản lưu · Đang xem mẫu, chưa lưu'})
+      if(active)ready({id,p:blankProject('circuit',''),error:'Không đọc được bản lưu.'})
     })
     return ()=>{active=false}
   },[id])
   if(!record||id!==record.id)return <p>Đang mở dự án…</p>
-  return <LabPage key={id} initial={record.p} loadError={record.error} id={id}/>
+  if(record.error)return <div role="alert">{record.error} <Link to="/projects">Về Dự án</Link></div>
+  return <LabPage cover={record.cover} key={id} initial={record.p} loadError={record.error} id={id}/>
 }
 createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes>
+  <Route path="/" element={<ProjectsRoute/>}/>
+  <Route path="/projects" element={<ProjectsRoute/>}/>
   <Route path="/lab/:id" element={<ProjectRoute/>}/>
-  <Route path="*" element={<Navigate to="/lab/local" replace/>}/>
+  <Route path="*" element={<Navigate to="/projects" replace/>}/>
 </Routes></BrowserRouter>)

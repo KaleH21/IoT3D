@@ -9,6 +9,7 @@ async function drag(p:Page,x:number,y:number,toX:number,toY:number){
 }
 test.beforeEach(async({page})=>{
   await page.goto('/')
+  await page.getByText('Đèn LED nhấp nháy',{exact:true}).click()
   await expect(page.locator('canvas')).toBeVisible()
   await page.getByText('Từ trên',{exact:true}).click()
   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))

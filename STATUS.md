@@ -19,6 +19,26 @@
 
 ## Lịch sử phiên
 
+### 23/12/2026 · Plan 02, runtime và Monitor
+
+[Thử đồ thị, đổi tốc độ, nhập Serial và nhảy tới dòng lỗi](docs/c-monitor.md). [Kết quả M03](docs/evidence/M03.md) gồm bảng tương thích compiler, 44/44 kiểm thử Node, 32/32 E2E preview, Blink trên dev và HTTPS cục bộ. M03 tiếp tục doing. Bước tiếp theo là đo riêng định mức biên dịch, giới hạn bộ nhớ và cô lập origin trước khi cho phép mã cộng đồng. M08 chưa kiểm chứng firmware thật.
+
+### 23/12/2026 · M01 P1 hiệu năng bàn 3D
+
+[Kế hoạch 01](plan/01-workbench.md) · [Kết quả đo và lệnh chạy lại](docs/evidence/M01.md). Đã gộp chi tiết PCB, lưu bản đồ bóng và tách cập nhật Monitor khỏi bàn. Trên GT 1030, Blink giảm từ 122 xuống 46 lệnh vẽ, p95 vẫn khoảng 17 ms. Đã kiểm tra ảnh thu nhỏ, 20 lượt đóng mở, phục hồi WebGL và lỗi ghi. Dùng preview khi đo bộ nhớ vì React Fast Refresh giữ DOM cũ ở bản dev. M01 tiếp tục doing. Tiếp theo đo lại hai cảnh và Blink chạy mã trên Iris Xe, thử chạm thật và hoàn tất các mục P0 còn mở.
+
+### 23/12/2026 · Đổi cổng phát triển
+
+`pnpm dev` chạy tại [localhost:5180](http://localhost:5180). Đã thử chuyển tiếp `/api` đến 127.0.0.1:5181 bằng máy chủ tạm. Khi triển khai [apps/api](apps/api/README.md), cần kiểm tra lại với backend thật. Node 24.19.0 chạy `npm run check` đạt 42/42, lint, typecheck và build đạt. Chrome qua preview đạt 27/27.
+
+### 23/12/2026 · Xưởng thực hành từ dự án trống
+
+Trang **Dự án** mở đầu cho ba môi trường trống và giữ mẫu riêng. Kho tìm theo tên và mã, lọc nhóm và mức hỗ trợ. Bàn điện có xem trước bắt dính và bài nút nhấn ảo điều khiển LED. Xưởng xe và drone cho kéo vào khớp, xác nhận từng đầu dây và sửa mã ESP32. [Cách thử](docs/workshop.md) · [M01](docs/evidence/M01.md) · [M02](docs/evidence/M02.md) · [M04](docs/evidence/M04.md) · [M06](docs/evidence/M06.md).
+
+### 23/12/2026 · Sketch Arduino cho GPIO số
+
+Thêm **Arduino · GPIO cơ bản** trên cùng bàn thực hành. Hai sketch mẫu dùng `setup()`, `loop()`, GPIO và Serial. Xuất được `main.ino`, giữ riêng mã MicroPython và C trong dự án. [Cách thử](docs/c-monitor.md) · [Bằng chứng M03](docs/evidence/M03.md) · [Phạm vi firmware M08](docs/evidence/M08.md).
+
 ### 22/12/2026 · Xưởng tự lắp và bàn tín hiệu
 
 [Xe và drone](docs/evidence/M06.md) khởi tạo trống, điều khiển trực tiếp, có mã xe tự phanh. Đã thêm [bàn tín hiệu](docs/evidence/M04.md), [nhà kính](docs/evidence/M05.md), [BOM](docs/evidence/M07.md) và [xuất mã](docs/evidence/M08.md). Các mốc này mới triển khai từng phần.

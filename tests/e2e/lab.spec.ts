@@ -2,7 +2,7 @@ import {test,expect,type Page} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import cases from '../fixtures/acceptance.json' with {type:'json'}
 
-const source=readFileSync('examples/blink/main.py','utf8')
+const source=readFileSync('examples/blink/main.py','utf8').replaceAll('\r\n','\n')
 async function code(page:Page, text:string) {
   await page.locator('.cm-content').click()
   await page.keyboard.press('Control+a')
@@ -13,6 +13,7 @@ async function run(page:Page) {
 }
 test.beforeEach(async({page})=>{
   await page.goto('/')
+  await page.getByText('Đèn LED nhấp nháy',{exact:true}).click()
   await expect(page.locator('.cm-content')).toBeVisible()
 })
 test('Thu gọn ba vùng, khôi phục bố cục, lý thuyết và màn hình nhỏ',async({page})=>{
@@ -92,7 +93,7 @@ test('C chạy qua mạch LED, lọc Monitor, giữ hai bản code và báo lỗ
   await expect(page.locator('.readout')).toContainText('Sẵn sàng')
 })
 test('C đọc GPIO34, ghi GPIO25 và báo khi dùng chân chỉ nhập làm đầu ra',async({page})=>{
-  await page.locator('.project>button').click()
+  await page.goto('/projects')
   await page.getByText('LED theo tín hiệu ảo').click()
   await expect(page.locator('.probe button')).toBeVisible()
   await page.getByLabel('Ngôn ngữ').selectOption('c')
@@ -105,8 +106,60 @@ test('C đọc GPIO34, ghi GPIO25 và báo khi dùng chân chỉ nhập làm đ�
   await run(page)
   await expect(page.locator('pre')).toContainText('chỉ nhận đầu vào')
 })
-test('Phản hồi tín hiệu đầu vào khi đang chạy và đặt lại khi khởi động',async({page})=>{
+test('Arduino chạy sketch trên mạch LED, lưu và xuất main.ino',async({page},info)=>{
+  const lang=page.getByLabel('Ngôn ngữ')
+  const monitor=page.getByLabel('Monitor',{exact:true})
+  await lang.selectOption('arduino')
+  const editor=page.getByLabel('main.ino',{exact:true})
+  const sample=readFileSync('examples/blink/main.ino','utf8').replaceAll('\r\n','\n')
+  const sketch=sample.replace('delay(500)','delay(2 * 50)')
+  await expect(editor).toContainText('void setup()')
+  await code(page,sketch)
+  await run(page)
+  await expect(monitor).toContainText('0 ms GPIO25 → 1 d1 ON')
+  await expect(monitor).toContainText('100 ms GPIO25 → 0 d1 OFF')
+  await expect(monitor).toContainText('GPIO25 = 1')
+  await expect(monitor).toContainText('600 ms GPIO25 → 1 d1 ON')
+  await info.attach('arduino-led',{body:await monitor.innerText(),contentType:'text/plain'})
+  await page.getByTitle('Rút u1.J2-14 → b1.A8').click()
+  await run(page)
+  await expect(monitor).toContainText('0 ms GPIO25 → 1 d1 OFF')
+  await page.getByTitle('Hoàn tác').click()
+  await lang.selectOption('micropython')
+  await expect(page.getByLabel('main.py',{exact:true})).toContainText('from machine import Pin')
+  await lang.selectOption('arduino')
+  await expect(editor).toContainText('delay(2 * 50)')
+  await expect(page.locator('.saved')).toHaveText('Đã lưu')
+  await page.reload()
+  await expect(editor).toContainText('delay(2 * 50)')
   await page.locator('.project>button').click()
+  const downloading=page.waitForEvent('download')
+  await page.getByRole('button',{name:'Xuất mã nguồn Arduino'}).click()
+  const file=await downloading
+  expect(file.suggestedFilename()).toBe('main.ino')
+  expect(readFileSync(await file.path(),'utf8')).toBe(sketch)
+})
+
+test('Arduino đọc GPIO34, in Serial và báo lỗi sketch',async({page})=>{
+  await page.goto('/projects')
+  await page.getByText('LED theo tín hiệu ảo').click()
+  await expect(page.locator('.probe button')).toBeVisible()
+  await page.getByLabel('Ngôn ngữ').selectOption('arduino')
+  const monitor=page.getByLabel('Monitor',{exact:true})
+  await run(page)
+  await expect(monitor).toContainText('IN: 0')
+  await page.locator('.probe button').click()
+  await expect(monitor).toContainText('IN: 1')
+  await expect(page.locator('.readout')).toContainText('d1 sáng')
+  await code(page,'void setup(){pinMode(34, OUTPUT);}\nvoid loop(){delay(100);}')
+  await run(page)
+  await expect(monitor).toContainText('chỉ nhận đầu vào')
+  await code(page,'void setup(){}\nvoid loop(){ int a = ; }')
+  await run(page)
+  await expect(page.locator('.readout')).toContainText('Lỗi')
+})
+test('Phản hồi tín hiệu đầu vào khi đang chạy và đặt lại khi khởi động',async({page})=>{
+  await page.goto('/projects')
   await page.getByText('LED theo tín hiệu ảo').click()
   const button=page.locator('.probe button')
   await expect(button).toBeVisible()
@@ -160,6 +213,69 @@ test('Các cạnh của LED theo đồng hồ ảo, tạm dừng và từng bư�
     await page.waitForTimeout(550)
     await expect(page.locator('.readout span')).toHaveText(time)
     await page.getByTitle('Bước một sự kiện').click()
+    await page.getByTitle('Dừng',{exact:true}).click()
+  }
+})
+test('C ánh xạ lỗi sau include, chọn đúng dòng và giới hạn đầu ra',async({page})=>{
+  await page.getByLabel('Ngôn ngữ').selectOption('c')
+  await code(page,'#include <stdio.h>\nint main(void){\nint a = ;\nreturn 0;\n}')
+  await run(page)
+  await page.getByRole('button',{name:'Đến dòng 3'}).click()
+  await expect.poll(()=>page.evaluate(()=>window.getSelection()?.toString())).toBe('int a = ;')
+  await code(page,'#include <stdio.h>\nint main(void){int i; for(i=0;i<70000;i++)putchar(65);return 0;}')
+  await run(page)
+  await expect(page.getByRole('status')).toContainText('64 KiB')
+  await code(page,'#include <stdio.h>\nint main(void){printf("done");return 0;}')
+  await run(page)
+  await expect(page.locator('pre')).toHaveText('done')
+})
+
+test('Serial nhận byte theo thứ tự, tạm dừng và kết thúc CRLF',async({page})=>{
+  await page.getByTitle('Nhập Serial').click()
+  const input=page.getByLabel('Dữ liệu Serial')
+  await expect(input).toBeDisabled()
+  for(const lang of ['micropython','arduino','c']){
+    await page.getByLabel('Ngôn ngữ').selectOption(lang)
+    await code(page,lang==='micropython'?
+      'from machine import Serial\nfrom time import sleep_ms\nwhile True:\n    if Serial.available():\n        print(Serial.read())\n    sleep_ms(30)':lang==='arduino'?
+      'void setup(){Serial.begin(9600);}\nvoid loop(){if(Serial.available())Serial.println(Serial.read()); delay(30);}':
+      '#include <stdio.h>\n#include "iotlab.h"\nint main(void){while(1){if(serial_available())printf("%d\\n",serial_read());delay_ms(30);}return 0;}')
+    await run(page)
+    await expect(page.locator('.readout span')).not.toHaveText('0 ms')
+    await page.locator('.run').click()
+    await page.getByLabel('Kết thúc dòng').selectOption('CRLF')
+    await input.fill('đ')
+    await page.getByRole('button',{name:'Gửi',exact:true}).click()
+    await expect(page.locator('pre')).not.toContainText('196')
+    await page.locator('.run').click()
+    await expect(page.locator('pre')).toHaveText('196 145 13 10')
+    await page.getByTitle('Dừng',{exact:true}).click()
+  }
+})
+
+test('Đồ thị GPIO C giữ đúng cạnh theo thời gian ảo ở tốc độ 4×',async({page},info)=>{
+  await page.getByLabel('Ngôn ngữ').selectOption('c')
+  await page.getByLabel('Tốc độ mô phỏng').selectOption('4')
+  for(const [high,low] of [[500,500],[100,100],[100,500]]){
+    await code(page,'#include "iotlab.h"\nint main(void){\n gpio_set_direction(25,2);\n while(1){\n  gpio_set_level(25,1); delay_ms('+high+');\n  gpio_set_level(25,0); delay_ms('+low+');\n }\n return 0;\n}')
+    await run(page)
+    await expect(page.locator('pre')).toContainText(high+' ms GPIO25 → 0 d1 OFF')
+    await expect(page.locator('pre')).toContainText((high+low)+' ms GPIO25 → 1 d1 ON')
+    await page.locator('.run').click()
+    await page.getByTitle('Đồ thị GPIO').click()
+    const path=await page.locator('.track path').getAttribute('d')
+    const cycle=path?.match(/H0V5 H([\d.]+)V35 H([\d.]+)V5/)
+    expect(cycle).toBeTruthy()
+    expect(Number(cycle![1])/Number(cycle![2])).toBeCloseTo(high/(high+low),5)
+    if(high!==low){
+      await page.screenshot({path:info.outputPath('runtime.png')})
+      await page.setViewportSize({width:390,height:844})
+      await page.locator('nav').getByText('Code').click()
+      await expect(page.locator('.track')).toBeVisible()
+      await page.screenshot({path:info.outputPath('runtime-mobile.png')})
+      await page.setViewportSize({width:1366,height:768})
+    }
+    await page.getByTitle('Đồ thị GPIO').click()
     await page.getByTitle('Dừng',{exact:true}).click()
   }
 })
@@ -233,10 +349,13 @@ test('20 lần dừng và khởi động không lẫn log',async({page})=>{
 
 test('Tự lắp từ dự án mới, xuất, nhập vào trình duyệt sạch và giữ mạch khi nhập lỗi',async({page,browser})=>{
   const menu=page.locator('.project>button')
-  await menu.click()
-  await page.getByText('Dự án mới với ESP32').click()
+  await page.goto('/projects')
+  await page.getByRole('button',{name:'Tạo dự án',exact:true}).click()
+  await page.getByLabel('Tên dự án').fill('Dự án mới')
+  await page.getByRole('button',{name:'Mở bàn trống'}).click()
   await expect(menu).toHaveText('Dự án mới')
-  for(const title of ['Breadboard','Điện trở','LED đỏ']){
+  await expect(page.locator('.row')).toHaveCount(0)
+  for(const title of ['ESP32','Breadboard','Điện trở','LED đỏ']){
     await page.getByTitle('Thêm '+title).click()
     if(title==='Điện trở')await page.getByRole('button',{name:'Áp dụng'}).click()
   }

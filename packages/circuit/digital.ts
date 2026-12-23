@@ -1,5 +1,5 @@
 import { buildConnectivity } from './connectivity.ts'
-import { board, catalog, spec, type Lab } from '../model/lab.ts'
+import { board, catalog, spec, virtualButton, type Lab } from '../model/lab.ts'
 
 export type Snapshot = {
   lights: { id: string, ma: number, gpio?: number }[]
@@ -13,7 +13,7 @@ export function circuit(p: Lab) {
   if(!esp){
     const message='Thêm ESP32 để chạy chương trình.'
     const missing=():never=>{throw Error(message)}
-    return {errors:[message],read:missing,drive:missing,setInput:missing,
+    return {errors:[message],read:missing,drive:missing,setInput:missing,setButtons:missing,
       snapshot:():Snapshot=>({levels:{},lights:[],notes:[message]})}
   }
   const pins = spec(esp).pins.map(pin => ({...pin,key: esp.id+'.'+pin.id}))
@@ -22,12 +22,19 @@ export function circuit(p: Lab) {
   const ground = rails.find(pin => pin.role === 'ground')!.key
   const resistors = p.parts.filter(x => x.type === 'resistor')
   const leds = p.parts.filter(x => x.type === 'led-red')
+  const buttons=p.parts.filter(x=>x.type===virtualButton).map(({id},index)=>({
+    id,index,output:id+'.OUT',grounded:connected(id+'.GND',ground)
+  }))
+  const drivenButtons=buttons.filter(button=>button.grounded)
   const errors: string[] = []
   if (esp.power !== 'virtual-usb') errors.push('Nguồn USB ảo đang tắt. Hãy bật nguồn trước khi chạy.')
   for (const pair of conflicts) errors.push('Chập nguồn giữa '+pair.join(' và ')+'. Rút dây xung đột.')
   for (const pin of io) {
     if (rails.some(r => r.label === '5V' && connected(pin.key,r.key)))
       errors.push(pin.key+' đang nối thẳng với 5V. Hãy rút dây.')
+  }
+  for(const button of drivenButtons){
+    if(rails.some(rail=>connected(button.output,rail.key)))errors.push(button.id+'.OUT đang nối thẳng với đường nguồn. Nối OUT vào GPIO đầu vào.')
   }
 
   // Only isolated GPIO → R → LED → GND branches are modeled.
@@ -60,6 +67,8 @@ export function circuit(p: Lab) {
   const outputs = new Map<number,number>()
   const probe = io.find(pin=>pin.gpio===p.inputGpio)
   let input = 0
+  let pressedButtons = 0
+  function setButtons(mask:number) { pressedButtons=mask }
   if(probe && rails.some(r=>connected(probe.key,r.key)))
     errors.push('Nguồn tín hiệu ảo đang nối với đường nguồn tại '+probe.key+'. Hãy ngắt một trong hai.')
   function setInput(level:number) {
@@ -76,6 +85,9 @@ export function circuit(p: Lab) {
     const drivers = io.filter(q => outputs.has(q.gpio!) && connected(pin.key,q.key))
     const levels = new Set(drivers.map(d => outputs.get(d.gpio!)!))
     if(probe && connected(pin.key,probe.key)) levels.add(input)
+    for(const button of drivenButtons){
+      if(connected(pin.key,button.output))levels.add((pressedButtons>>>button.index)&1)
+    }
     for (const rail of rails) if (connected(pin.key,rail.key)) levels.add(rail.role === 'ground' ? 0 : 1)
     if (levels.size > 1) throw Error('Xung đột mức tại '+pin.key+'. Kiểm tra dây nguồn và GPIO.')
     if (!levels.size) throw Error('GPIO'+n+' đang thả nổi.')
@@ -87,6 +99,8 @@ export function circuit(p: Lab) {
     if (value === null) { outputs.delete(n); return }
     if (pin.role !== 'io') throw Error('GPIO'+n+' chỉ nhận đầu vào.')
     if (probe && connected(pin.key,probe.key)) throw Error('GPIO'+n+' đã có nguồn tín hiệu ảo. Hãy dùng Pin.IN.')
+    if (drivenButtons.some(button=>connected(pin.key,button.output)))
+      throw Error('GPIO'+n+' đang nhận tín hiệu từ nút nhấn ảo. Hãy cấu hình đầu vào.')
     if (value !== 0 && value !== 1) throw Error('Cần mức 0 hoặc 1.')
     const before = outputs.get(n)
     outputs.set(n,value)
@@ -98,6 +112,9 @@ export function circuit(p: Lab) {
   }
   function snapshot(): Snapshot {
     const notes = [...errors]
+    for(const button of buttons){
+      if(!button.grounded)notes.push(button.id+'.GND chưa nối về GND của ESP32.')
+    }
     const lights = branches.map(({id,notes: issues,gpio,ohms}) => {
       notes.push(...issues)
       if (gpio !== undefined && !outputs.has(gpio) && outputs.size && !issues.length)
@@ -107,5 +124,5 @@ export function circuit(p: Lab) {
     })
     return {lights,notes,levels:Object.fromEntries(outputs)}
   }
-  return { errors, drive, read, snapshot, setInput }
+  return { errors, drive, read, snapshot, setInput, setButtons }
 }

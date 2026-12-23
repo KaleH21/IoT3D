@@ -7,19 +7,21 @@ test('Tự lắp xe và drone, thử chạy và khôi phục',async({page})=>{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
   await page.goto('/')
-  await page.locator('.project>button').click()
-  await click('Mã xe tự phanh · Tự lắp')
-  await expect(page.locator('.project>button')).toHaveText('Xe tự phanh')
-  await click('Xưởng xe và drone')
+  await page.getByText('Mã xe tự phanh · Tự lắp',{exact:true}).click()
   const launch=page.getByRole('button',{name:'Chạy thử'})
   for(const v of ['car','drone'] as const){
     if(v==='drone')await click('Drone 4 cánh')
     await expect(launch).toBeDisabled()
     await expect(page.locator('.stock [aria-pressed=true]')).toHaveCount(0)
-    for(const s of kits[v])await page.locator('#slot-'+s.id).click()
+    for(const s of kits[v]){
+      await page.locator('#slot-'+s.id).click()
+      if(s.kind==='cable'){
+        for(const id of s.needs)await page.locator('.robotWire').getByRole('button',{name:kits[v].find(slot=>slot.id===id)!.name,exact:true}).click()
+      }
+    }
     await expect(launch).toBeEnabled()
     if(v==='car'){
-      await click('Động cơ DC trái')
+      await page.locator('#slot-motor0').click()
       await expect(launch).toBeDisabled()
       await expect(page.locator('#slot-wheel0')).toBeDisabled()
       await click('Hoàn tác')
@@ -55,7 +57,6 @@ test('Tự lắp xe và drone, thử chạy và khôi phục',async({page})=>{
   }
   await expect(page.getByText('Đã lưu',{exact:true})).toBeVisible()
   await page.reload()
-  await click('Xưởng xe và drone')
   await expect(launch).toBeEnabled()
   await click('Drone 4 cánh')
   await expect(launch).toBeEnabled()
