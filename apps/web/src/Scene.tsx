@@ -4,12 +4,12 @@ import {moduleFor} from '../../../packages/catalog/training'
 import type {Instruments} from '../../../packages/learning-engine/devices'
 import {wirePath,wireSegments} from './wirePath'
 import {Calibration,Probe,type Reading} from './Calibration'
-import {Camera,Scan,ScanSearch,ScanLine} from 'lucide-react'
+import {Camera,Scan,ScanSearch,ScanLine,EyeOff} from 'lucide-react'
 import {place,center} from '../../../packages/assembly-engine/place'
-import {boardInfo,pinInfo,type Detail} from '../../../packages/scene-3d/inspect'
+import {boardInfo,pinInfo,pinAliases,connectionsAt,type Detail} from '../../../packages/scene-3d/inspect'
 import {buildConnectivity} from '../../../packages/circuit/connectivity'
 import {catalog} from '../../../packages/model/lab'
-import { memo,useLayoutEffect,useEffect, useMemo, useRef, useState } from 'react'
+import { createContext,useContext,memo,useLayoutEffect,useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -160,7 +160,7 @@ function LogicButton({part,pressed,lod}:{part:Part,pressed:boolean,lod:DetailLev
 }
 function Wire({id,a,b,color,selected,pick,bends,lod}:{lod:DetailLevel,id:string,bends?:Point[],a:Point,b:Point,color:string,selected:boolean,pick?:(e:ThreeEvent<PointerEvent>)=>void}) {
   const path=useMemo(()=>wirePath(a,b,bends),[a,b,bends])
-  return <group userData={{target:id}} onPointerDown={pick}>
+  return <group userData={{target:id,wire:true}} onPointerDown={pick}>
     {pick&&<mesh>
       <tubeGeometry args={[path,wireSegments,1.05,6,false]}/>
       <meshBasicMaterial color="#00b89c" visible={selected} side={selected?T.BackSide:T.FrontSide} transparent depthWrite={false}/>
@@ -169,7 +169,7 @@ function Wire({id,a,b,color,selected,pick,bends,lod}:{lod:DetailLevel,id:string,
     {[a,b].map((v,i)=><Block key={i} at={up(v,1.7)} size={[1.85,3.5,1.85]} color="#303137"/>)}
   </group>
 }
-type View = { top:boolean, factor:number, reset:number, frame?:{target:Point,width:number,height:number} }
+type View = { angle:'oblique'|'top'|'bottom', pinsOnly?:boolean, factor:number, reset:number, frame?:{target:Point,width:number,height:number} }
 type Press={x:number,y:number,pointer:number}
 type PartGesture=Press & {part:Part,origin:Point,at:Point,pin?:string,detail?:Detail}
 type Gesture=PartGesture | (Press & {wireId:string})
@@ -231,18 +231,18 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
     gl.shadowMap.autoUpdate=false
     gl.shadowMap.needsUpdate=true
     invalidate()
-  },[gl,invalidate,p.parts,p.wires,p.insertions,props.buttons])
+  },[gl,invalidate,p.parts,p.wires,p.insertions,props.buttons,view.pinsOnly])
   const map=useMemo(()=>anchors(p),[p.parts,p.insertions])
   const network=useMemo(()=>props.start?buildConnectivity(design,catalog):null,[design,props.start])
   const {controls}=props
   const {pinShape,idlePin,activePin}=useMemo(()=>({
     pinShape:new T.SphereGeometry(1.13,8,8),
-    idlePin:new T.MeshBasicMaterial({visible:false}),
+    idlePin:new T.MeshBasicMaterial({visible:!!view.pinsOnly,color:'#226486'}),
     activePin:new T.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false,color:'#00dcac'})
-  }),[])
+  }),[view.pinsOnly])
   useEffect(()=>()=>{pinShape.dispose();idlePin.dispose();activePin.dispose()},[pinShape,idlePin,activePin])
   const drag=useRef<Gesture|null>(null)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const orbit=new OrbitControls(camera,gl.domElement)
     controls.current=orbit
     orbit.addEventListener('change',()=>invalidate())
@@ -250,19 +250,22 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
       if(controls.current===orbit){orbit.dispose();controls.current=null}
     }
   },[camera,gl,invalidate,controls])
-  useEffect(()=>{
+  // Keep picking in sync with the new preset before the next pointer event.
+  useLayoutEffect(()=>{
     const target=view.frame?.target??[-12,3,0] as Point
-    camera.position.set(view.top?0:18,137,view.top?.001:70)
+    if(view.angle==='top')camera.position.set(0,137,.001)
+    else camera.position.set(18,view.angle==='bottom'?-137:137,70)
     if(view.frame)camera.position.setLength(600)
     camera.position.add(vector(target))
     controls.current!.target.copy(vector(target))
     controls.current!.update()
+    camera.updateMatrixWorld()
     invalidate()
-  },[camera,view.top,view.reset,view.frame,invalidate])
-  useEffect(()=>{
-    camera.zoom=Math.min(size.width/(view.frame?.width??123),size.height/(view.frame?.height??(view.top?78:86)))*view.factor
+  },[camera,view.angle,view.reset,view.frame,invalidate])
+  useLayoutEffect(()=>{
+    camera.zoom=Math.min(size.width/(view.frame?.width??123),size.height/(view.frame?.height??(view.angle==='top'?78:86)))*view.factor
     camera.updateProjectionMatrix();invalidate()
-  },[size,view.frame,view.top,view.factor,view.reset,camera,invalidate])
+  },[size,view.frame,view.angle,view.factor,view.reset,camera,invalidate])
   useEffect(()=>{
     const target=props.projector
     target.current=(x,y,height)=>{
@@ -383,7 +386,7 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
   },[trace,gl,camera])
   useEffect(()=>()=>{line?.geometry.dispose();line?.material.dispose()},[line])
   return <>
-    {props.report&&<Probe map={map} controls={controls} report={props.report}/>}
+    {props.report&&<Probe map={map} controls={controls} report={props.report} view={view}/>}
     {line&&<primitive object={line}/>}
     <hemisphereLight intensity={1.55} groundColor="#c2ccdc"/>
     <directionalLight position={[-60,120,-48]} intensity={1.95} castShadow shadow-mapSize={[1024,1024]}
@@ -393,7 +396,7 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
     {p.parts.map(a=>{
       const solid=[board,plate].includes(a.type)
       return <group key={a.id} userData={{target:a.id}}>
-        {solid?<group position={a.positionMm} rotation={[0,a.turn*Math.PI/2,0]} onPointerDown={e=>press(e,{part:a})}>
+        {view.pinsOnly?null:solid?<group position={a.positionMm} rotation={[0,a.turn*Math.PI/2,0]} onPointerDown={e=>press(e,{part:a})}>
           <Contact pcb={a.type===board}/>
           <ComponentBody family={a.type} lod={lod}/>
           {a.type===board&&<Shield/>}
@@ -407,7 +410,13 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
     {wires}
   </>
 }
-export default function Scene(props:Props) {
+const OutputLevels=createContext<Snapshot['levels']>({})
+function PinOutput({gpio}:{gpio:number}){
+  const level=useContext(OutputLevels)[gpio]
+  return <p>Đầu ra mô phỏng · <b>{level===1?'HIGH (1)':level===0?'LOW (0)':'Chưa có dữ liệu'}</b></p>
+}
+
+export default function Scene(props:Props & {levels:Snapshot['levels']}) {
   // Monitor ticks recreate callbacks. Keep event handlers current without
   // reconciling the canvas until an input visible on the table changes.
   const latest=useRef(props)
@@ -425,8 +434,9 @@ export default function Scene(props:Props) {
   const lit=JSON.stringify(props.lights.filter(light=>light.ma).map(light=>light.id))
   const active=useMemo(()=>new Set<string>(JSON.parse(lit)),[lit])
   const {design,selectedId,buttons,start,placement,wireId,projector}=props
-  return <Workbench {...actions} devices={devices} design={design} selectedId={selectedId} buttons={buttons}
+  return <OutputLevels.Provider value={props.levels}><Workbench {...actions} devices={devices} design={design} selectedId={selectedId} buttons={buttons}
     start={start} placement={placement} wireId={wireId} projector={projector} active={active}/>
+  </OutputLevels.Provider>
 }
 
 const Workbench=memo(function Workbench(props:ViewProps) {
@@ -448,9 +458,10 @@ const Workbench=memo(function Workbench(props:ViewProps) {
   })
   const [reduced,reduce]=useState(false)
   const quality=mode==='auto'&&reduced?'eco':mode
-  const [view,set]=useState<View>({top:false,factor:1,reset:0})
+  const [view,set]=useState<View>({angle:'oblique',factor:1,reset:0})
   const [calibrating,calibrate]=useState(false)
   const [rows,report]=useState<Reading[]>([])
+  const aliases=useMemo(()=>pinAliases(props.design.parts),[props.design.parts])
   function fit(id?:string){
     const map=anchors(props.design)
     const box=new T.Box3()
@@ -494,8 +505,11 @@ const Workbench=memo(function Workbench(props:ViewProps) {
     </Canvas>:<p>Không có WebGL 2. Dùng danh sách chân bên phải để lắp mạch và xem Serial.</p>}
     {lost&&<div className="contextLost" role="alert">Mất WebGL. Đang chờ khôi phục. Bạn vẫn có thể xuất dự án.</div>}
     <div className="tools">
-      <button className={!view.top?'active':''} onClick={()=>set({...view,top:false})}><Box/>3D</button>
-      <button className={view.top?'active':''} onClick={()=>set({...view,top:true})}><Grid2X2/>Từ trên</button>
+      {(['oblique','top','bottom'] as const).map(angle=>
+        <button key={angle} className={view.angle===angle?'active':''} aria-pressed={view.angle===angle}
+          onClick={()=>set({...view,angle,reset:view.reset+1})}>
+          {angle==='oblique'?<><Box/>3D</>:angle==='top'?<><Grid2X2/>Từ trên</>:'Mặt dưới'}
+        </button>)}
       <button title="Tra cứu chân và chip" className={inspect?'active':''} aria-pressed={inspect} onClick={()=>{props.deselect();lookup(!inspect);show(undefined)}}><Info/>Tra cứu</button>
     </div>
     <select className="graphics" aria-label="Chất lượng 3D" title="Chất lượng 3D" value={mode}
@@ -506,22 +520,28 @@ const Workbench=memo(function Workbench(props:ViewProps) {
       }}>
       {Object.entries(profiles).map(([key,p])=><option key={key} value={key}>{p.label}{key==='auto'&&reduced?' · Tiết kiệm':''}</option>)}
     </select>
-    {calibrating&&<Calibration rows={rows} close={()=>calibrate(false)} choose={id=>{
+    {calibrating&&<Calibration rows={rows} aliases={aliases} close={()=>calibrate(false)} choose={id=>{
       calibrate(false)
       const [part,pin]=id.split('.')
       if(inspect)show(pinInfo(props.design.parts.find(a=>a.id===part)!,pin))
       else props.pin(id)
     }}/>}
     {info&&<div className="detail" role="dialog" aria-label="Thông tin chi tiết">
-      <button title="Đóng chi tiết" onClick={()=>show(undefined)}><X/></button><strong>{info.title}</strong><p>{info.text}</p></div>}
+      <button title="Đóng chi tiết" onClick={()=>show(undefined)}><X/></button><strong>{info.title}</strong><p>{info.text}</p>
+      {info.terminal&&<p>Nối trực tiếp · {connectionsAt(props.design,info.terminal).join(', ')||'Chưa nối'}</p>}
+      {info.gpio!==undefined&&<PinOutput gpio={info.gpio}/>}
+      {info.source&&<a href={info.source} target="_blank" rel="noreferrer">Sơ đồ chân DevKitC V4 ↗</a>}
+    </div>}
     <div className="zoom">
+      <button title="Chỉ hiện chân và dây" aria-pressed={!!view.pinsOnly} className={view.pinsOnly?'active':''}
+        onClick={()=>{show(undefined);report([]);set({...view,pinsOnly:!view.pinsOnly})}}><EyeOff/></button>
       <button title="Lưu ảnh thu nhỏ của dự án" disabled={lost||!available} onClick={()=>{if(capture.current)props.thumbnail(capture.current())}}><Camera/></button>
       <button title="Hiệu chỉnh điểm chọn" aria-pressed={calibrating} className={calibrating?'active':''} onClick={()=>{show(undefined);report([]);calibrate(!calibrating)}}><ScanLine/></button>
       <button title="Tập trung vào linh kiện" disabled={!props.selectedId} onClick={()=>fit(props.selectedId)}><ScanSearch/></button>
       <button title="Vừa toàn mạch" onClick={()=>fit()}><Scan/></button>
       <button title="Phóng to" onClick={()=>set({...view,factor:Math.min(5,view.factor*1.25)})}><Plus/></button>
       <button title="Thu nhỏ" onClick={()=>set({...view,factor:Math.max(.25,view.factor/1.25)})}><Minus/></button>
-      <button title="Đặt lại góc nhìn" onClick={()=>set({top:false,factor:1,reset:view.reset+1})}><Focus/></button>
+      <button title="Đặt lại góc nhìn" onClick={()=>set({angle:'oblique',factor:1,reset:view.reset+1})}><Focus/></button>
     </div>
     <div className="hint">{hover || (inspect?'Chọn chân, mô-đun, EN, BOOT hoặc USB':props.start ? props.start+' → Chọn chân thứ hai' : 'Kéo nền để xoay · Cuộn để thu phóng')}</div>
   </div>

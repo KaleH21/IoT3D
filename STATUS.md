@@ -19,6 +19,28 @@
 
 ## Lịch sử phiên
 
+### 23/12/2026 · C03 đang làm
+
+Mở **Mạch phân áp DC** hoặc **Hai nhánh song song** → **Đo mạch DC**. [Phiếu C03](docs/evidence/C03.md) ghi kết quả DC, RC, RL, tải diode minh họa, cách chạy và giới hạn. Đạt 82/82 kiểm tra nghiệp vụ và 63/63 E2E. Ba bước đầu của lõi đã qua trong miền mạch chuẩn. Chưa nghiệm thu 29 mục.
+
+Tiếp theo đối chứng ngspice, nối sự kiện GPIO với lõi analog và chọn đúng phiên bản bo USB, chuyển mức, chia áp C03-1 để lập hồ sơ ảnh, kích thước, đặc tuyến và giới hạn tải. C02 còn mở.
+
+### 23/12/2026 · C00–C02 · B3F và hai đầu vào ADC
+
+[Kết quả M04](docs/evidence/M04.md) · [Mẫu hai kênh](examples/dual-adc/README.md). Mở **Hai đầu vào ADC** để điều chỉnh riêng ánh sáng và núm biến trở. B3F-1000 đã có hồ sơ cơ khí, đối chiếu hai ảnh, số đo 24 vị trí trên ba GLB và kiểm tra ba góc trong Chrome. Công cụ ghép bảng chân theo ID không ghi vào kho.
+
+C00–C02 đang làm. Tiếp theo xác minh giấy phép và revision của từng biến thể, đối chiếu độ uốn chân B3F với mẫu thực trước khi thử cắm qua rãnh, kiểm tra thêm hiện tượng dội tiếp điểm theo thời gian ảo. Chưa đủ bằng chứng để nghiệm thu cả lô 15 mục. M04 giữ nguyên phụ thuộc M03.
+
+### 23/12/2026 · Kiểm tra mạch, tra GPIO và xuất nhà kính
+
+[M01–M02](docs/evidence/M01.md) đo 48 cấu hình sau kéo và nối dây chéo. [M03](docs/evidence/M03.md) tra GPIO25 theo mức đầu ra của Blink. [C00](tools/README.md) có công cụ tạo phiếu nháp và kiểm tra kho. [Nhà kính](docs/evidence/M08.md) tải riêng hai tệp MicroPython và có hai khu vực trong BOM khi cấu hình được lưu. Đã thử tháo bộ điều khiển của từng phương tiện và kiểm tra lại BOM.
+
+M01 chờ đo Iris Xe 1366×768 và thử cảm ứng thật. Nếu chưa có thiết bị, tiếp tục C00 bằng cách đối chiếu nguồn và giấy phép ảnh thứ hai của B3F-1000, hoàn thiện thông tin từng chân và kiểm tra mặt dưới theo [C01](plan/06-components/C01-mo-hinh-3d.md). Chưa đánh dấu hoàn tất mốc nào mới.
+
+### 23/12/2026 · M01 · Quan sát chân bị che
+
+[Ảnh và cách thử](docs/evidence/M01.md) · Mở Blink, chọn **Mặt dưới** rồi bật **Chỉ hiện chân và dây**. Đã thử chọn trực tiếp J2-9 và tra d1.A qua danh sách. [Sáu kế hoạch còn mở](plan/README.md). Tiếp theo mở rộng ma trận kiểm tra góc dưới sau xoay, kéo và chồng dây. M01 còn chờ Iris Xe và cảm ứng thật. M04.1 vẫn cần kiểm chứng hình học mặt dưới theo từng biến thể.
+
 ### 23/12/2026 · M04.1 · Sáu thân GLB bổ sung
 
 [Ảnh và kiểm tra](docs/evidence/M04.md) · 15 loại, 45 GLB tự tạo khi chạy dev, build hoặc check. Mở Blink, bài nút bốn chân, Nhà kính IoT hoặc Bàn thử tín hiệu để xem. Nhấn vào quạt để đổi góc. Tiếp theo kiểm tra mặt dưới, chân bị che và đối chiếu biến thể thực tế của linh kiện dùng chung. M04.1 vẫn đang làm, M04 còn chờ M03.

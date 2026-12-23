@@ -17,11 +17,14 @@
       "M00"
     ],
     "status": "doing",
-    "trace": "docs/evidence/m01-four-turns.json"
+    "trace": "docs/evidence/m01-four-turns.json",
+    "pinView": "docs/evidence/m01-pins.png",
+    "undersideTrace": "docs/evidence/m01-underside.json"
   },
   {
     "id": "M02",
     "evidence": "docs/evidence/M02.md",
+    "crossedWires": "tools/quality/underside.mjs",
     "title": "Lắp ráp và nối dây",
     "prompt": "prompts/phases/M02-wiring.md",
     "dependsOn": [
@@ -34,6 +37,7 @@
     "id": "M03",
     "plan": "plan/02-runtime.md",
     "evidence": "docs/evidence/M03.md",
+    "gpioInspector": "docs/evidence/m03-gpio-inspect.png",
     "trace": "docs/evidence/m03-two-led.json",
     "title": "Chương trình điều khiển mạch",
     "prompt": "prompts/phases/M03-runtime.md",
@@ -51,6 +55,14 @@
     ],
     "status": "blocked",
     "evidence": "docs/evidence/M04.md",
+    "draftGenerator": "tools/component-generator/index.mjs",
+    "validator": "tools/asset-validator/index.mjs",
+    "componentPhases": [
+      {"id":"C00","status":"doing","pinEditor":"tools/pin-editor/index.mjs","profile":"packages/catalog/omron-b3f-1000/mechanical.json"},
+      {"id":"C01","status":"doing","measurements":"docs/evidence/c01-b3f-geometry.json","views":"docs/evidence/c01-b3f.json"},
+      {"id":"C02","status":"doing","example":"examples/dual-adc/project.json","test":"tools/quality/c02.mjs"},
+      {"id":"C03","status":"doing","plan":"plan/06-components/C03-dien.md","solver":"packages/circuit/analog.ts","trace":"docs/evidence/c03-trace.json","evidence":"docs/evidence/C03.md","test":"tools/quality/c03.mjs"}
+    ],
     "plan": "plan/06-components/README.md",
     "blockedBy": "M03",
     "academy": "content/vi/lessons/academy.md",
@@ -73,6 +85,7 @@
     ],
     "status": "doing",
     "evidence": "docs/evidence/M05.md",
+    "roomExportCheck": "tools/quality/room-export.mjs",
     "runtime": "packages/protocols/room.ts",
     "photoCredits": "apps/web/src/photos/credits.json",
     "catalogBatch": "tools/quality/catalog-batch.mjs"
@@ -85,7 +98,8 @@
       "M05"
     ],
     "status": "doing",
-    "evidence": "docs/evidence/M06.md"
+    "evidence": "docs/evidence/M06.md",
+    "assemblyTests": "tests/simulation/workshop.test.ts"
   },
   {
     "id": "M07",
@@ -95,7 +109,8 @@
       "M06"
     ],
     "status": "doing",
-    "evidence": "docs/evidence/M07.md"
+    "evidence": "docs/evidence/M07.md",
+    "inventory": "packages/model/inventory.ts"
   },
   {
     "id": "M08",
@@ -105,7 +120,8 @@
       "M07"
     ],
     "status": "doing",
-    "evidence": "docs/evidence/M08.md"
+    "evidence": "docs/evidence/M08.md",
+    "roomExport": "docs/evidence/m08-room-export.png"
   },
   {
     "id": "M09",

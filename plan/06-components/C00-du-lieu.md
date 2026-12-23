@@ -6,7 +6,7 @@
 
 ## 1. Đo hiện trạng
 
-- [ ] Đọc [quy trình hiện hành](../../docs/catalog.md), [nguồn](../04-sources.md), [PartSpec v1](../../packages/model/project.ts) và [Lab v2](../../packages/model/lab.ts). Đối chiếu từng `part.json` trong [kho](../../packages/catalog) với [danh sách trên web](../../apps/web/src/catalog.ts), [BOM](../../packages/model/inventory.ts) và [kế hoạch](../../planning/catalog.json).
+- [x] Đối chiếu [kho](../../packages/catalog), [danh sách trên web](../../apps/web/src/catalog.ts), [BOM](../../packages/model/inventory.ts) và [kế hoạch](../../planning/catalog.json) bằng [kiểm tra danh mục](../../tools/quality/catalog-audit.mjs).
 - [x] [Lập báo cáo](../../docs/evidence/m04-catalog.json) các ID chỉ có trong một nơi. Bốn định nghĩa nền là ESP32, bảng mini, điện trở, LED đỏ. `button-virtual` có OUT và GND, cần giữ riêng với `push-button`. Dây đi theo công cụ nối. Nguồn USB ảo và liên kết của bàn tín hiệu giữ nhãn ảo.
 - [ ] Chọn một mã nút cụ thể có bản vẽ cơ khí, sơ đồ tiếp điểm, ảnh hai mặt và quyền sử dụng rõ. Đánh số theo đúng hướng nhìn. Nếu chỉ có tên thương mại mơ hồ, ghi vào hàng chờ và lấy ứng viên có nguồn khác.
 
@@ -24,9 +24,9 @@
 
 ## 3. Quy trình cho người biên soạn
 
-1. [ ] Phát triển `tools/component-generator` để tạo bản nháp từ [phiếu gốc](../../templates/part.md), sinh khung kiểm thử và báo trường thiếu. Chạy lại với cùng đầu vào cho kết quả ổn định, không ghi đè hồ sơ đã duyệt.
-2. [ ] Thử nhập một bảng chân có số trang. AI có thể đề xuất giá trị kèm vị trí nguồn và đánh dấu mâu thuẫn. Chỉ đưa vào danh mục dùng được sau bước kiểm tra bản vẽ, đơn vị, phiên bản và giấy phép. Không cho dữ liệu nhập điều khiển lệnh.
-3. [ ] Dùng `tools/pin-editor` nối điểm cắm với bảng chân. `tools/asset-validator` kiểm tra ID trùng, nhóm có chân lạ, đơn vị, giá trị vô hạn, tài nguyên thiếu và tham chiếu ngoài gói. Báo theo tệp và trường.
+1. [x] [Tạo nháp từ phiếu JSON](../../tools/README.md), sinh khung năm ca thử, báo trường thiếu. Cùng đầu vào cho cùng nội dung, không ghi đè tệp có sẵn. [Kiểm thử](../../tests/catalog.test.ts).
+2. [x] [Thử nhập bảng B3F trang 4](../../tools/component-generator/b3f.example.json). Hai nguồn phải khớp tài liệu và số trang. Đầu ra là bản nháp, chưa duyệt giấy phép và revision sản xuất. Không tự đưa dữ liệu nhập vào kho.
+3. [x] [Ghép theo ID và kiểm tra hồ sơ](../../tools/README.md). [Kiểm thử](../../tests/catalog.test.ts) cho đảo dòng, nhầm mặt, chân lạ, thiếu chân, đơn vị, giá trị vô hạn, tệp thiếu và đường dẫn ngoài gói. Hiện nhận bảng mm nhìn từ trên.
 4. [ ] Thay dần các danh sách viết tay bằng chỉ mục đã kiểm tra. Giữ luồng dự án cũ qua [hợp đồng](../../docs/data-contracts.md). Khi đổi sơ đồ chân, yêu cầu bảng ánh xạ có kiểm thử, xem trước thay đổi, tạo bản sao và cho phép quay lại.
 
 **Điều kiện qua** — Kiểm kê được cả năm định nghĩa và mọi ngoại lệ. Sinh và kiểm tra một bản nháp nút, cố ý đảo hướng đánh số và làm mất một chân để thấy kiểm tra thất bại. Mở, xuất rồi nhập lại Blink v1 và dự án v2 có nút ảo, so chân, dây, mã và BOM. Thêm biến thể cùng họ không phải sửa bảng điều khiển. Bàn giao cho C01 bản vẽ đã chọn và danh sách kích thước còn thiếu.

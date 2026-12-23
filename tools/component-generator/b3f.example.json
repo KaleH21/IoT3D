@@ -1,0 +1,21 @@
+{
+  "type": "omron-b3f-1000",
+  "version": 1,
+  "nameVi": "Nút nhấn bốn chân",
+  "product": "Omron B3F-1000",
+  "datasheet": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf",
+  "page": 4,
+  "photos": [
+    "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/979/B3F-1000.jpg?hidebanner=true",
+    "https://i.ebayimg.com/images/g/A9AAAOSwrP1kqNVz/s-l400.jpg"
+  ],
+  "unit": "mm",
+  "view": "top",
+  "pins": [
+    {"id":"1","label":"Chân 1","function":"Chung với chân 2","at":[3.25,0,2.25]},
+    {"id":"2","label":"Chân 2","function":"Chung với chân 1","at":[-3.25,0,2.25]},
+    {"id":"3","label":"Chân 3","function":"Chung với chân 4","at":[3.25,0,-2.25]},
+    {"id":"4","label":"Chân 4","function":"Chung với chân 3","at":[-3.25,0,-2.25]}
+  ],
+  "internalGroups": [["1","2"],["3","4"]]
+}

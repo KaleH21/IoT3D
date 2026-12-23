@@ -1,0 +1,25 @@
+{
+  "type": "omron-b3f-1000",
+  "version": 1,
+  "product": "Omron B3F-1000",
+  "variant": "Standard flat plunger, without ground terminal",
+  "document": "A070-E1-08",
+  "datasheet": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf",
+  "page": 4,
+  "unit": "mm",
+  "body": 6,
+  "coverHeight": 3.4,
+  "height": 4.3,
+  "plungerDiameter": 3.5,
+  "leadLength": 3.5,
+  "leadWidth": 0.7,
+  "leadThickness": 0.3,
+  "leadSpan": 7.7,
+  "pitch": [6.5, 4.5],
+  "photos": [
+    "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/979/B3F-1000.jpg?hidebanner=true",
+    "https://i.ebayimg.com/images/g/A9AAAOSwrP1kqNVz/s-l400.jpg"
+  ],
+  "photoUse": "reference-only",
+  "limits": ["bend radii", "mould markings", "breadboard fit"]
+}

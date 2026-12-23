@@ -128,19 +128,23 @@ export function Lesson({design,id,lesson,busy,names,stop}:Props){
 
 export function Environment({design,env,change,values}:{design:Lab,env:Conditions,change:(e:Conditions,n:number)=>void,values?:Instruments}){
   const has=(family:string)=>design.parts.some(a=>a.type==='lab-'+family)
+  const inputs=design.parts.filter(p=>p.type==='lab-ldr'||p.type==='lab-potentiometer')
   function slider(key:keyof Conditions,title:string,max:number,unit:string){
     return <label>{title} · {key==='distance'&&!env.distance?'Mất echo':env[key]+unit}
-      <input type="range" aria-label={title} min={0} max={max} value={env[key]} onChange={e=>{
+      <input type="range" aria-label={title} min={0} max={max} step={key==='dial'?10:1} value={env[key]} onChange={e=>{
         const next={...env,[key]:+e.target.value}
         change(next,pack(next))
       }}/></label>
   }
   return <div className="lessonEnv">
     <strong>Môi trường ảo</strong>
-    {(has('ldr')||has('potentiometer'))&&slider('light','Ánh sáng / núm',100,'%')}
+    {has('ldr')&&slider('light',has('potentiometer')?'Ánh sáng':'Ánh sáng / núm',100,'%')}
+    {has('potentiometer')&&slider('dial','Núm biến trở',100,'%')}
     {has('dht22')&&<>{slider('temperature','Nhiệt độ',50,' °C')}{slider('humidity','Độ ẩm',100,'%')}</>}
     {has('hc-sr04')&&slider('distance','Khoảng cách',200,' cm')}
-    <output>{values?.adc!=null&&'ADC '+values.adc}
+    <output>{inputs.length>1?inputs.map(p=>
+      <div key={p.id}>{p.type==='lab-ldr'?'LDR':'Biến trở'} · {p.id} · ADC {values?.byPart?.[p.id]?.adc??'—'}</div>
+    ):values?.adc!=null&&'ADC '+values.adc}
       {values?.screen!=null&&'OLED '+Math.floor(values.screen/1000)+' °C · '+values.screen%1000+'%'}
       {values?.angle!=null&&'Servo '+values.angle+'°'}
       {values?.tone!=null&&' · '+values.tone+' Hz'}

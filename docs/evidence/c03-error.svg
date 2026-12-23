@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 340" font-family="sans-serif" fill="#163448">
+<rect width="660" height="340" fill="#f2f7f9"/>
+<text x="28" y="36" font-size="19" font-weight="bold">Sai số tại t = τ theo % biên độ bước</text>
+<text x="30" y="62" fill="#087769">RC · điện áp tụ</text><text x="185" y="62" fill="#b55418">RL · dòng cuộn cảm</text>
+<rect x="85" y="94.30333401947524" width="36" height="173.69666598052476" rx="3" fill="#087769"/>
+<text x="125" y="84.30333401947524" text-anchor="middle">0.7237%</text>
+<text x="125" y="297" text-anchor="middle">Δt = τ/25</text>
+<rect x="231" y="180.43741706753454" width="36" height="87.56258293246546" rx="3" fill="#087769"/>
+<text x="271" y="170.43741706753454" text-anchor="middle">0.3648%</text>
+<text x="271" y="297" text-anchor="middle">Δt = τ/50</text>
+<rect x="377" y="224.0374922157571" width="36" height="43.96250778424289" rx="3" fill="#087769"/>
+<text x="417" y="214.0374922157571" text-anchor="middle">0.1832%</text>
+<text x="417" y="297" text-anchor="middle">Δt = τ/100</text>
+<rect x="523" y="245.97310381941358" width="36" height="22.02689618058642" rx="3" fill="#087769"/>
+<text x="563" y="235.97310381941358" text-anchor="middle">0.0918%</text>
+<text x="563" y="297" text-anchor="middle">Δt = τ/200</text>
+<rect x="129" y="94.30333401947414" width="36" height="173.69666598052586" rx="3" fill="#b55418"/>
+<rect x="275" y="180.43741706752752" width="36" height="87.5625829324725" rx="3" fill="#b55418"/>
+<rect x="421" y="224.03749221575185" width="36" height="43.96250778424815" rx="3" fill="#b55418"/>
+<rect x="567" y="245.97310381941054" width="36" height="22.02689618058945" rx="3" fill="#b55418"/>
+<path d="M40 268H625" stroke="#163448"/></svg>

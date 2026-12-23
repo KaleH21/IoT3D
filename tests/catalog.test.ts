@@ -1,10 +1,17 @@
 import {levelFor} from '../packages/scene-3d/quality.ts'
 import {training} from '../packages/catalog/training.ts'
 import {draft,checkBatch} from '../tools/quality/catalog-batch.mjs'
+import {validateCatalog,validatePart,validateMechanical,localAsset} from '../tools/asset-validator/index.mjs'
 import {libraryStock,matchesPart} from '../apps/web/src/catalog.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {readFileSync} from 'node:fs'
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {makeDraft,saveDraft} from '../tools/component-generator/index.mjs'
+import {mapTerminals} from '../tools/pin-editor/index.mjs'
+import {measureButton} from '../apps/web/tools/check-button.mjs'
 import type {PartSpec, Project} from '../packages/model/project.ts'
 import {buildConnectivity} from '../packages/circuit/connectivity.ts'
 
@@ -12,6 +19,64 @@ const read = (path: string) => JSON.parse(readFileSync(new URL('../' + path, imp
 const example: Project = read('examples/blink/project.json')
 const specs: PartSpec[] = example.parts.map(p => read('packages/catalog/' + p.type + '/part.json'))
 const spec = (name: string) => specs.find(s => s.type === name)!
+
+test('Ghép theo ID vật lý dù đảo dòng, từ chối sai mặt, thừa, thiếu và hoán đổi chân',()=>{
+  const sheet=read('tools/component-generator/b3f.example.json')
+  const layout=read('packages/catalog/omron-b3f-1000/anchors.json')
+  const input=structuredClone(sheet)
+  input.pins.reverse()
+  for(const pin of input.pins)delete pin.at
+  const mapped=mapTerminals(input,layout)
+  assert.deepEqual(mapped.pins.reverse(),sheet.pins)
+  assert.equal(input.pins[0].at,undefined)
+  assert.throws(()=>mapTerminals(input,{...layout,view:'bottom'}),/nhìn từ trên/)
+  assert.throws(()=>mapTerminals({...input,page:5},layout),/số trang/)
+  assert.throws(()=>mapTerminals(input,{...layout,pins:{...layout.pins,5:[0,0,0]}}),/ngoài bảng/)
+  assert.throws(()=>mapTerminals(input,{...layout,pins:{}}),/Thiếu điểm/)
+  const reversed={...layout.pins,1:layout.pins[2],2:layout.pins[1]}
+  assert.throws(()=>mapTerminals(input,{...layout,pins:reversed}),/pins/)
+})
+
+test('Phiếu có số trang tạo bản nháp ổn định và không ghi đè',()=>{
+  const input=read('tools/component-generator/b3f.example.json')
+  const draft=makeDraft(input)
+  assert.deepEqual(draft,makeDraft(structuredClone(input)))
+  assert.deepEqual(draft.part,read('packages/catalog/omron-b3f-1000/part.json'))
+  assert.equal(draft.reference.page,4)
+  assert.equal(draft.status,'draft')
+  for(const field of ['license','revision','pins[0].logic'])assert.ok(draft.missing.includes(field))
+  assert.equal(draft.missing.includes('photos'),false)
+  assert.ok(makeDraft({...input,photos:input.photos.slice(0,1)}).missing.includes('photos'))
+  assert.throws(()=>makeDraft({...input,type:'../other'}),/type/)
+  assert.throws(()=>makeDraft({...input,pins:input.pins.slice(1)}),/internalGroups/)
+  const dir=mkdtempSync(join(tmpdir(),'iotlab-draft-'))
+  const folder=pathToFileURL(dir+'/')
+  try{
+    const {file}=saveDraft(input,folder)
+    const before=readFileSync(new URL(file),'utf8')
+    assert.throws(()=>saveDraft({...input,page:8},folder),/EEXIST/)
+    assert.equal(readFileSync(new URL(file),'utf8'),before)
+  }finally{rmSync(dir,{recursive:true})}
+})
+
+test('Hồ sơ kho và chân B3F v1 không được thiếu, đổi hướng hoặc trùng ID',()=>{
+  const id='omron-b3f-1000'
+  assert.ok(validateCatalog().some(row=>row.type===id&&row.anchors))
+  const part=read('packages/catalog/'+id+'/part.json')
+  const anchors=read('packages/catalog/'+id+'/anchors.json')
+  const mechanical=read('packages/catalog/'+id+'/mechanical.json')
+  assert.throws(()=>validateMechanical(part,anchors,{...mechanical,pitch:[5.08,5.08]}),/pitch/)
+  assert.throws(()=>validateMechanical(part,anchors,{...mechanical,page:3}),/source/)
+  assert.throws(()=>validatePart(id,part,{...anchors,view:'bottom'}),/view/)
+  assert.throws(()=>validatePart(id,part,{...anchors,unit:'cm'}),/unit/)
+  assert.throws(()=>validatePart(id,part,{...anchors,pins:{...anchors.pins,1:anchors.pins[2],2:anchors.pins[1]}}),/pins/)
+  assert.throws(()=>validatePart(id,{...part,pins:part.pins.slice(1)},anchors),/internalGroups/)
+  assert.throws(()=>validatePart(id,{...part,pins:[...part.pins,part.pins[0]]},anchors),/pins/)
+  assert.throws(()=>validatePart(id,part,undefined),/view/)
+  assert.throws(()=>validatePart('resistor',spec('resistor'),{unit:'mm',pins:{1:[0,0,Infinity],2:[0,1,0]}}),/pins.1/)
+  assert.throws(()=>localAsset('packages/catalog','../model/lab.ts'),/ngoài gói/)
+  assert.throws(()=>localAsset('packages/catalog','missing.glb'),/ENOENT/)
+})
 
 test('Không có chân trùng hay nhóm tham chiếu chân lạ', () => {
   for (const part of specs) {
@@ -99,6 +164,10 @@ test('LOD giữ vùng đệm, chế độ tiết kiệm giới hạn thân chi t
   assert.equal(levelFor(60,'eco',0),1)
 })
 
+test('GLB B3F · cả bốn chân khớp điểm nối ở mặt tựa và đầu chân tại ba mức chi tiết',async()=>{
+  for(const lod of [0,1,2])assert.equal((await measureButton(lod)).measured.length,8)
+})
+
 test('GLB ba mức cho từng mô-đun, vật liệu và chi tiết động không bị mất',()=>{
   const extra=['esp32-devkitc-v4-wroom32e','breadboard-mini','omron-b3f-1000','led-red','resistor','fan']
   for(const family of [...training.map(m=>m.family),...extra]){
@@ -130,7 +199,14 @@ test('GLB ba mức cho từng mô-đun, vật liệu và chi tiết động khô
       if(family==='fan')assert.ok(names.includes('rotor'))
       if(family==='led-red')assert.ok(names.includes('lens')&&names.includes('indicator'))
       if(family==='resistor')assert.ok([0,1,2,3,4].every(i=>names.includes('band'+i)))
-      if(family==='omron-b3f-1000')assert.ok(names.includes('plunger'))
+      if(family==='omron-b3f-1000'){
+        const bounds=(name:string)=>doc.accessors[doc.meshes[doc.nodes[names.indexOf(name)].mesh].primitives[0].attributes.POSITION]
+        const leads=bounds('headers'),cap=bounds('plunger')
+        assert.equal(leads.min[1],-3.5)
+        assert.ok(Math.abs(leads.max[0]-leads.min[0]-7.7)<.001)
+        assert.ok(Math.abs(cap.max[1]-4.3)<.001)
+        assert.ok(Math.abs(cap.max[0]-cap.min[0]-3.5)<.001)
+      }
       if(family.startsWith('esp32'))assert.ok(names.includes('headers')&&names.includes('ink'))
       if(family==='breadboard-mini')assert.ok(names.includes('ink'))
       if(family==='sg90')assert.ok(names.includes('horn'))

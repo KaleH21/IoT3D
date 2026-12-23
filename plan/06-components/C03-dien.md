@@ -1,5 +1,7 @@
 # C03 · Linh kiện thụ động, bán dẫn và nguồn
 
+**Đang làm · 23/12/2026.** Miền kiểm tra đầu tiên dùng nguồn áp lý tưởng có cùng mốc 0 V, mạng điện trở và tải thử. Chọn ngưỡng trước khi đo. Với các mạch chuẩn điều kiện tốt, yêu cầu sai số điện áp ≤ 10⁻⁹ V, dòng và phần dư KCL ≤ 10⁻¹⁰ A, rộng hơn sai số làm tròn số dấu phẩy động kép. Tại t = τ, Euler lùi có sai số bậc một. Với Δt = τ/100 yêu cầu sai số tuyệt đối ≤ 0,002 lần biên độ bước và giảm ít nhất 45% khi chia đôi bước. Ngưỡng chỉ áp dụng cho ca chuẩn lý tưởng, không phải dung sai linh kiện thật.
+
 [Chỉ mục](README.md) · M04–M05 · Phụ thuộc **C02** · [Phiếu nghiệm thu](phieu.md)
 
 **Đích** — Từ mô hình nhánh LED hiện tại đến các mạng nhiều nút trong miền đã xác minh. Làm nguồn ảo và mạch chuẩn trước, sau đó xử lý từng lô. Tách trường hợp module lắp sẵn với linh kiện rời.
@@ -18,9 +20,11 @@
 
 ## Các bước cho lõi điện
 
-1. [ ] Trong `packages/circuit`, dựng mạng theo dây, tiếp điểm và nhóm cố định. Tách phần tử có trở kháng khỏi cạnh thông. Kiểm tra nút tham chiếu, cực tính, nguồn xung đột, chân thả nổi và thông số thiếu trước khi giải.
-2. [ ] Bắt đầu với nghiệm DC tuyến tính. Dùng phân áp hai điện trở lý tưởng và hai nhánh song song làm ca chuẩn độc lập. Ghi giá trị từng nút, dòng nhánh và phần dư định luật Kirchhoff. Đổi thứ tự ID phải cho cùng nghiệm trong sai số công bố.
-3. [ ] Thêm trạng thái theo thời gian cho tụ và cuộn cảm. So đường nạp RC tại một hằng số thời gian với nghiệm giải tích, giảm nửa bước và đo hội tụ. Xác định điều kiện ban đầu, dừng, chạy từng bước và reset.
+[Phiếu virtual-dc và bằng chứng](../../docs/evidence/C03.md). Các mục đã đánh dấu chỉ áp dụng cho mạng lý tưởng giới hạn trong phiếu. Bước 4–6 mới có diode từng đoạn, sự kiện nguồn và tiếp điểm ở lõi, cùng số đo công suất.
+
+1. [x] Trong `packages/circuit`, dựng mạng theo dây, tiếp điểm và nhóm cố định. Tách phần tử có trở kháng khỏi cạnh thông. Kiểm tra nút tham chiếu, cực tính, nguồn xung đột, chân thả nổi và thông số thiếu trước khi giải.
+2. [x] Bắt đầu với nghiệm DC tuyến tính. Dùng phân áp hai điện trở lý tưởng và hai nhánh song song làm ca chuẩn độc lập. Ghi giá trị từng nút, dòng nhánh và phần dư định luật Kirchhoff. Đổi thứ tự ID phải cho cùng nghiệm trong sai số công bố.
+3. [x] Thêm trạng thái theo thời gian cho tụ và cuộn cảm. So đường nạp RC tại một hằng số thời gian với nghiệm giải tích, giảm nửa bước và đo hội tụ. Xác định điều kiện ban đầu, dừng, chạy từng bước và reset.
 4. [ ] Với diode, transistor và bộ nguồn, chọn mô hình theo độ chính xác cần cho bài. Ghi miền làm việc, điều kiện tải, nhiệt độ và tham số nguồn. Phân biệt mô hình chuyển mạch lý tưởng với đặc tuyến đã đối chiếu. Làm thử phương án SPICE cho mạch nhỏ, đánh giá giấy phép, dung lượng, thời gian, khả năng dừng và chạy cục bộ trước khi chọn.
 5. [ ] Ghép analog và số tại mốc sự kiện theo [đồng hồ](../../docs/runtime.md). Đặt giới hạn số vòng lặp, báo rõ mạng suy biến, không hội tụ hoặc thiếu mô hình. Không giữ số cũ như thể đó là kết quả mới. Thử thay tốc độ vẽ trong cùng kịch bản.
 6. [ ] Thêm cảnh báo dòng, công suất, nhiệt và lỗi theo thông số có nguồn. Với pin, tách điện áp lý tưởng, mức nạp, tải và nhiệt thành năng lực riêng. Chưa có dữ liệu thì ẩn phép đo tương ứng.

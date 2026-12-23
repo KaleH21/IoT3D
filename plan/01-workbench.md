@@ -6,9 +6,11 @@
 - [x] Bổ sung nhãn mô-đun, đầu USB, hàng chân, lỗ cắm có viền, thân LED trong mờ, vạch màu và bóng đổ. Dữ liệu hình học neo tại [layout.ts](../packages/scene-3d/layout.ts).
 - [x] Bàn trắng, code và thông tin ở bên phải. Kéo từ thư viện, chọn, xóa, hoàn tác, tự cắm LED và điện trở vào hai lỗ trống. Khi kéo bảng, cập nhật cùng lúc thân, chân, linh kiện cắm và dây.
 - [x] Kéo dây với nét đứt. Bấm thân dây hoặc đầu cắm, nhấn Delete để xóa đúng dây. Xóa linh kiện kèm các liên kết và hoàn tác bằng một thao tác. Tô sáng nhóm thông điện sau khi chọn chân đầu. Tra cứu riêng qua [kế hoạch 05](05-esp32-inspector.md).
-- [ ] Dựng trang hiệu chỉnh điểm chọn. Đọc bản vẽ đúng DevKitC V4, ghi đơn vị, mặt trước và sai lệch từng dãy J2/J3. Khi chưa có bản vẽ đúng biến thể, giữ nhãn kích thước gần đúng.
-- [ ] Kiểm tra raycast cho 38 chân ESP32, 170 lỗ, 4 chân linh kiện ở góc trên và góc xiên với bo xoay 0°, 90°, 180°. Đánh dấu chân bị che, cho chọn lại qua danh sách.
-- [ ] Thêm điểm uốn cho dây và kiểm tra va chạm giữa các vật thể. Bổ sung chế độ tập trung vào linh kiện và thu lại toàn mạch khi vật thể nằm ngoài khung.
+- [x] [Bảng hiệu chỉnh](../apps/web/src/Calibration.tsx) ghi đơn vị, mặt trước và sai lệch XZ của J2/J3 theo bản vẽ DevKitC V4. Độ cao và thân linh kiện vẫn ghi gần đúng.
+- [x] [Kiểm tra 212 điểm](../docs/evidence/M01.md) ở góc trên và góc xiên với bốn hướng xoay. Đánh dấu chân bị che, cho chọn lại qua danh sách.
+- [x] [Điểm uốn và kiểm tra va chạm](../docs/evidence/M02.md) theo hộp bao và đường dây. [Thử tập trung và vừa toàn mạch](../tests/e2e/calibration.spec.ts).
+- [x] [Góc mặt dưới và chế độ chỉ hiện chân và dây](../docs/evidence/M01.md) dùng cùng tọa độ với chế độ lắp.
+- [x] [Đo 48 cấu hình](../docs/evidence/m01-underside.json) khi kéo và xoay ESP32, chồng dây và xem mặt dưới. Phân biệt trùng vị trí, dây che và thân che.
 
 **Nghiệm thu.** Tất cả điểm nhìn thấy trả đúng ID. Kéo và xoay không đổi kết quả điện. Không nối hai dây chỉ vì chúng cắt nhau. Xuất và nhập giữ nguyên dữ liệu sau 20 lượt undo và redo. Kiểm thử lại trên 1366×768, 1920×1080, 1024×768 và 390×844.
 

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { circuit } from '../../packages/circuit/digital.ts'
 import {bands} from '../../packages/model/resistance.ts'
 import {center,place,placementIssue,wireIssue,removePart} from '../../packages/assembly-engine/place.ts'
-import {boardInfo,pinInfo} from '../../packages/scene-3d/inspect.ts'
+import {boardInfo,pinInfo,pinAliases,connectionsAt} from '../../packages/scene-3d/inspect.ts'
 import {appendLog,monitorCsv,diagnosticLine,gateBytes,serialQueue,type LogLine} from '../../packages/runtime/session.ts'
 import { blankProject, upgrade, validate, spec, tactileButton, virtualButton } from '../../packages/model/lab.ts'
 import { anchors, headerError, local } from '../../packages/scene-3d/layout.ts'
@@ -257,6 +257,21 @@ test('Xóa và thêm lại bo giữ code, bỏ dây và tín hiệu cũ',()=>{
   assert.throws(()=>circuit(empty).drive(25,1))
   const restored=validate(place(empty,p.parts[0],[-45,0,0]))
   assert.deepEqual(restored.program,p.program)
+})
+test('Tra cứu đúng GPIO, dây hai chiều và các chân GND riêng của V4',()=>{
+  const p=demo()
+  const aliases=pinAliases(p.parts)
+  assert.equal(aliases.get('u1.J2-9'),'IO25 GPIO25')
+  assert.equal(aliases.get('u1.J3-14'),'IO0 GPIO0')
+  assert.deepEqual([...aliases].filter(([,label])=>label==='GND').map(([id])=>id),['u1.J2-14','u1.J3-1','u1.J3-7'])
+  const info=pinInfo(p.parts[0],'J2-9')
+  assert.equal(info.gpio,25)
+  assert.ok(info.source?.endsWith('#j2'))
+  assert.deepEqual(connectionsAt(p,info.terminal!),['b1.A3'])
+  assert.deepEqual(connectionsAt(p,'b1.A3'),['u1.J2-9'])
+  assert.deepEqual(connectionsAt(p,'d1.A'),['b1.D7'])
+  p.wires=[]
+  assert.deepEqual(connectionsAt(p,info.terminal!),[])
 })
 test('Tra cứu 212 điểm và năm vùng của bo',()=>{
   const p=demo()

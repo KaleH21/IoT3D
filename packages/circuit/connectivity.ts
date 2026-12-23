@@ -45,5 +45,5 @@ export function buildConnectivity(project: Pick<Project, 'parts' | 'insertions' 
   const conflicts = rails.flatMap((a,i) => rails.slice(i+1)
     .filter(b => a.label !== b.label && connected(a.id,b.id))
     .map(b => [a.id,b.id]))
-  return {connected, conflicts}
+  return {connected, conflicts, nodeOf:root}
 }

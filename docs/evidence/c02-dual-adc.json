@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "title": "Hai đầu vào ADC",
+  "parts": [
+    {
+      "positionMm": [
+        -45,
+        0,
+        0
+      ],
+      "id": "u1",
+      "type": "esp32-devkitc-v4-wroom32e",
+      "version": 1,
+      "power": "virtual-usb",
+      "turn": 0
+    },
+    {
+      "positionMm": [
+        20,
+        0,
+        0
+      ],
+      "id": "b1",
+      "type": "breadboard-mini",
+      "version": 1,
+      "turn": 0
+    },
+    {
+      "positionMm": [
+        -14,
+        0,
+        -16
+      ],
+      "id": "s1",
+      "type": "lab-ldr",
+      "version": 1,
+      "turn": 0
+    },
+    {
+      "positionMm": [
+        -14,
+        0,
+        15
+      ],
+      "id": "out1",
+      "type": "lab-potentiometer",
+      "version": 1,
+      "turn": 0
+    }
+  ],
+  "program": {
+    "language": "micropython",
+    "entry": "main.py",
+    "source": "from machine import ADC\nfrom time import sleep_ms\n\nlight = ADC(34)\ndial = ADC(35)\nwhile True:\n    print(\"LDR\", light.read(), \"POT\", dial.read())\n    sleep_ms(500)\n",
+    "boardId": "u1"
+  },
+  "wires": [
+    {
+      "from": "u1.J2-1",
+      "to": "b1.A3",
+      "color": "#da583c",
+      "id": "w0"
+    },
+    {
+      "from": "s1.V",
+      "to": "b1.B3",
+      "color": "#da583c",
+      "id": "w1"
+    },
+    {
+      "from": "out1.V",
+      "to": "b1.C3",
+      "color": "#da583c",
+      "id": "w2"
+    },
+    {
+      "from": "u1.J2-14",
+      "to": "b1.A14",
+      "color": "#232f41",
+      "id": "w3"
+    },
+    {
+      "from": "s1.G",
+      "to": "b1.B14",
+      "color": "#232f41",
+      "id": "w4"
+    },
+    {
+      "from": "out1.G",
+      "to": "b1.C14",
+      "color": "#232f41",
+      "id": "w5"
+    },
+    {
+      "from": "s1.OUT",
+      "to": "u1.J2-5",
+      "color": "#16816d",
+      "id": "w6"
+    },
+    {
+      "from": "out1.OUT",
+      "to": "u1.J2-6",
+      "color": "#9551c2",
+      "id": "w7"
+    }
+  ],
+  "insertions": []
+}

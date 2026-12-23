@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {lessonIds,validate} from '../../packages/model/lab.ts'
-import {lessonProject} from '../../packages/learning-engine/projects.ts'
+import {dualAdcProject,lessonProject} from '../../packages/learning-engine/projects.ts'
 import {devices,defaults,pack,unpack} from '../../packages/learning-engine/devices.ts'
 import {evaluator,stimulus} from '../../packages/learning-engine/grade.ts'
 import {anchors} from '../../packages/scene-3d/layout.ts'
@@ -44,6 +44,25 @@ test('ADC ảo, đảo phân áp, biến trở và ngắt nguồn',()=>{
   assert.equal(read(),0)
   p.parts[0].power='off'
   assert.throws(read,/nguồn/)
+})
+
+test('Hai kênh ADC độc lập, từ chối nối chung OUT và đọc lại dữ liệu cũ',()=>{
+  const p=dualAdcProject('')
+  const sensor=p.wires.find(w=>w.from==='s1.OUT')!,dial=p.wires.find(w=>w.from==='out1.OUT')!
+  const hardware=devices(validate(p))
+  for(let step=0;step<=100;step+=10){
+    const env={...defaults,temperature:50,humidity:100,distance:200,light:20,dial:step}
+    const state=unpack(pack(env))
+    assert.deepEqual(state,env)
+    assert.equal(hardware.call('adc',34,0,0,state),819)
+    assert.equal(hardware.call('adc',35,0,0,state),Math.round(step*4095/100))
+  }
+  assert.throws(()=>pack({...defaults,dial:105}),/10%/)
+  assert.deepEqual(unpack(pack(defaults)),defaults)
+  sensor.to='b1.A6'
+  dial.to='b1.B6'
+  p.wires.push({from:'u1.J2-5',to:'b1.C6',id:'shared',color:'#112233'})
+  assert.throws(()=>devices(validate(p)).call('adc',34,0,0,defaults),/nhiều đầu ra/)
 })
 
 test('DHT22 và OLED · chu kỳ đọc, sai địa chỉ, đổi dữ liệu, mất dây, khởi động lại',()=>{
@@ -98,6 +117,12 @@ test('Còi, RGB và tiếp điểm tải ảo phụ thuộc nguồn và GPIO',()
   rgb.call('duty',21,128,0,defaults)
   assert.equal(rgb.observe({}).byPart?.out1.color,'#008000')
   assert.throws(()=>rgb.call('duty',21,256,0,defaults),/255/)
+  w.to='b1.A6'
+  p.wires.find(w=>w.id==='blue')!.to='b1.B6'
+  p.wires.push({from:'u1.J2-9',to:'b1.C6',id:'shared',color:'#112233'})
+  const shared=devices(validate(p))
+  shared.call('duty',25,128,0,defaults)
+  assert.equal(shared.observe({}).byPart?.out1.color,'#800080')
   p.parts[0].power='off'
   assert.equal(devices(p).observe({25:1,21:1,22:1}).rgb,0)
   // The green channel and ground must always be distinct physical contacts.

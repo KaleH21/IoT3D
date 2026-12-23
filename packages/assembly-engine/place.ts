@@ -144,6 +144,7 @@ export function placementIssue(p:Lab,id:string) {
 export function removePart(p:Lab,item:Part) {
   const has=(id:string)=>id.startsWith(item.id+'.')
   const next=structuredClone(p)
+  if(p.meter&&[p.meter.positive,p.meter.ground,p.meter.probe].some(has))delete next.meter
   for(const a of next.parts){
     if(item.type===plate && p.insertions.some(([lead,hole])=>has(hole)&&lead.startsWith(a.id+'.')))
       a.positionMm=center(p,a)

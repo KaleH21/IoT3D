@@ -9,8 +9,8 @@ import {session} from './runtimeSession'
 import './room.css'
 
 type Reading={ms:number,value:number,delivered:boolean}
-type Props={config?:Room,save:(v:Room)=>void,close:()=>void,saved:string}
-export default function Greenhouse({config=starter,save,close,saved}:Props){
+type Props={config?:Room,save:(v:Room)=>void,close:()=>void,saved:string,exportText:(name:string,source:string)=>void}
+export default function Greenhouse({config=starter,save,close,saved,exportText}:Props){
   const [running,run]=useState(false)
   const [online,connect]=useState(true)
   const [fan,drive]=useState(false)
@@ -94,6 +94,10 @@ export default function Greenhouse({config=starter,save,close,saved}:Props){
       <textarea aria-label={'Mã bo '+id} spellCheck={false} readOnly={running} maxLength={32768} value={config[id]}
         onChange={e=>save({...config,[id]:e.target.value})}/>
     </label>)}</div>
+    <div className="roomRow">
+      {(['A','B'] as const).map(id=><button key={id} onClick={()=>exportText('greenhouse-'+id+'.py',config[id])}>Xuất mã bo {id}</button>)}
+      <small>Mã MicroPython dùng thư viện ảo của IoTLab. Chưa hỗ trợ nạp trực tiếp lên bo.</small>
+    </div>
     <p>Tắt nguồn để sửa MicroPython. Thử tăng lên 30 °C rồi giảm xuống 29 và 28 °C. Mẫu mất hiệu lực sau 4 giây mô phỏng.</p>
     <BusScope/>
     <h3>MQTT ảo · {topic}</h3>

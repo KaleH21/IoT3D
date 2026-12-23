@@ -1,5 +1,7 @@
 # C02 · 15 mục đầu và 5 mạch thực hành
 
+23/12/2026 · [Mẫu hai đầu vào ADC](../../examples/dual-adc/README.md) dùng GPIO34 và GPIO35. [Ca thử](../../tests/simulation/academy.test.ts) quét 11 nấc biến trở, phát hiện nối chung hai OUT và kiểm tra PWM trên hai màu cùng mạng. B3F dùng dây rời, chưa tự cắm qua rãnh. Xem [kết quả M04](../../docs/evidence/M04.md).
+
 [Chỉ mục](README.md) · M01–M04 · Phụ thuộc **C00, C01** · [Phiếu nghiệm thu](phieu.md)
 
 **Đích** — Hoàn thành [M04](../../prompts/phases/M04-academy.md) về kho và bài thực hành. Xử lý các lỗi hình học M01–M02 và runtime M03 liên quan trước khi nghiệm thu. Dùng [lộ trình học](../03-learning.md) để đồng bộ thứ tự.

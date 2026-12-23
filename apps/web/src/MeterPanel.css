@@ -1,0 +1,29 @@
+.dc{height:100dvh;overflow:auto;background:#edf3f6;color:#19354a;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+.dc header,.dc-actions,.dc label,.dc h2,.dc button{display:flex;align-items:center;gap:10px}
+.dc header{height:auto;padding:14px 4%;background:white;flex-wrap:wrap}
+.dc header small{margin-left:auto}
+.dc-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;max-width:1140px;margin:24px auto;padding:0 16px}
+.dc section,.dc form{padding:22px;background:white;border-radius:16px;margin-bottom:16px;box-shadow:0 3px 14px #19354a0a;align-self:start;overflow:auto}
+.dc h2{font-size:19px;margin:18px 0 12px}
+.dc h2:first-child{margin-top:0}
+.dc h3{font-size:15px;margin:20px 0 10px}
+.dc button,.dc input,.dc select{border:1px solid #c9d8e0;background:white;color:inherit;font:inherit;padding:8px 10px;border-radius:9px}
+.dc button{cursor:pointer;font-weight:600;justify-content:center}
+.dc button:hover{border-color:#13917e}
+.dc button:disabled{opacity:.5;cursor:default}
+.dc button svg{width:18px;height:18px}
+.dc .dc-primary{color:white;background:#087769;border-color:transparent}
+.dc form button{width:100%;margin:20px 0 12px}
+.dc label,.dc-actions{justify-content:space-between;margin:7px 0;overflow-wrap:anywhere}
+.dc-actions{flex-wrap:wrap}
+.dc input,.dc select{width:51%}
+.dc small{color:#4c6476;font-size:13px}
+.dc .dc-values{display:flex;flex-wrap:wrap;gap:20px;background:#12374a;color:#e2f6ff}
+.dc-values div{flex:1;min-width:140px}
+.dc-values strong{display:block;color:#73f2ca;font-size:clamp(22px,3vw,34px)}
+.dc-chart{width:100%;height:144px;border-radius:9px;background-color:#12374a;background-image:linear-gradient(#ffffff16 1px,transparent 1px),linear-gradient(90deg,#ffffff16 1px,transparent 1px);background-size:10% 25%}
+.dc table{width:100%;border-collapse:collapse;text-align:left}
+.dc td,.dc th{padding:8px 6px;border-bottom:1px solid #dce7ed}
+.dc :is(th,td):nth-child(n+3){text-align:right}
+.dc [role=alert]{color:#992f13;border-left:4px solid #d9512a}
+@media(max-width:760px){.dc-grid{display:block;padding:0 8px;margin:12px auto}.dc form,.dc section{padding:14px}.dc table{font-size:13px}}

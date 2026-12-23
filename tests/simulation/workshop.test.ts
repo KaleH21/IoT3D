@@ -86,6 +86,37 @@ test('Truyền tín hiệu, ngưỡng quạt, mất mạng, mất nguồn',()=>{
   assert.equal(output(bench,'fan',environment()).level,0)
   assert.ok(!validBench({...bench,inputs:[]}))
 })
+test('BOM nhà kính tách hai bo, không trộn dây Blink, không xuất mã người học',()=>{
+  const p=upgrade(demo as Project,'print(1)')
+  const before=inventory(p)
+  assert.doesNotMatch(before,/Nhà kính/)
+  const room={...starter,A:'print("mã riêng")'}
+  const q=validate({...p,greenhouse:room})
+  const rows=inventory(q).split('\r\n')
+  for(const id of ['A','B'] as const){
+    const model=boardProject(id,room[id])
+    assert.ok(rows.includes('Nhà kính '+id+',jumper-wire,'+model.wires.length))
+    for(const part of model.parts)assert.ok(rows.includes('Nhà kính '+id+','+part.type+',1'))
+  }
+  assert.ok(rows.includes('Nhà kính B,Quạt ảo,1'))
+  assert.ok(rows.includes('Bàn điện,jumper-wire,2'))
+  assert.doesNotMatch(inventory(q),/mã riêng/)
+  assert.equal(inventory(p),before)
+})
+test('Tháo bộ điều khiển chỉ bỏ dây phụ thuộc của phương tiện đó khỏi BOM',()=>{
+  for(const vehicle of ['car','drone'] as const){
+    const p=upgrade(demo as Project,'')
+    p.assembly={version:1,car,drone}
+    const before=inventory(p).split('\r\n')
+    p.assembly[vehicle]=toggleSlot(vehicle,p.assembly[vehicle],'control')
+    const after=inventory(validate(p)).split('\r\n')
+    assert.ok(before.includes(vehicle+',Dây Pin → điều khiển,1'))
+    assert.ok(!after.includes(vehicle+',Dây Pin → điều khiển,1'))
+    assert.ok(after.includes(vehicle+',Pin ảo,1'))
+    const other=(row:string)=>!row.startsWith(vehicle+',')
+    assert.deepEqual(after.filter(other),before.filter(other))
+  }
+})
 test('Giữ thiết kế v2, BOM và từ chối khóa lạ',()=>{
   const p=upgrade(demo as Project,'print(1)')
   const q=validate(JSON.parse(JSON.stringify({...p,bench,assembly:{version:1,car,drone}})))

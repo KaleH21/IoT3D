@@ -1,0 +1,52 @@
+{
+  "report": [
+    {
+      "title": "Đèn LED nhấp nháy",
+      "type": null,
+      "points": 212,
+      "wires": 2,
+      "sourceLength": 149,
+      "bom": [
+        "Khu vực,Linh kiện,Số lượng",
+        "Bàn điện,esp32-devkitc-v4-wroom32e,1",
+        "Bàn điện,breadboard-mini,1",
+        "Bàn điện,resistor 330 Ω,1",
+        "Bàn điện,led-red,1",
+        "Bàn điện,jumper-wire,2"
+      ]
+    },
+    {
+      "title": "Nút nhấn điều khiển LED",
+      "type": "button-virtual",
+      "points": 214,
+      "wires": 4,
+      "sourceLength": 276,
+      "bom": [
+        "Khu vực,Linh kiện,Số lượng",
+        "Bàn điện,esp32-devkitc-v4-wroom32e,1",
+        "Bàn điện,breadboard-mini,1",
+        "Bàn điện,resistor 330 Ω,1",
+        "Bàn điện,led-red,1",
+        "Bàn điện,button-virtual,1",
+        "Bàn điện,jumper-wire,4"
+      ]
+    },
+    {
+      "title": "Nút bốn chân B3F-1000",
+      "type": "omron-b3f-1000",
+      "points": 216,
+      "wires": 3,
+      "sourceLength": 162,
+      "bom": [
+        "Khu vực,Linh kiện,Số lượng",
+        "Bàn điện,esp32-devkitc-v4-wroom32e,1",
+        "Bàn điện,breadboard-mini,1",
+        "Bàn điện,resistor 330 Ω,1",
+        "Bàn điện,led-red,1",
+        "Bàn điện,omron-b3f-1000,1",
+        "Bàn điện,jumper-wire,3"
+      ]
+    }
+  ],
+  "errors": []
+}

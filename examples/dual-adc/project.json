@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "title": "Hai đầu vào ADC",
+  "program": {
+    "language": "micropython",
+    "entry": "main.py"
+  },
+  "parts": [
+    {
+      "positionMm": [
+        -45,
+        0,
+        0
+      ],
+      "id": "u1",
+      "type": "esp32-devkitc-v4-wroom32e",
+      "version": 1,
+      "power": "virtual-usb"
+    },
+    {
+      "positionMm": [
+        20,
+        0,
+        0
+      ],
+      "id": "b1",
+      "type": "breadboard-mini",
+      "version": 1
+    },
+    {
+      "id": "s1",
+      "type": "lab-ldr",
+      "version": 1,
+      "positionMm": [
+        -14,
+        0,
+        -16
+      ]
+    },
+    {
+      "id": "out1",
+      "type": "lab-potentiometer",
+      "version": 1,
+      "positionMm": [
+        -14,
+        0,
+        15
+      ]
+    }
+  ],
+  "insertions": [],
+  "wires": [
+    {
+      "from": "u1.J2-1",
+      "to": "b1.A3",
+      "color": "#da583c"
+    },
+    {
+      "from": "s1.V",
+      "to": "b1.B3",
+      "color": "#da583c"
+    },
+    {
+      "from": "out1.V",
+      "to": "b1.C3",
+      "color": "#da583c"
+    },
+    {
+      "from": "u1.J2-14",
+      "to": "b1.A14",
+      "color": "#232f41"
+    },
+    {
+      "from": "s1.G",
+      "to": "b1.B14",
+      "color": "#232f41"
+    },
+    {
+      "from": "out1.G",
+      "to": "b1.C14",
+      "color": "#232f41"
+    },
+    {
+      "from": "s1.OUT",
+      "to": "u1.J2-5",
+      "color": "#16816d"
+    },
+    {
+      "from": "out1.OUT",
+      "to": "u1.J2-6",
+      "color": "#9551c2"
+    }
+  ]
+}

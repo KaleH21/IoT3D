@@ -10,6 +10,7 @@ import { buildConnectivity } from '../circuit/connectivity.ts'
 import {validAssembly,type Assembly} from '../robotics/workshop.ts'
 import {validBench,type Bench} from './bench.ts'
 import {programEntries,type Language} from './language.ts'
+import {validMeter,type Meter} from './analog.ts'
 
 export const catalog: PartSpec[] = [esp, bread, resistor, led, button, tactile,...training]
 export const board = esp.type
@@ -23,6 +24,7 @@ export type Part = Project['parts'][number] & { turn: number, positionMm: [numbe
 export const lessonIds=['blink','button','street','climate','gate'] as const
 export type LessonId=typeof lessonIds[number]
 export type Lab = {
+  meter?:Meter
   lesson?:LessonId
   kind?: ProjectKind
   assembly?: Assembly
@@ -77,7 +79,7 @@ function keys(obj: object, allowed: string) {
 const validId = (x: string) => typeof x === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(x)
 export function validate(raw: unknown): Lab {
   const p = raw as Lab
-  keys(p,'schemaVersion title parts program insertions wires inputGpio assembly bench greenhouse kind lesson')
+  keys(p,'schemaVersion title parts program insertions wires inputGpio assembly bench greenhouse kind lesson meter')
   check(p.lesson===undefined||lessonIds.includes(p.lesson),'Bài học không hợp lệ.')
   check(p.kind===undefined||typeof p.kind==='string'&&Object.hasOwn(projectKinds,p.kind),'Loại dự án không hợp lệ.')
   if(p.bench!==undefined)check(validBench(p.bench),'Bàn tín hiệu không hợp lệ.')
@@ -136,6 +138,7 @@ export function validate(raw: unknown): Lab {
     check(typeof w.from === 'string' && typeof w.to === 'string')
     ids.add(w.id)
   }
-  buildConnectivity(p,catalog)
+  const {nodeOf}=buildConnectivity(p,catalog)
+  if(p.meter!==undefined)check(validMeter(p.meter,nodeOf),'Cấu hình đo mạch không hợp lệ.')
   return p
 }

@@ -1,5 +1,7 @@
 # C01 · Dựng hình 3D và kiểm định ngoại quan
 
+23/12/2026 · [B3F-1000](../../docs/evidence/M04.md) đã đo chân tại mặt tựa và đầu chân trên từng GLB, thử cả ba góc. Chưa kiểm chứng bán kính uốn, chữ đúc mặt đáy và khả năng cắm bảng. Các mẫu khác vẫn cần đối chiếu riêng.
+
 [Chỉ mục](README.md) · M01–M02 · Phụ thuộc **C00** · [Phiếu nghiệm thu](phieu.md)
 
 **Kết quả mong muốn** — Khi phóng gần, người học nhận ra đúng biến thể qua hình dáng, ký hiệu, mặt dưới và chi tiết lắp ráp. Khi thu nhỏ, vẫn phân biệt được chiều cắm và chọn đúng chân. Áp dụng quy trình này cho mọi lô vật lý ở các phase sau.

@@ -11,7 +11,7 @@
     "typecheck": "tsc -p apps/web",
     "lint": "eslint apps/web/src packages tests",
     "e2e": "playwright test",
-    "test": "node apps/web/tools/bake-models.mjs --ensure && node --test tests/blink.test.ts tests/catalog.test.ts tests/simulation/digital.test.ts tests/simulation/workshop.test.ts tests/simulation/academy.test.ts",
+    "test": "node apps/web/tools/bake-models.mjs --ensure && node --test tests/blink.test.ts tests/catalog.test.ts tests/simulation/digital.test.ts tests/simulation/workshop.test.ts tests/simulation/academy.test.ts tests/simulation/analog.test.ts",
     "check": "node tools/quality/kit.mjs && npm run test",
     "status": "node tools/quality/kit.mjs --status"
   },

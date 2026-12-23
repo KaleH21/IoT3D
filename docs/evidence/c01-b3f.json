@@ -1,0 +1,81 @@
+{
+  "views": [
+    {
+      "name": "front",
+      "points": [
+        {
+          "point": "pa006d498.1",
+          "hit": "pa006d498.1",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.2",
+          "hit": "pa006d498.2",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.3",
+          "hit": "pa006d498.3",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.4",
+          "hit": "pa006d498",
+          "status": "Bị che",
+          "reason": "Thân che"
+        }
+      ]
+    },
+    {
+      "name": "top",
+      "points": [
+        {
+          "point": "pa006d498.1",
+          "hit": "pa006d498.1",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.2",
+          "hit": "pa006d498.2",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.3",
+          "hit": "pa006d498.3",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.4",
+          "hit": "pa006d498.4",
+          "status": "Đúng"
+        }
+      ]
+    },
+    {
+      "name": "bottom",
+      "points": [
+        {
+          "point": "pa006d498.1",
+          "hit": "pa006d498.1",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.2",
+          "hit": "pa006d498.2",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.3",
+          "hit": "pa006d498.3",
+          "status": "Đúng"
+        },
+        {
+          "point": "pa006d498.4",
+          "hit": "pa006d498.4",
+          "status": "Đúng"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

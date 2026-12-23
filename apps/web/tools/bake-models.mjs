@@ -5,6 +5,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {batch} from './pack-model.mjs'
 import {training} from '../../../packages/catalog/training.ts'
+import button from '../../../packages/catalog/omron-b3f-1000/mechanical.json' with {type:'json'}
 
 import {local} from '../../../packages/scene-3d/layout.ts'
 import {board as esp,plate as bread,tactileButton,spec} from '../../../packages/model/lab.ts'
@@ -185,15 +186,33 @@ function make(family,lod,atlas){
       break
     }
     case tactileButton:{
-      box(0,1.55,0,6,3.1,6,'#202932',.35)
-      box(0,3.25,0,6,.3,6,metal,.18)
-      disk(0,3.85,0,1.75,.9,'#242c32','plunger')
-      if(mid)ring(0,3.4,0,1.91,.08,metal)
+      const {body,coverHeight:cap,height,plungerDiameter,leadLength,leadWidth,leadThickness,leadSpan}=button
+      const radius=plungerDiameter/2
+      box(0,1.72,0,body,2.92,body,'#303036',.26)
+      for(const side of opposite)box(0,.14,side*2.23,4.85,.28,1.05,'#3d3c41',.08)
+      box(0,cap-.11,0,body,.22,body,metal,.11)
+      const profile=[[0,cap-.28],[radius,cap-.28],[radius,height-.12],
+        ...(mid?[[radius-.035,height-.04]]:[]),[radius-.12,height],[0,height]]
+      add(new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),Math.max(12,n)),'#efdfbe','plunger')
+      if(mid)ring(0,cap,0,radius+.12,.065,metal)
+      // The mounting plane is Y=0. The fold is illustrative between the
+      // dimensioned shoulder, outside span and tip centres (A070-E1-08 p.4).
       for(const id of ['1','2','3','4']){
         const [x,,z]=local(tactileButton,id)
-        box(x,.45,z,.3,.9,.7,metal)
-        box(x*.92,.9,z,.8,.3,.7,metal)
-        disk(x*.7,3.475,z,.32,.15,dark)
+        const side=Math.sign(x),root=Math.abs(x),outer=leadSpan/2,t=leadThickness
+        const contour=[[2.8,1.15],[root,1.15],[root+t/2,.96],[root+t/2,0],
+          [outer,-1.85],[root+t/2,-2.78],[root+t/2,-leadLength],[root-t/2,-leadLength],
+          [root-t/2,-2.7],[outer-t,-1.8],[root-t/2,0],[root-t/2,.82],[2.8,.82]]
+        const shape=new T.Shape(contour.map(([a,b])=>new T.Vector2(side*a,b)))
+        // Like the DevKit headers, the metal must not intercept its own pin target.
+        add(new T.ExtrudeGeometry(shape,{depth:leadWidth,bevelEnabled:false}).translate(0,0,z-leadWidth/2),metal,'headers')
+        box(side*2.36,.19,z,.82,.38,.88,'#201f23',.075)
+        disk(side*2.18,cap+.1,z,.53,.2,dark)
+        if(mid){
+          add(new T.SphereGeometry(.53,n,6,0,Math.PI*2,0,Math.PI/2).scale(1,.36,1)
+            .translate(side*2.18,cap+.2,z),'#19181a')
+          box(side*2.48,cap-.44,z,.92,.55,.13,metal,.04)
+        }
       }
       break
     }
@@ -374,6 +393,7 @@ function make(family,lod,atlas){
 
 const families=[...training.map(m=>m.family),...extra]
 const latest=Math.max(...['bake-models.mjs','pack-model.mjs','../../../packages/scene-3d/layout.ts',
+  '../../../packages/catalog/omron-b3f-1000/mechanical.json',
   '../../../packages/catalog/omron-b3f-1000/anchors.json','../../../packages/catalog/training.ts',
   ...[esp,bread].map(type=>'../../../packages/catalog/'+type+'/part.json')]
   .map(path=>statSync(new URL(path,import.meta.url)).mtimeMs))

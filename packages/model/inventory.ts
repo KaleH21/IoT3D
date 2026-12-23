@@ -1,6 +1,7 @@
 import type {Lab} from './lab.ts'
 import {kits} from '../robotics/workshop.ts'
 import {loads,sensors,type Load} from './bench.ts'
+import {boardProject} from '../protocols/room.ts'
 
 export function inventory(p:Lab){
   const rows=new Map<string,number>()
@@ -8,8 +9,15 @@ export function inventory(p:Lab){
     const key=area+','+item
     if(count)rows.set(key,(rows.get(key)??0)+count)
   }
-  for(const part of p.parts)add('Bàn điện',part.type+(part.ohms?' '+part.ohms+' Ω':''))
-  add('Bàn điện','jumper-wire',p.wires.length)
+  function circuit(area:string,design:Lab){
+    for(const part of design.parts)add(area,part.type+(part.ohms?' '+part.ohms+' Ω':''))
+    add(area,'jumper-wire',design.wires.length)
+  }
+  circuit('Bàn điện',p)
+  if(p.greenhouse){
+    for(const id of ['A','B'] as const)circuit('Nhà kính '+id,boardProject(id,p.greenhouse[id]))
+    add('Nhà kính B','Quạt ảo')
+  }
   for(const v of ['car','drone'] as const){
     for(const s of kits[v])if(p.assembly?.[v].includes(s.id)){
       add(v,s.kind==='cable'?'Dây '+s.name:s.name)

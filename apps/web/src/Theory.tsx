@@ -14,7 +14,7 @@ export function Theory({type,ohms,close}:{type:string,ohms?:number,close:()=>voi
     tryIt:'Dùng MicroPython trong Học viện. Bộ chuyển đổi ảo tích hợp nguồn phụ và điều hòa tín hiệu. Không áp dụng sơ đồ này cho thiết bị thật.',sources:[]
   }:type===tactileButton?{
     title:'Omron B3F-1000',concept:'Nút thường hở. Nhìn từ trên, hàng xa là 4–3, hàng gần là 2–1. Hai chân mỗi hàng luôn thông nhau.',
-    pins:'Nhấn để nối hai hàng. Dùng dây riêng, chưa hỗ trợ cắm lên bảng hoặc mô phỏng dội phím.',
+    pins:'Nhấn để nối hai hàng. Thân 6 × 6 mm, cao 4,3 mm. Bước chân 6,5 × 4,5 mm không trùng lưới 2,54 mm. Dùng dây riêng. Chưa mô phỏng dội phím.',
     tryIt:'Mở bài Nút bốn chân. GPIO25 giữ mức cao. Khi nhả, đường về GND hở nên LED tắt. Nếu chuyển dây s1.3 sang s1.2, LED sẽ sáng cả khi nhả. Hãy nối lại chân 3 để khôi phục.',
     sources:[['Omron B3F · trang 4','https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf#page=4']]
   }:type===virtualButton?{

@@ -1,8 +1,22 @@
 import {moduleFor} from '../catalog/training.ts'
-import {board,plate,spec,tactileButton,virtualButton,type Part} from '../model/lab.ts'
+import {board,plate,spec,tactileButton,virtualButton,type Part,type Lab} from '../model/lab.ts'
+import esp from '../catalog/esp32-devkitc-v4-wroom32e/part.json' with {type:'json'}
 import type {Point} from './layout.ts'
 
-export type Detail={title:string,text:string}
+export type Detail={title:string,text:string,terminal?:string,gpio?:number,source?:string}
+export function pinAliases(parts:Part[]){
+  const names=new Map<string,string>()
+  for(const part of parts)for(const pin of spec(part).pins){
+    const label=[pin.label,pin.gpio==null?'':'GPIO'+pin.gpio].filter(Boolean).join(' ')
+    if(label&&label!==pin.id)names.set(part.id+'.'+pin.id,label)
+  }
+  return names
+}
+
+export function connectionsAt(design:Lab,terminal:string){
+  const links=[...design.insertions,...design.wires.map(w=>[w.from,w.to])]
+  return links.flatMap(([a,b])=>a===terminal?[b]:b===terminal?[a]:[])
+}
 export function pinInfo(part:Part,id:string):Detail {
   const pin=spec(part).pins.find(x=>x.id===id)!
   const mod=moduleFor(part.type)
@@ -20,7 +34,8 @@ export function pinInfo(part:Part,id:string):Detail {
     'flash-reserved':'Dành cho bộ nhớ flash. Không dùng làm GPIO trong lab.',
     power:'Đường nguồn của bo.',ground:'Mốc 0 V chung của mạch.',enable:'Chân cho phép hoạt động và đặt lại chip.'
   }
-  return {title:pin.id+' · '+pin.label,text:(pin.gpio!=null?'GPIO'+pin.gpio+' · ':'')+(roles[pin.role!]??'Xem sơ đồ J2 và J3 của Espressif.')}
+  return {title:pin.id+' · '+pin.label,text:(pin.gpio!=null?'GPIO'+pin.gpio+' · ':'')+(roles[pin.role!]??'Xem sơ đồ J2 và J3 của Espressif.'),
+    terminal:part.id+'.'+pin.id,gpio:pin.gpio??undefined,source:esp.source+'#'+pin.id.split('-')[0].toLowerCase()}
 }
 
 // Regions match the parametric educational model, not a measured hardware footprint.

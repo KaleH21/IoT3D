@@ -1,6 +1,6 @@
 import {training,moduleFor} from '../../../packages/catalog/training'
 import {Environment,Lesson} from './Academy'
-import {defaults,pack} from '../../../packages/learning-engine/devices'
+import {defaults,pack,type Conditions} from '../../../packages/learning-engine/devices'
 import {makeLesson} from './lessons'
 import {checkWires} from './wirePath'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
@@ -9,7 +9,9 @@ import {BrowserRouter, Routes, Route, Navigate, Link, useParams, useNavigate} fr
 import Dexie from 'dexie'
 import { CircuitBoard, Undo2, Redo2, Play, Square, Pause, StepForward, RotateCw, Trash2, CheckCheck, Terminal, Code2, Power, Upload, Download, Plus, Lightbulb, Cable, Save, FilePlus2, BookOpen, X, Activity, ArrowRight, Cpu, Search, ChevronDown } from 'lucide-react'
 import { blankProject,board,plate,spec,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
-import {blinkProject} from '../../../packages/learning-engine/projects'
+import {blinkProject,dualAdcProject} from '../../../packages/learning-engine/projects'
+import dualAdcSource from '../../../examples/dual-adc/main.py?raw'
+import {dividerProject} from '../../../packages/circuit/meter'
 import { circuit } from '../../../packages/circuit/digital'
 import python from '../../../examples/blink/main.py?raw'
 import pairPython from '../../../examples/two-led/main.py?raw'
@@ -42,6 +44,7 @@ import {inventory} from '../../../packages/model/inventory'
 import {Projects} from './Projects'
 import {matchesPart,libraryStock as stock,supportLabels,type Support} from './catalog'
 const Greenhouse=lazy(()=>import('./Greenhouse'))
+const MeterPanel=lazy(()=>import('./MeterPanel'))
 const SignalBench=lazy(()=>import('./SignalBench'))
 const Workshop=lazy(()=>import('./Workshop'))
 
@@ -62,6 +65,8 @@ const languages = {
 const demo=()=>blinkProject(languages.micropython.blink)
 const projectSamples = [
   {id:'blink',title:'Đèn LED nhấp nháy',kind:'circuit',description:'Mạch LED GPIO25 đã lắp và mã MicroPython.',design:demo},
+  {id:'dc',title:'Mạch phân áp DC',kind:'circuit',description:'Đo điện áp giữa hai điện trở. Thử tải RC, RL và diode lý tưởng.',design:()=>dividerProject()},
+  {id:'parallel',title:'Hai nhánh song song',kind:'circuit',description:'Đổi điện trở từng nhánh và so tổng dòng với dòng nguồn.',design:()=>dividerProject(true)},
   {id:'pair',title:'Hai LED độc lập',kind:'circuit',description:'Điều khiển hai nhánh GPIO25 và GPIO26 bằng hàm show().',design:():Lab=>{
     const q=demo()
     q.title='Hai LED độc lập'
@@ -95,6 +100,7 @@ const projectSamples = [
       {id:'wGround',from:'s1.GND',to:'u1.J3-1',color:'#171924'})
     return q
   }},
+  {id:'dual-adc',title:'Hai đầu vào ADC',kind:'circuit',description:'Đổi ánh sáng và núm biến trở độc lập. So sánh GPIO34 và GPIO35 trên Monitor.',design:()=>dualAdcProject(template(dualAdcSource))},
   {id:'car',title:'Mã xe tự phanh · Tự lắp',kind:'car',description:'Mã có sẵn. Bạn tự lắp khung, động cơ và đầu đo.',design:()=>{
     const q=blankProject('car','Xe tự phanh')
     const esp=demo().parts[0]
@@ -143,7 +149,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const [placementMessage,setPlacementMessage]=useState('')
   const dragId=useRef('')
   const [guide,showGuide]=useState(!!initial.lesson)
-  const [conditions,adjust]=useState(defaults)
+  const [conditions,adjust]=useState<Conditions>({...defaults,dial:50})
   const {layout,toggle,resize}=useLayout()
   const [learn,study]=useState('')
   const pane=useRef<HTMLDivElement>(null)
@@ -155,6 +161,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const [menu,open]=useState(false)
   const [world,workshop]=useState(initial.kind==='car'||initial.kind==='drone')
   const [room,showRoom]=useState(false)
+  const [meter,showMeter]=useState(false)
   const [signals,benchMode]=useState(false)
   const [past,back]=useState<Lab[]>([])
   const [future,forward]=useState<Lab[]>([])
@@ -419,6 +426,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   useEffect(()=>{
     function key(e:KeyboardEvent) {
       if(ohm||world)return
+      if(meter)return
       if(room){if(e.key==='Escape')showRoom(false);return}
       if(signals){if(e.key==='Escape')benchMode(false);return}
       if(e.key==='Escape'){deselect();tell('');open(false);from('');useJumper(false)}
@@ -436,13 +444,15 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
   })
-  const controls=<>
+  const measuring=!!p.meter&&!esp
+  function openMeter(){runner.stop();deselect();open(false);showMeter(true)}
+  const controls=measuring?<button className="run" onClick={openMeter}><Activity/>Đo mạch DC</button>:<>
     {busy?<><button className="run" onClick={runner.toggle}>{runner.mode==='running'?<><Pause/>Tạm dừng</>:<><Play/>Tiếp tục</>}</button>
       {runner.mode==='paused'&&<button title="Bước một sự kiện" onClick={runner.step}><StepForward/></button>}
       <button title="Dừng" onClick={runner.stop}><Square/>Dừng</button></>:
       <button className="run" onClick={()=>{if(!p.program.source.trim()){tell('Viết chương trình trước khi chạy mô phỏng.');return}tell('');runner.run(p);runner.environment(pack(conditions))}}><Play fill="currentColor"/>Chạy mô phỏng</button>}
   </>
-  const message=runner.error||notice||(p.parts.length?state.notes.join(' '):'')
+  const message=runner.error||notice||(p.parts.length&&!measuring?state.notes.join(' '):'')
   const programEditor=<div className="code"><h4><Code2/>{p.program.entry}<small><Cpu/>
     <select aria-label="Ngôn ngữ" value={p.program.language} onChange={e=>{
       const next=e.target.value as Language
@@ -454,7 +464,9 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     {!world&&<button className="expandCode" title={codeOnly?'Hiện thông tin':'Mở rộng code'} onClick={()=>expand(!codeOnly)}><PanelBottom/></button>}</h4>
     <Editor jump={jump} key={p.program.entry} entry={p.program.entry} source={p.program.source} change={text=>{if(text.length<=32768) edit(q=>q.program.source=text);else tell('Mã nguồn vượt 32.768 ký tự.')}}/>
   </div>
-  if(room)return <Suspense fallback={<p>Đang mở nhà kính…</p>}><Greenhouse config={p.greenhouse}
+  if(meter)return <Suspense fallback={<p>Đang mở bàn đo…</p>}><MeterPanel design={p} save={commit}
+    close={()=>showMeter(false)} saved={saved} exportText={exportText}/></Suspense>
+  if(room)return <Suspense fallback={<p>Đang mở nhà kính…</p>}><Greenhouse config={p.greenhouse} exportText={exportText}
     save={greenhouse=>commit({...p,greenhouse})} close={()=>showRoom(false)} saved={saved}/></Suspense>
   if(signals)return <Suspense fallback={<p>Đang mở bàn thử…</p>}><SignalBench design={p.bench??blankBench()}
     save={bench=>commit({...p,bench})} close={()=>benchMode(false)} saved={saved}/></Suspense>
@@ -493,7 +505,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
       </div>
       <button title="Hoàn tác" disabled={!past.length} onClick={undo}><Undo2/></button>
       <button title="Làm lại" disabled={!future.length} onClick={redo}><Redo2/></button>
-      <button className="check" onClick={()=>tell([...state.notes,checkWires(p)].filter(Boolean).join(' ')||'Không phát hiện lỗi trong phạm vi kiểm tra GPIO và LED.')}><CheckCheck/>Kiểm tra</button>
+      <button className="check" onClick={()=>tell([...(measuring?[]:state.notes),checkWires(p)].filter(Boolean).join(' ')||(measuring?'Không phát hiện va chạm dây. Mở Đo mạch DC để kiểm tra điện.':'Không phát hiện lỗi trong phạm vi kiểm tra GPIO và LED.'))}><CheckCheck/>Kiểm tra</button>
       {controls}
     </header>
     <nav>{['Linh kiện','Bàn 3D','Kết nối','Code'].map(t=><button className={mobile===t?'active':''} key={t} onClick={()=>panel(t)}>{t}</button>)}</nav>
@@ -504,6 +516,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         <button className="active" style={{width:'100%',marginBottom:10}} onClick={()=>{runner.stop();deselect();open(false);workshop(true)}}>Xưởng xe và drone</button>
         <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);benchMode(true)}}>Bàn thử tín hiệu</button>
         <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);showRoom(true)}}>Nhà kính IoT</button>
+        {!esp&&!measuring&&p.parts.some(a=>a.type==='resistor')&&<button className="stockTool" onClick={openMeter}><Activity/>Đo mạch DC</button>}
         <label className="search"><Search/><input aria-label="Tìm linh kiện" value={search} onChange={e=>query(e.target.value)} placeholder="Tìm linh kiện…"/></label>
         <div className="catalogFilters">
           <select aria-label="Nhóm linh kiện" value={group} onChange={e=>setGroup(e.target.value)}>
@@ -541,7 +554,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
             })).then(count=>{
               tell(count?'Đã lưu ảnh thu nhỏ trong Dự án.':'Bản lưu đã thay đổi hoặc bị xóa. Hãy nhân bản dự án.')
             },()=>tell('Không lưu được ảnh. Kiểm tra dung lượng trình duyệt.'))
-          }} design={p} selectedId={item?.id} placement={placement} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} devices={runner.frame?.devices} buttons={runner.buttons} pin={connect}
+          }} design={p} selectedId={item?.id} placement={placement} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} levels={state.levels} devices={runner.frame?.devices} buttons={runner.buttons} pin={connect}
           projector={projector} move={(next,id)=>{
             const issue=placementIssue(next,id)
             if(issue)tell(issue)
@@ -569,7 +582,9 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
           </div>)}
           <button className="danger" title="Xóa dây (Delete)" onClick={remove}><Trash2/>Xóa</button>
         </div>}
-        <div className="readout"><Activity/>{({idle:'Sẵn sàng',running:'Đang chạy',paused:'Tạm dừng',done:'Hoàn tất',error:'Lỗi'})[runner.mode]}<span>{(runner.frame?.us||0)/1000} ms</span>
+        <div className="readout"><Activity/>{measuring&&p.meter?
+          <span>+ {p.meter.positive} · 0 V {p.meter.ground} · Đo {p.meter.probe}</span>:
+          <>{({idle:'Sẵn sàng',running:'Đang chạy',paused:'Tạm dừng',done:'Hoàn tất',error:'Lỗi'})[runner.mode]}<span>{(runner.frame?.us||0)/1000} ms</span></>}
           {state.lights.map(l=><b key={l.id}><i className={l.ma?'on':''}/>{l.id} {l.ma?'sáng':'tắt'} · {l.ma.toFixed(2)} mA</b>)}</div>
         {!!buttons.length&&<div className="virtualButtons">
           {buttons.map((button,index)=>{

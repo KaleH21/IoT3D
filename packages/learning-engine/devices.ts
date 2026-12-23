@@ -3,10 +3,19 @@ import {buildConnectivity} from '../circuit/connectivity.ts'
 import {moduleFor} from '../catalog/training.ts'
 
 export const defaults={light:70,temperature:25,humidity:60,distance:80}
-export type Conditions=typeof defaults
-// Single atomic value. Distance zero selects no echo. The dial shares the light slider.
-export const pack=(e:Conditions)=>e.temperature+(e.humidity<<6)+(e.light<<13)+(e.distance<<20)
-export const unpack=(n:number):Conditions=>({temperature:n&63,humidity:(n>>6)&127,light:(n>>13)&127,distance:(n>>20)&255})
+export type Conditions=typeof defaults & {dial?:number}
+// The upper nibble stores 11 dial positions. Zero preserves old recordings
+// in which the light slider also controlled the potentiometer.
+export function pack(e:Conditions){
+  if(e.dial!==undefined&&(!(e.dial>=0&&e.dial<=100)||e.dial%10!==0))throw Error('Núm ảo nhận 0–100%, bước 10%.')
+  const dial=e.dial===undefined?0:1+e.dial/10
+  return e.temperature|(e.humidity<<6)|(e.light<<13)|(e.distance<<20)|(dial<<28)
+}
+export function unpack(n:number):Conditions{
+  const dial=n>>>28
+  return {temperature:n&63,humidity:(n>>6)&127,light:(n>>13)&127,distance:(n>>20)&255,
+    ...(dial&&dial<=11?{dial:(dial-1)*10}:{})}
+}
 type Values={
   adc?:number, climate?:number, screen?:number, echo?:number, angle?:number, tone?:number, rgb?:number, relay?:number,color?:string
 }
@@ -46,9 +55,12 @@ export function devices(p:Lab){
       case 'adc': {
         if(![32,33,34,35,36,39].includes(pin))throw Error('ADC ảo hỗ trợ GPIO32–36 và 39.')
         const id=esp&&spec(esp).pins.find(x=>x.gpio===pin)?.id
-        const dial=id&&modules.some(m=>m.type==='lab-potentiometer'&&linked(m,'OUT',id))
+        const sensors=modules.filter(m=>id&&['lab-potentiometer','lab-ldr'].includes(m.type)&&linked(m,'OUT',id))
+        if(sensors.length>1)throw Error('GPIO'+pin+' nhận nhiều đầu ra ADC. Hãy tách các chân OUT.')
+        const dial=sensors[0]?.type==='lab-potentiometer'
         const m=device(dial?'potentiometer':'ldr','OUT',pin)
-        return save(m,'adc',Math.round(4095*(powered(m)?e.light:100-e.light)/100))
+        const percent=dial?(e.dial??e.light):(powered(m)?e.light:100-e.light)
+        return save(m,'adc',Math.round(4095*percent/100))
       }
       case 'climate': {
         const m=device('dht22','DATA',pin,true)
@@ -82,10 +94,10 @@ export function devices(p:Lab){
       case 'duty': {
         if(value<0||value>255)throw Error('PWM RGB nhận mức từ 0 đến 255.')
         const port=esp&&spec(esp).pins.find(x=>x.gpio===pin)
-        const channel=port&&['R','GREEN','B'].find(id=>modules.some(m=>m.type==='lab-led-rgb'&&linked(m,id,port.id)))
-        if(!channel)throw Error('Nối GPIO PWM tới R, GREEN hoặc B.')
-        const m=device('led-rgb',channel,pin,true)
-        duty.set(m.id+'.'+channel,value)
+        const channels=['R','GREEN','B'].filter(id=>port&&modules.some(m=>m.type==='lab-led-rgb'&&linked(m,id,port.id)))
+        if(!channels.length)throw Error('Nối GPIO PWM tới R, GREEN hoặc B.')
+        const targets=channels.map(channel=>[device('led-rgb',channel,pin,true).id,channel])
+        for(const [id,channel] of targets)duty.set(id+'.'+channel,value)
         return value
       }
       default:throw Error('API không hỗ trợ')

@@ -1,6 +1,18 @@
 import {blankProject,upgrade,validate,tactileButton,type Lab,type LessonId} from '../model/lab.ts'
 import type {Project} from '../model/project.ts'
 import blink from '../../examples/blink/project.json' with {type:'json'}
+import dualAdc from '../../examples/dual-adc/project.json' with {type:'json'}
+
+export function dualAdcProject(source:string){
+  const p=structuredClone(dualAdc)
+  if(p.schemaVersion!==1)throw Error('Cần mẫu ADC v1')
+  const parts:Project['parts']=p.parts.map(part=>{
+    if(part.positionMm.length!==3)throw Error('Sai tọa độ '+part.id)
+    const [x,y,z]=part.positionMm
+    return {...part,positionMm:[x,y,z]}
+  })
+  return upgrade({...p,schemaVersion:1,parts},source)
+}
 
 export function blinkProject(source:string){
   return upgrade(blink as Project,source)
