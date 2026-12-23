@@ -5,7 +5,6 @@ import type {Instruments} from '../../../packages/learning-engine/devices'
 import {wirePath,wireSegments} from './wirePath'
 import {Calibration,Probe,type Reading} from './Calibration'
 import {Camera,Scan,ScanSearch,ScanLine} from 'lucide-react'
-import {Resistor} from './Resistor'
 import {place,center} from '../../../packages/assembly-engine/place'
 import {boardInfo,pinInfo,type Detail} from '../../../packages/scene-3d/inspect'
 import {buildConnectivity} from '../../../packages/circuit/connectivity'
@@ -15,7 +14,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Box, Focus, Grid2X2, Minus, Plus,Info,X } from 'lucide-react'
-import {Contact,Rounded,Shield} from './SurfaceDetails'
+import {Contact,Shield} from './SurfaceDetails'
 import { board, plate, spec, isButton, tactileButton, type Lab, type Part } from '../../../packages/model/lab'
 import { anchors, local, type Point } from '../../../packages/scene-3d/layout'
 import type { Snapshot } from '../../../packages/circuit/digital'
@@ -28,17 +27,17 @@ type Props = {
   choose:(id:string,keepScene?:boolean)=>void, pin:(id:string,first?:string)=>void, move:(next:Lab,id:string)=>void
   projector:React.RefObject<((x:number,y:number,height:number)=>Point|null)|null>
 }
-const black = '#202730', gold = '#e8ae48', metal = '#cdd4d9'
+const gold = '#e8ae48', metal = '#cdd4d9'
 const vector = (p:Point)=>new T.Vector3(...p)
 const up = (p:Point,n:number):Point=>[p[0],p[1]+n,p[2]]
 function Block({at,size,color}:{at:Point,size:Point,color:string}) {
   return <mesh castShadow position={at}><boxGeometry args={size}/><meshStandardMaterial onBeforeCompile={trackLookup} color={color} roughness={0.48} metalness={color===metal?0.35:0}/></mesh>
 }
-function Rod({a,b,r,color,lit=false}:{a:Point,b:Point,r:number,color:string,lit?:boolean}) {
+function Rod({a,b,r,color}:{a:Point,b:Point,r:number,color:string}) {
   const d=vector(b).sub(vector(a))
   return <mesh castShadow position={vector(a).lerp(vector(b),0.5)} quaternion={new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize())}>
     <cylinderGeometry args={[r,r,Math.max(.01,d.length()),24]}/>
-    <meshStandardMaterial onBeforeCompile={trackLookup} color={color} metalness={color===metal||color===gold?.3:0} roughness={.28} emissive={lit?'#ff2211':'#000'}/>
+    <meshStandardMaterial onBeforeCompile={trackLookup} color={color} metalness={color===metal||color===gold?.3:0} roughness={.28}/>
   </mesh>
 }
 // Three r181 shares one DFG texture across renderers. Its dispose listeners
@@ -48,155 +47,37 @@ function trackLookup(shader:{uniforms:Record<string,T.IUniform>}){
   lookupUniform=shader.uniforms.dfgLUT
 }
 
-// All dimensions are local to the board. Keep the parent as the picking target.
-type Pad=[Point,Point]
-const copper:Pad[]=[],silver:Pad[]=[],chips:Pad[]=[]
-for(let i=0;i<7;i++)copper.push([[-6+2*i,3.69,-26],[.36,.08,5]])
-for(let i=0;i<6;i++)copper.push([[-5+2*i,3.69,i%2?-23.5:-28.5],[2.36,.08,.36]])
-for(const s of [-1,1]){
-  for(let i=0;i<8;i++)silver.push([[s*3.08,2.45,10+i*.55],[.75,.43,.24]])
-  silver.push([[s*7,3,22],[4,2,4]])
-  for(let i=0;i<12;i++)copper.push([[s*8.5,3,-19+i*1.6],[1,.75,.75]])
-  for(let i=0;i<6;i++)(i%3?silver:copper).push([[s*(i%2?6:3),2.7,2+Math.floor(i/2)*2],[2,1,1]])
-  for(let i=0;i<5;i++)(i%2?silver:chips).push([[s*5,2.7,10+i*1.65],[2,1,.9]])
-}
-function BoardPads({pads,color}:{pads:Pad[],color:string}){
-  const ref=useRef<T.InstancedMesh>(null)
-  useLayoutEffect(()=>{
-    const mesh=ref.current!
-    const matrix=new T.Matrix4()
-    pads.forEach(([at,size],i)=>mesh.setMatrixAt(i,matrix.makeScale(...size).setPosition(...at)))
-    mesh.instanceMatrix.needsUpdate=true
-    mesh.computeBoundingSphere()
-  },[pads])
-  return <instancedMesh ref={ref} args={[undefined,undefined,pads.length]} castShadow>
-    <boxGeometry/>
-    <meshStandardMaterial color={color} roughness={.48} metalness={color===metal?.35:0}/>
-  </instancedMesh>
-}
-function HeaderPins(){
-  const ref=useRef<T.InstancedMesh>(null)
-  useLayoutEffect(()=>{
-    for(let i=0;i<38;i++){
-      const [x,y,z]=local(board,(i<19?'J2-':'J3-')+(1+i%19))
-      ref.current!.setMatrixAt(i,new T.Matrix4().makeTranslation(x,y-.925,z))
-    }
-    ref.current!.instanceMatrix.needsUpdate=true
-  },[])
-  return <instancedMesh ref={ref} args={[undefined,undefined,38]} castShadow raycast={()=>null}>
-    <cylinderGeometry args={[.6,.6,2.15,16]}/>
-    <meshStandardMaterial color={gold} metalness={.3} roughness={.28}/>
-  </instancedMesh>
-}
-
-const Surface=memo(function Surface({part,pixels}:{part:Part,pixels:number}) {
-  const pcb = part.type===board
-  const [w,h,y] = pcb?[27.94,48.26,2]:[36,48,5]
-  const tex = useMemo(()=>{
-    const canvas=document.createElement('canvas')
-    canvas.width=Math.ceil(w*pixels/h)
-    canvas.height=pixels
-    const c=canvas.getContext('2d')!
-    c.scale(canvas.width/w,canvas.height/h)
-    c.translate(w/2,h/2)
-    c.beginPath()
-    c.roundRect(-w/2,-h/2,w,h,.8)
-    c.clip()
-    c.fillStyle=pcb?'#212832':'#fffcf4'
-    c.fillRect(-w/2,-h/2,w,h)
-    if(pcb) {
-      c.strokeStyle='#354049'
-      c.lineWidth=.11
-      for(let i=0;i<19;i++) for(const s of [-1,1]){
-        const z=(i-9)*2.54-.02
-        c.beginPath();c.moveTo(12*s,z);c.lineTo(7.8*s,z);c.lineTo(6*s,z-1.8);c.lineTo(1.5*s,z-1.8);c.stroke()
-      }
-    }
-    c.textAlign='center'
-    c.textBaseline='middle'
-    c.font='bold 1.3px Arial'
-    for (const pin of spec(part).pins) {
-      const [x,,z]=local(part.type,pin.id)
-      if(pcb) {
-        c.fillStyle='#fff'
-        c.fillText(pin.label!.replace('IO',''),x-Math.sign(x)*2.65,z,2.9)
-        c.fillStyle='#bd8941'
-        c.beginPath(); c.arc(x,z,.92,0,Math.PI*2); c.fill()
-      } else {
-        const lip=c.createLinearGradient(x-.8,z-.8,x+.8,z+.8)
-        lip.addColorStop(0,'#6c655a');lip.addColorStop(.55,'#b8b1a4');lip.addColorStop(1,'#f3eee4')
-        c.fillStyle=lip; c.fillRect(x-.86,z-.86,1.72,1.72)
-        c.fillStyle='#252526'; c.fillRect(x-.54,z-.54,1.08,1.08)
-        c.fillStyle='#827864'; c.fillRect(x-.42,z+.31,.84,.12)
-        c.fillStyle='#394755'
-        if(pin.id.startsWith('A') || pin.id.startsWith('J')) c.fillText(pin.id.slice(1),Math.sign(x)*16.5,z)
-        if(pin.id.slice(1)==='1') for(const side of [-22.6,22.6]) c.fillText(pin.id[0],x,side)
-      }
-    }
-    if(pcb) {
-      c.fillStyle='#f8f8ed'; c.fillText('ESP32-DevKitC V4',0,8)
-      c.fillText('EN',-7,19); c.fillText('BOOT',7,19)
-    } else {
-      const trough=c.createLinearGradient(-1.65,0,1.65,0)
-      trough.addColorStop(0,'#bcb9b2');trough.addColorStop(.2,'#d7d4ce');trough.addColorStop(.95,'#f4f1e7');trough.addColorStop(1,'#aea69f')
-      c.fillStyle=trough;c.fillRect(-1.65,-24,3.3,48)
-    }
-    const t=new T.CanvasTexture(canvas)
-    t.colorSpace=T.SRGBColorSpace
-    t.anisotropy=4
-    return t
-  },[part.type,pixels])
-  useEffect(()=>()=>tex.dispose(),[tex])
-  return <>
-    <Rounded at={[0,y/2,0]} size={[w,y,h]} color={pcb?black:'#edeadf'} r={.6}/>
-    <mesh position={[0,y+.01,0]} rotation={[-Math.PI/2,0,0]} receiveShadow>
-      <planeGeometry args={[w,h]}/><meshStandardMaterial map={tex} alphaTest={.5} roughness={.86}/>
-    </mesh>
-    {pcb && <>
-      <Block at={[0,2.85,-10.5]} size={[17,1.6,21]} color={black}/>
-      <Block at={[0,2.85,-25.585]} size={[18,1.6,9.17]} color={black}/>
-      <BoardPads pads={copper} color={gold}/>
-      <BoardPads pads={silver} color={metal}/>
-      <BoardPads pads={chips} color={black}/>
-      <Shield/><HeaderPins/>
-      <Block at={[0,3,12]} size={[6,2,5]} color="#303338"/>
-      <Rounded at={[0,3.6,24]} size={[8,3.8,7]} color={metal} metal={.25} r={.65}/>
-      <Block at={[0,3.55,27.72]} size={[5.5,.53,.3]} color="#918a79"/>
-      {[-1,1].map(s=><Block key={s} at={[s*1.82,5.53,25]} size={[.93,.1,1.6]} color="#373e49"/>)}
-      <Block at={[0,3.6,27.55]} size={[6.9,2.3,.2]} color={black}/>
-      {[-1,1].map(s=><group key={s}>
-        <Block at={[s*12.7-.03,2.5,-.02]} size={[1.96,.88,48]} color="#111722"/>
-        <Rod a={[s*7,4,22]} b={[s*7,5,22]} r={1.35} color={black}/>
-      </group>)}
-    </>}
-  </>
-},(prev,next)=>prev.part.type===next.part.type&&prev.part.version===next.part.version&&prev.pixels===next.pixels)
-const lensProfile=[new T.Vector2(2.4,-3.25),...Array.from({length:9},(_,i)=>
-  new T.Vector2(2.4*Math.cos(i*Math.PI/16),2.4*Math.sin(i*Math.PI/16)))]
 const Passive=memo(function Passive({part,map,on,lod}:{part:Part,map:Map<string,Point>,on:boolean,lod:DetailLevel}) {
   const led=part.type==='led-red'
   const [a,b]=(led?['A','K']:['1','2']).map(k=>map.get(part.id+'.'+k)!)
   const mid=vector(a).lerp(vector(b),.5)
   mid.y=Math.max(a[1],b[1])+4
   const top=mid.toArray()
-  const red=on?'#ff1508':'#ab0912'
   const d=vector(b).sub(vector(a)); d.y=0; d.normalize()
-  const along=(v:number)=>mid.clone().addScaledVector(d,v).toArray()
+  // The leads follow the live insertion points, even when only one leg is plugged in.
+  const leads=useRef<T.InstancedMesh>(null)
+  useLayoutEffect(()=>{
+    const mesh=leads.current!
+    const axis=new T.Vector3(0,1,0)
+    for(const [i,start] of [a,b].entries()){
+      const end=mid.clone().addScaledVector(d,(i?1:-1)*(led?1.27:3.15))
+      const delta=end.clone().sub(vector(start))
+      const size=new T.Vector3(1,delta.length(),1)
+      const rotation=new T.Quaternion().setFromUnitVectors(axis,delta.normalize())
+      mesh.setMatrixAt(i,new T.Matrix4().compose(vector(start).lerp(end,.5),rotation,size))
+    }
+    mesh.instanceMatrix.needsUpdate=true
+    mesh.computeBoundingSphere()
+  },[a,b,mid,d,led])
   return <group>
-    {[a,b].map((v,i)=><Rod key={i} a={v} b={along((i?1:-1)*(led?1:3.6))} color={metal} r={.24}/>)}
-    {led?<group position={top} rotation={[0,Math.atan2(-d.z,d.x),0]}>
-      <Rod a={[0,0,0]} b={[0,.7,0]} color={red} lit={on} r={2.8}/>
-      {lod!==2&&<>
-      <Rod a={[-.9,0,0]} b={[-.9,3.7,0]} color={metal} r={.22}/>
-      <Rod a={[.9,0,0]} b={[.9,3.1,0]} color={metal} r={.28}/>
-      <mesh position={[0,3.2,0]}><cylinderGeometry args={[1.22,.46,1.2,20]}/><meshStandardMaterial color={metal} emissive={on?'#ffb15b':'#460606'}/></mesh>
-      </>}
-      <mesh position={[0,3.8,0]} castShadow>
-        <latheGeometry args={[lensProfile,[32,16,8][lod]]}/>
-        <meshPhysicalMaterial color={red} roughness={.18} clearcoat={lod===0?1:0} transparent opacity={on?.74:.84} emissive={on?'#ff1e04':'#350000'}/>
-      </mesh>
-      {on&&lod!==2&&<pointLight color="#ff3315" intensity={90} distance={17}/>}
-    </group>:<Resistor ohms={part.ohms??330} lod={lod} at={top} angle={Math.atan2(-d.z,d.x)}/>}
+    <instancedMesh ref={leads} args={[undefined,undefined,2]} castShadow>
+      <cylinderGeometry args={[.24,.24,1,[24,12,8][lod]]}/>
+      <meshStandardMaterial onBeforeCompile={trackLookup} color={metal} metalness={.3} roughness={.28}/>
+    </instancedMesh>
+    <group position={top} rotation-y={Math.atan2(-d.z,d.x)}>
+      <ComponentBody family={part.type} lod={lod} ohms={part.ohms} lit={on}/>
+      {led&&on&&lod!==2&&<pointLight color="#ff3315" intensity={90} distance={17}/>}
+    </group>
   </group>
 })
 function Display({value}:{value?:number}){
@@ -266,19 +147,9 @@ function TrainingModule({part,data,lod}:{part:Part,data?:Instruments,lod:DetailL
   </group>
 }
 
-function LogicButton({part,pressed}:{part:Part,pressed:boolean}) {
+function LogicButton({part,pressed,lod}:{part:Part,pressed:boolean,lod:DetailLevel}) {
   if(part.type===tactileButton)return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
-    <Block at={[0,1.55,0]} size={[6,3.1,6]} color="#202932"/>
-    <Block at={[0,3.25,0]} size={[6,.3,6]} color={metal}/>
-    <Rod a={[0,3.4,0]} b={[0,pressed?3.65:4.3,0]} r={1.75} color="#242c32"/>
-    {spec(part).pins.map(({id})=>{
-      const [x,,z]=local(part.type,id)
-      return <group key={id}>
-        <Block at={[x,.45,z]} size={[.3,.9,.7]} color={metal}/>
-        <Block at={[x*.92,.9,z]} size={[.8,.3,.7]} color={metal}/>
-        <Rod a={[x*.7,3.4,z]} b={[x*.7,3.55,z]} r={.32} color="#23272e"/>
-      </group>
-    })}
+    <ComponentBody family={part.type} lod={lod} pressed={pressed}/>
   </group>
   return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
     <Block at={[0,1,0]} size={[9,1.6,7]} color="#194d54"/>
@@ -524,9 +395,10 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
       return <group key={a.id} userData={{target:a.id}}>
         {solid?<group position={a.positionMm} rotation={[0,a.turn*Math.PI/2,0]} onPointerDown={e=>press(e,{part:a})}>
           <Contact pcb={a.type===board}/>
-          <Surface part={a} pixels={profiles[props.quality].pixels}/>
+          <ComponentBody family={a.type} lod={lod}/>
+          {a.type===board&&<Shield/>}
         </group>:<group onPointerDown={e=>press(e,{part:a})}>
-          {moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)?<LogicButton part={a} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
+          {moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)?<LogicButton lod={lod} part={a} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
             <Passive lod={lod} part={a} map={map} on={props.active.has(a.id)}/>}
         </group>}
         {pinGroups.get(a.id)}

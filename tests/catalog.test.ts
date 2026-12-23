@@ -100,7 +100,8 @@ test('LOD giữ vùng đệm, chế độ tiết kiệm giới hạn thân chi t
 })
 
 test('GLB ba mức cho từng mô-đun, vật liệu và chi tiết động không bị mất',()=>{
-  for(const {family} of training){
+  const extra=['esp32-devkitc-v4-wroom32e','breadboard-mini','omron-b3f-1000','led-red','resistor','fan']
+  for(const family of [...training.map(m=>m.family),...extra]){
     let previous=Infinity
     for(const lod of [0,1,2]){
       const file=readFileSync(new URL('../apps/web/src/models/'+family+'-'+lod+'.glb',import.meta.url))
@@ -126,6 +127,12 @@ test('GLB ba mức cho từng mô-đun, vật liệu và chi tiết động khô
       }
       for(const node of doc.nodes)assert.deepEqual(node.scale,[.001,.001,.001])
       const names=doc.nodes.map((n:{name:string})=>n.name)
+      if(family==='fan')assert.ok(names.includes('rotor'))
+      if(family==='led-red')assert.ok(names.includes('lens')&&names.includes('indicator'))
+      if(family==='resistor')assert.ok([0,1,2,3,4].every(i=>names.includes('band'+i)))
+      if(family==='omron-b3f-1000')assert.ok(names.includes('plunger'))
+      if(family.startsWith('esp32'))assert.ok(names.includes('headers')&&names.includes('ink'))
+      if(family==='breadboard-mini')assert.ok(names.includes('ink'))
       if(family==='sg90')assert.ok(names.includes('horn'))
       if(family==='led-rgb')assert.ok(names.includes('lens'))
       if(['relay-module','buzzer-passive'].includes(family))assert.ok(names.includes('indicator'))

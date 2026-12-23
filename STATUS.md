@@ -19,6 +19,10 @@
 
 ## Lịch sử phiên
 
+### 23/12/2026 · M04.1 · Sáu thân GLB bổ sung
+
+[Ảnh và kiểm tra](docs/evidence/M04.md) · 15 loại, 45 GLB tự tạo khi chạy dev, build hoặc check. Mở Blink, bài nút bốn chân, Nhà kính IoT hoặc Bàn thử tín hiệu để xem. Nhấn vào quạt để đổi góc. Tiếp theo kiểm tra mặt dưới, chân bị che và đối chiếu biến thể thực tế của linh kiện dùng chung. M04.1 vẫn đang làm, M04 còn chờ M03.
+
 ### 23/12/2026 · M04.1 · Đồ họa cho máy phổ thông
 
 [Bằng chứng](docs/evidence/M04.md) · 9 mô-đun có GLB nén ba mức, tải theo nhu cầu. Trên bàn 3D, chọn **Tiết kiệm** để giảm tải hoặc **Tự động** để ứng dụng tự hạ chất lượng khi chậm. Hàng cổng ảo tách khỏi thân và giữ nguyên mạch v1. Cần đối chiếu tiếp các biến thể vật lý, đo Iris Xe 1366 × 768 và kiểm tra thiết bị cảm ứng. M04 còn phụ thuộc M03.

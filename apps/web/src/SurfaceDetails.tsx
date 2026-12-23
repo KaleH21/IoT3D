@@ -1,16 +1,5 @@
 import {useMemo,useEffect} from 'react'
 import * as T from 'three'
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type {Point} from '../../../packages/scene-3d/layout'
-
-export function Rounded({size,at,color,r,metal=0}:{size:Point,at:Point,color:string,r:number,metal?:number}) {
-  const [w,h,d]=size
-  const geometry=useMemo(()=>new RoundedBoxGeometry(w,h,d,2,r),[w,h,d,r])
-  useEffect(()=>()=>geometry.dispose(),[geometry])
-  return <mesh position={at} geometry={geometry} receiveShadow castShadow>
-    <meshStandardMaterial roughness={.35} metalness={metal} color={color}/>
-  </mesh>
-}
 
 export function Shield() {
   const texture=useMemo(()=>{
@@ -46,7 +35,6 @@ export function Shield() {
   },[])
   useEffect(()=>()=>texture.dispose(),[texture])
   return <>
-    <Rounded at={[0,4.35,-10.5]} size={[15.8,1.6,19.7]} color="#cacdd2" metal={.32} r={.55}/>
     <mesh position={[0,5.16,-10.5]} rotation={[-Math.PI/2,0,0]} receiveShadow>
       <planeGeometry args={[15,18.8]}/>
       <meshStandardMaterial map={texture} roughness={.46} metalness={.18}/>

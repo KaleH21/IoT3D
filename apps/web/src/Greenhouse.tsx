@@ -1,3 +1,4 @@
+import {Fan} from './Fan'
 import {BusScope} from './BusScope'
 import {useEffect,useRef,useState} from 'react'
 import {defaults,pack} from '../../../packages/learning-engine/devices'
@@ -84,6 +85,7 @@ export default function Greenhouse({config=starter,save,close,saved}:Props){
         if(Number.isInteger(n)&&n>=0&&n<=65535)save({...config,seed:n})
       }}/></label>
       <small>0 giữ mọi gói, 1–65535 mô phỏng mất khoảng 25% gói.</small>
+      <Fan running={running&&fan}/>
       <strong role="status">{running&&fan?'Quạt đang quay':'Quạt dừng'}</strong>
     </div>
     {error&&<pre role="alert">{error}</pre>}

@@ -56,13 +56,14 @@ export function batch(){
         min:geometry.boundingBox.min.toArray(),max:geometry.boundingBox.max.toArray()}),
         NORMAL:attribute(normal.array,3,5126),COLOR_0:attribute(color.array,4,5121,'ATTRIBUTES',{normalized:true})}
       const indices=attribute(new Uint16Array(geometry.index.array),1,5123,'TRIANGLES')
-      const pbr={metallicFactor:name==='metal'?.62:0,roughnessFactor:name==='metal'?.28:name==='lens'?.14:.46}
+      const pbr={metallicFactor:name==='metal'||name==='headers'?.62:0,roughnessFactor:name==='metal'?.28:name==='lens'?.14:.46}
       const material={name,pbrMetallicRoughness:pbr}
       if(name==='lens'){
         material.alphaMode='BLEND'
         pbr.baseColorFactor=[1,1,1,.58]
       }
       if(name==='ink'){
+        material.alphaMode='MASK'
         attr.TEXCOORD_0=attribute(uv.array,2,5126)
         doc.images=atlas.map(png=>({mimeType:'image/png',bufferView:doc.bufferViews.push({
           buffer:0,byteOffset:push(png),byteLength:png.length})-1}))

@@ -12,6 +12,8 @@ Trên trang Dự án, chọn [một trong năm bài](content/vi/lessons/academy.
 
 Dùng Node.js 24 và pnpm 10.15.0. Mở terminal trong thư mục chứa tệp này.
 
+Các mô hình GLB được tạo cục bộ và Git bỏ qua. Cần Chrome hoặc Chromium của Playwright để vẽ nhãn. Nếu máy chưa có Chrome, chạy `pnpm exec playwright install chromium` sau khi cài dependency. Các lệnh `pnpm dev`, `pnpm build` và `npm run check` tự dựng lại khi thiếu GLB hoặc mã dựng mới hơn. Để tạo lại cả 45 tệp, chạy `node apps/web/tools/bake-models.mjs`.
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev

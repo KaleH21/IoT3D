@@ -1,11 +1,14 @@
 // Run with node apps/web/tools/bake-models.mjs. Only local geometry and artwork.
 import {chromium} from '@playwright/test'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,statSync,writeFileSync} from 'node:fs'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {batch} from './pack-model.mjs'
 import {training} from '../../../packages/catalog/training.ts'
 
+import {local} from '../../../packages/scene-3d/layout.ts'
+import {board as esp,plate as bread,tactileButton,spec} from '../../../packages/model/lab.ts'
+const extra=[esp,bread,tactileButton,'led-red','resistor','fan']
 const output=new URL('../src/models/',import.meta.url)
 mkdirSync(output,{recursive:true})
 const metal='#d5d9db',ivory='#fffdf1',dark='#171c24',blue='#194aa6',gold='#efb853'
@@ -47,6 +50,58 @@ function artwork({label,size}){
   return [base,c.toDataURL().split(',')[1]]
 }
 
+function surface({pcb,pins,pixels}){
+    const [w,h]=pcb?[27.94,48.26]:[35,47]
+    const canvas=document.createElement('canvas')
+    canvas.width=Math.ceil(w*pixels/h)
+    canvas.height=pixels
+    const c=canvas.getContext('2d')
+    c.scale(canvas.width/w,canvas.height/h)
+    c.translate(w/2,h/2)
+    c.beginPath()
+    c.roundRect(-w/2,-h/2,w,h,.8)
+    c.clip()
+    c.fillStyle=pcb?'#212832':'#fffcf4'
+    c.fillRect(-w/2,-h/2,w,h)
+    if(pcb) {
+      c.strokeStyle='#354049'
+      c.lineWidth=.11
+      for(let i=0;i<19;i++) for(const s of [-1,1]){
+        const z=(i-9)*2.54-.02
+        c.beginPath();c.moveTo(12*s,z);c.lineTo(7.8*s,z);c.lineTo(6*s,z-1.8);c.lineTo(1.5*s,z-1.8);c.stroke()
+      }
+    }
+    c.textAlign='center'
+    c.textBaseline='middle'
+    c.font='bold 1.3px Arial'
+    for (const pin of pins) {
+      const [x,,z]=pin.at
+      if(pcb) {
+        c.fillStyle='#fff'
+        c.fillText(pin.label.replace('IO',''),x-Math.sign(x)*2.65,z,2.9)
+        c.fillStyle='#bd8941'
+        c.beginPath(); c.arc(x,z,.92,0,Math.PI*2); c.fill()
+      } else {
+        c.fillStyle='#b8b1a4'; c.fillRect(x-.86,z-.86,1.72,1.72)
+        c.fillStyle='#827a6d'; c.fillRect(x-.86,z-.86,1.72,.21)
+        c.fillStyle='#252526'; c.fillRect(x-.54,z-.54,1.08,1.08)
+        c.fillStyle='#827864'; c.fillRect(x-.42,z+.31,.84,.12)
+        c.fillStyle='#394755'
+        if(pin.id.startsWith('A') || pin.id.startsWith('J')) c.fillText(pin.id.slice(1),Math.sign(x)*16.5,z)
+        if(pin.id.slice(1)==='1') for(const side of [-22.6,22.6]) c.fillText(pin.id[0],x,side)
+      }
+    }
+    if(pcb) {
+      c.fillStyle='#f8f8ed'; c.fillText('ESP32-DevKitC V4',0,8)
+      c.fillText('EN',-7,19); c.fillText('BOOT',7,19)
+    } else {
+      const trough=c.createLinearGradient(-1.65,0,1.65,0)
+      trough.addColorStop(0,'#bcb9b2');trough.addColorStop(.2,'#d7d4ce');trough.addColorStop(.95,'#f4f1e7');trough.addColorStop(1,'#aea69f')
+      c.fillStyle=trough;c.fillRect(-1.65,-23.5,3.3,47)
+    }
+    return canvas.toDataURL().split(',')[1]
+}
+
 function make(family,lod,atlas){
   const {add,finish}=batch()
   const fine=lod===0,mid=lod<2,n=[32,16,10][lod]
@@ -62,7 +117,7 @@ function make(family,lod,atlas){
     add(new T.TorusGeometry(r,t,fine?6:4,n).rotateX(-Math.PI/2).translate(x,y,z),c,'metal')
   }
   function print(x,y,z,w,h,front=false){
-    if(!mid)return
+    if(!mid&&family!==esp&&family!==bread)return
     const geo=new T.PlaneGeometry(w,h)
     const uv=geo.attributes.uv
     for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
@@ -85,6 +140,113 @@ function make(family,lod,atlas){
     if(mid)for(const [x,z] of holes)ring(x,1.51,z,1.08,.16,gold)
   }
   switch(family){
+    case esp:{
+      print(0,2.01,0,27.94,48.26)
+      box(0,1,0,27.94,2,48.26,dark,.6)
+      box(0,2.85,-10.5,17,1.6,21,dark)
+      box(0,2.85,-25.585,18,1.6,9.17,'#17232c')
+      box(0,4.35,-10.5,15.8,1.6,19.7,metal,.55)
+      for(let i=0;i<7;i++)box(-6+2*i,3.69,-26,.36,.08,5,gold)
+      for(let i=0;i<6;i++)box(-5+2*i,3.69,i%2?-23.5:-28.5,2.36,.08,.36,gold)
+      box(0,3,12,6,2,5,'#303338')
+      box(0,3.6,24,8,3.8,7,metal,.65)
+      box(0,3.55,27.67,5.5,.53,.3,'#918a79')
+      box(0,3.6,27.55,6.9,2.3,.2,dark)
+      for(const s of opposite){
+        box(s*1.82,5.53,25,.93,.1,1.6,dark)
+        box(s*7,3,22,4,2,4,metal)
+        disk(s*7,4.5,22,1.35,1,dark)
+        box(s*12.7-.03,2.5,-.02,1.96,.88,48,'#111722')
+        for(let i=1;i<=19;i++){
+          const [x,y,z]=local(esp,(s<0?'J2-':'J3-')+i)
+          disk(x,y-.925,z,.6,2.15,gold,'headers',[16,10,6][lod])
+        }
+        if(mid){
+          for(let i=0;i<8;i++)box(s*3.08,2.45,10+i*.55,.75,.43,.24,metal)
+          for(let i=0;i<12;i++)box(s*8.5,3,-19+i*1.6,1,.75,.75,gold)
+          for(let i=0;i<6;i++)box(s*(i%2?6:3),2.7,2+Math.floor(i/2)*2,2,1,1,i%3?metal:gold)
+          for(let i=0;i<5;i++)box(s*5,2.7,10+i*1.65,2,1,.9,i%2?metal:dark)
+        }
+      }
+      break
+    }
+    case bread:{
+      print(0,5.01,0,35,47)
+      // The v1 workbench exposes 5 mm above the surface. Keep the top at y=5.
+      box(0,0,0,35,10,47,'#edeadf',.7)
+      for(const s of opposite){
+        for(const z of [-12,12])box(s*17.8,1,z,.7,6,3,ivory,.22)
+        if(mid)for(let i=0;i<17;i++)for(const col of (s<0?'ABCDE':'FGHIJ')){
+          const [x,y,z]=local(bread,col+(i+1))
+          // Inset contacts above the printed aperture, batched into one mesh.
+          box(x,y+.025,z+.36,.78,.05,.12,'#ac9567')
+        }
+      }
+      break
+    }
+    case tactileButton:{
+      box(0,1.55,0,6,3.1,6,'#202932',.35)
+      box(0,3.25,0,6,.3,6,metal,.18)
+      disk(0,3.85,0,1.75,.9,'#242c32','plunger')
+      if(mid)ring(0,3.4,0,1.91,.08,metal)
+      for(const id of ['1','2','3','4']){
+        const [x,,z]=local(tactileButton,id)
+        box(x,.45,z,.3,.9,.7,metal)
+        box(x*.92,.9,z,.8,.3,.7,metal)
+        disk(x*.7,3.475,z,.32,.15,dark)
+      }
+      break
+    }
+    case 'led-red':{
+      const red='#bb0a14'
+      disk(0,.5,0,2.95,1,red,'lens')
+      const steps=[12,7,4][lod]
+      const profile=[new T.Vector2(2.5,.95)]
+      for(let i=0;i<=steps;i++){
+        const a=Math.PI*.5*i/steps
+        profile.push(new T.Vector2(2.5*Math.cos(a),6.1+2.5*Math.sin(a)))
+      }
+      add(new T.LatheGeometry(profile,n),red,'lens')
+      for(const s of opposite)box(s*1.27,2,0,.5,4,.5,metal)
+      add(new T.CylinderGeometry(1.16,.45,1.15,n).translate(.42,4,0),metal,'indicator')
+      break
+    }
+    case 'resistor':{
+      const profile=[[-3.15,.25],[-3.06,.94],[-2.76,1.2],[-2.1,1.2],[-1.66,1.02],
+        [1.66,1.02],[2.1,1.2],[2.76,1.2],[3.06,.94],[3.15,.25]]
+      add(new T.LatheGeometry(profile.map(([x,r])=>new T.Vector2(r,x)),n).rotateZ(-Math.PI/2),'#edcb92')
+      // A separate node for each stripe allows 4 or 5 bands per instance.
+      for(const [i,x] of [-2.45,-1.24,.03,1.27,2.45].entries()){
+        const radius=i===0||i===4?1.21:1.03
+        add(new T.CylinderGeometry(radius,radius,.38,n,1,true).rotateZ(-Math.PI/2).translate(x,0,0),'white','band'+i)
+      }
+      break
+    }
+    case 'fan':{
+      const beige='#ead8b9',brown='#813b28'
+      const holes=[[0,0,18.6]]
+      for(const x of [-16,16])for(const z of [-16,16]){
+        holes.push([x,z,2.2])
+        for(const y of [-5,5])ring(x,y,z,2.85,.5,brown)
+      }
+      plate([[-18,-20],[18,-20],[20,-18],[20,18],[18,20],[-18,20],[-20,18],[-20,-18]],holes,10,beige,-5)
+      for(let i=0;i<4;i++)add(new T.BoxGeometry(1.7,1.3,15).translate(0,-4.2,11.5)
+        .rotateY(Math.PI*(i/2+.25)),beige)
+      disk(0,.45,0,7.2,7.7,brown,'rotor')
+      disk(0,4.35,0,5.85,.2,'#69311e','rotor')
+      for(let i=0;i<7;i++){
+        const shape=new T.Shape()
+        shape.moveTo(5,-2)
+        shape.bezierCurveTo(9,-2,13,-1,17,-5)
+        shape.quadraticCurveTo(19,0,17,5)
+        shape.quadraticCurveTo(11,8,5,2)
+        shape.closePath()
+        const blade=new T.ExtrudeGeometry(shape,{depth:.62,bevelEnabled:false,curveSegments:[10,6,3][lod]})
+        blade.rotateX(-Math.PI/2+.52).rotateY(i*2*Math.PI/7)
+        add(blade,brown,'rotor')
+      }
+      break
+    }
     case 'dht22':{
       plate([[-7.55,-10],[-5.1,-15.1],[5.1,-15.1],[7.55,-10]],[[0,-12.2,1.5]],1.5,ivory)
       box(0,2.92,0,15.1,5.84,20,ivory,.5)
@@ -210,15 +372,30 @@ function make(family,lod,atlas){
   return finish(pivot,atlas)
 }
 
-const browser=await chromium.launch({channel:'chrome'})
+const families=[...training.map(m=>m.family),...extra]
+const latest=Math.max(...['bake-models.mjs','pack-model.mjs','../../../packages/scene-3d/layout.ts',
+  '../../../packages/catalog/omron-b3f-1000/anchors.json','../../../packages/catalog/training.ts',
+  ...[esp,bread].map(type=>'../../../packages/catalog/'+type+'/part.json')]
+  .map(path=>statSync(new URL(path,import.meta.url)).mtimeMs))
+if(process.argv.includes('--ensure')&&families.every(f=>[0,1,2].every(i=>{
+  const file=statSync(new URL(f+'-'+i+'.glb',output),{throwIfNoEntry:false})
+  return file?.size&&file.mtimeMs>=latest
+})))process.exit(0)
+const channel=process.env.IOTLAB_BROWSER||(existsSync(chromium.executablePath())?'chromium':'chrome')
+const browser=await chromium.launch({channel})
 try{
   const page=await browser.newPage()
-  for(const {family} of training){
+  for(const family of families){
     const sizes=[]
     for(const lod of [0,1,2]){
       const label=labels[family]
       const atlas=label&&lod<2?(await page.evaluate(artwork,{label,size:lod===0?512:128}))
         .slice(0,lod===0?2:1).map(b=>Buffer.from(b,'base64')):[]
+      if(family===esp||family===bread){
+        const pins=spec({type:family,version:1}).pins.map(({id,label})=>({id,label,at:local(family,id)}))
+        const png=await page.evaluate(surface,{pcb:family===esp,pins,pixels:[1024,512,256][lod]})
+        atlas.push(Buffer.from(png,'base64'))
+      }
       const glb=make(family,lod,atlas)
       writeFileSync(new URL(family+'-'+lod+'.glb',output),glb)
       sizes.push(glb.length)

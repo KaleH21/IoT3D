@@ -10,11 +10,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm run check
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: npm run check
+        env:
+          IOTLAB_BROWSER: chromium
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e

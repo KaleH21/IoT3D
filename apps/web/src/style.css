@@ -243,3 +243,5 @@ nav button{font-size:13px}
 
 .scene .graphics{position:absolute;top:62px;left:12px;width:auto;max-width:150px;border:1px solid var(--line);border-radius:8px;padding:5px 7px;background:white;font-size:12px;color:#244356;z-index:1}
 @media(max-width:700px){.scene .graphics{left:8px;top:54px;max-width:105px}}
+
+button.fanView{display:block;width:124px;height:124px;padding:0;border:1px solid #cbdcde;border-radius:12px;background:#f7fafb;overflow:hidden}

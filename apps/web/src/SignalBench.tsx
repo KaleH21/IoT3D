@@ -1,3 +1,4 @@
+import {Fan} from './Fan'
 import {useState} from 'react'
 import {environment,loads,output,sample,sensors,type Bench,type Load,type Sensor} from '../../../packages/model/bench'
 import './signals.css'
@@ -80,6 +81,7 @@ export default function SignalBench({design:b,save,close,saved}:Props){
               {b.inputs.map(s=><option key={s} value={s}>{sensors[s]}</option>)}
             </select>
             <output>{result.text}</output>
+            {k==='fan'&&<Fan running={!!result.level}/>}
             {k==='servo'&&<meter min="0" max="1" value={result.level}/>}
             {k==='rgb'&&<i style={{background:result.level?'#ff4242':'#89979a'}}/>}
           </div>
