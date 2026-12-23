@@ -1,0 +1,40 @@
+{
+  "type": "onsemi-2n3906",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "onsemi 2N3906",
+  "variant": "PNP TO-92, thứ tự E-B-C",
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf",
+  "page": 2,
+  "body": [5.6, 3.7, 12.8],
+  "plug": 5,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf#page=1",
+    "https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf#page=7"
+  ],
+  "base": {
+    "drop": 0.65,
+    "ohms": 60,
+    "leakOhms": 60000000
+  },
+  "gain": 100,
+  "sat": {
+    "volts": 0.2125,
+    "ohms": 3.75
+  },
+  "leakOhms": 600000000,
+  "ratings": {
+    "amps": 0.2,
+    "watts": 0.625
+  },
+  "ratingSource": "https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf#page=1",
+  "limits": [
+    "hFE lấy mức tối thiểu 100 tại 10 mA, giảm còn 30 tại 100 mA",
+    "VCE bão hòa đi qua giá trị tối đa 0,25 V tại 10 mA và 0,4 V tại 50 mA",
+    "VBE là ước lượng trong dải của tài liệu",
+    "chân đã uốn ra bước 2,54 mm"
+  ]
+}

@@ -13,7 +13,7 @@
 
 ## C03 · Biến thể có mã hãng
 
-[Danh sách](../packages/catalog/hardware.ts) gồm 17 linh kiện dựng đúng tỷ lệ. Mỗi mã có part.json, anchors.json và mechanical.json ghi nguồn, giấy phép, định mức và giới hạn. BB830 tính tọa độ lỗ bằng công thức trong [layout.ts](../packages/scene-3d/layout.ts). Khi thêm mã mới cùng họ, bổ sung vào danh sách này, hình trong bake-models.mjs, lý thuyết trong notes.json và mô hình trong [meter.ts](../packages/circuit/meter.ts). Linh kiện hai chân khai báo leads trong mechanical.json để cắm lên bảng. Xem [phiếu 1](evidence/C03-parts.md) và [phiếu 2](evidence/C03-parts-2.md).
+[Danh sách](../packages/catalog/hardware.ts) gồm 28 linh kiện dựng đúng tỷ lệ. Mỗi mã có part.json, anchors.json và mechanical.json ghi nguồn, giấy phép, định mức và giới hạn. BB830 tính tọa độ lỗ bằng công thức trong [layout.ts](../packages/scene-3d/layout.ts). Khi thêm mã mới cùng họ, bổ sung vào danh sách này, hình trong bake-models.mjs, lý thuyết trong notes.json và mô hình trong [meter.ts](../packages/circuit/meter.ts). Linh kiện hai chân khai báo leads, linh kiện nhiều chân khai báo plug trong mechanical.json để cắm lên bảng. Xem [phiếu 1](evidence/C03-parts.md) , [phiếu 2](evidence/C03-parts-2.md) và [phiếu 3](evidence/C03-parts-3.md).
 
 ## M04 · Bộ chuyển đổi thực hành IoTLab v1
 

@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import {test,expect,type Page} from '@playwright/test'
 
 function watch(page:Page){
@@ -13,11 +14,16 @@ for(const [id,title,pins,direct] of [['usb','Nguồn USB Micro-B',5,5],['shifter
   ['ceramic','Tụ gốm 100 nF',2,0],['electrolytic','Tụ hóa 330 µF 16 V',2,0],['inductor','Cuộn cảm 1 mH',2,0],
   ['ntc','Nhiệt trở NTC 10 kΩ',2,0],['light','Cảm biến sáng KY-018',3,3],['trimmer','Chiết áp 3362P 10 kΩ',3,0],
   ['1n4148','Diode 1N4148',2,2],['1n4007','Diode 1N4007',2,2],['zener','Zener 1N4733A 5,1 V',2,2],
-  ['bridge','Cầu diode DF04M',4,4]] as const){
+  ['bridge','Cầu diode DF04M',4,4],
+  ['npn','Transistor NPN P2N2222A',3,0],['pnp','Transistor PNP 2N3906',3,0],['nmos','MOSFET kênh N IRLZ44N',3,0],
+  ['pmos','MOSFET kênh P FQP27P06',3,0],['pc817','Cách ly quang PC817X',4,0],['aa','Pin AA MN1500',2,0],
+  ['18650','Pin 18650 NCR18650B',2,0],['lipo','Pin LiPo 1200 mAh',2,0],['ldo','Ổn áp LD1117V33',3,0],
+  ['buck','Hạ áp LM2596S',4,4],['boost','Tăng áp MiniBoost 5 V',4,4]] as const){
   test('C03 · '+title,async({page})=>{
     const errors=watch(page)
     await page.goto('/')
     await page.locator('[data-lesson="gate"]').getByText('Tự lắp').click()
+    await page.getByLabel('Tìm linh kiện').fill(title)
     await page.getByTitle('Thêm '+title,{exact:true}).click()
     await page.getByTitle('Tập trung vào linh kiện').click()
     const canvas=page.locator('canvas')
@@ -137,5 +143,72 @@ test('C03 · Đảo cực nguồn trước cầu diode, tải giữ chiều',asy
   await expect(row).toBeVisible()
   expect((await row.innerText()).split(/\s+/).slice(-3)).toEqual(before.split(/\s+/).slice(-3))
   await page.screenshot({path:'docs/evidence/c03-bridge-meter.png'})
+  expect(errors).toEqual([])
+})
+
+test('C03 · Transistor đóng cắt tải và kéo thả cắm cả ba chân',async({page})=>{
+  const errors=watch(page),values=page.locator('.dc-values')
+  await sample(page,'Transistor đóng cắt tải','transistor')
+  await expect(values).toContainText('5 V')
+  await page.getByLabel('Giữ · s1').check()
+  await measure(page)
+  await expect(values).toContainText('0.0980392 V')
+  await page.screenshot({path:'docs/evidence/c03-transistor-meter.png'})
+  await page.goto('/')
+  await page.locator('[data-lesson="gate"]').getByText('Tự lắp').click()
+  await page.getByTitle('Thêm Breadboard',{exact:true}).click()
+  await page.locator('.tools').getByText('Từ trên',{exact:true}).click()
+  await page.waitForTimeout(500)
+  // The new board sits at x = 20 mm. The top view is centred on x = -12 mm.
+  const box=(await page.locator('canvas').boundingBox())!,zoom=Math.min(box.width/123,box.height/78)
+  await page.getByLabel('Tìm linh kiện').fill('2N3906')
+  const card=page.getByTitle('Lý thuyết Transistor PNP 2N3906')
+  await card.scrollIntoViewIfNeeded()
+  const from=(await card.boundingBox())!
+  await page.mouse.move(from.x+20,from.y+20)
+  await page.mouse.down()
+  await page.mouse.move(box.x+box.width/2+(20-6.35+12)*zoom,box.y+box.height/2,{steps:8})
+  await expect(page.getByText('Đã bắt dính vào lỗ trống')).toBeVisible()
+  await page.mouse.up()
+  await page.waitForTimeout(500)
+  await page.locator('.tools').getByText('3D',{exact:true}).click()
+  await page.waitForTimeout(700)
+  await page.locator('canvas').screenshot({path:'docs/evidence/c03-rigid-plugged.png'})
+  const file=page.waitForEvent('download')
+  await page.locator('.project>button').click()
+  await page.getByText('Xuất dự án').click()
+  const design=JSON.parse(readFileSync(await (await file).path(),'utf8'))
+  expect(design.insertions).toHaveLength(3)
+  expect(errors).toEqual([])
+})
+test('C03 · Cách ly quang, pin LiPo và hạ áp',async({page})=>{
+  const errors=watch(page),values=page.locator('.dc-values'),row=(name:string)=>page.locator('.dc tr').filter({hasText:new RegExp('^'+name)})
+  await sample(page,'Cách ly quang hai nguồn','isolation')
+  await expect(values).toContainText('4.1999')
+  await page.getByLabel('Giữ · s1').check()
+  await measure(page)
+  await expect(values).toContainText('0.0706466 V')
+  await expect(page.locator('.dc [role=status]')).toContainText('cách ly với nguồn chính')
+  await page.screenshot({path:'docs/evidence/c03-isolation-meter.png'})
+  await page.getByLabel('Tháo pin · v1').check()
+  await measure(page)
+  await expect(page.locator('.dc [role=alert]')).toContainText('FLOATING')
+  await sample(page,'Nguồn 3,3 V từ pin LiPo','battery')
+  await expect(values).toContainText('3.29875 V')
+  await expect(values).toContainText('129.382 mA')
+  await page.getByLabel('Mức pin (%) · v1').fill('10')
+  await measure(page)
+  await expect(values).toContainText('3.29875 V')
+  await expect(values).not.toContainText('129.382 mA')
+  await page.screenshot({path:'docs/evidence/c03-battery-meter.png'})
+  await page.getByLabel('Tháo pin · v1').check()
+  await measure(page)
+  await expect(page.locator('.dc [role=alert]')).toContainText('NO_SOURCE')
+  await sample(page,'Hạ áp LM2596S','buck')
+  await expect(values).toContainText('284.25 mA')
+  await expect(row('m1.IN')).toBeVisible()
+  await page.getByLabel('Điện áp (V)',{exact:true}).fill('6')
+  await measure(page)
+  await expect(page.locator('.dc [role=alert]')).toContainText('DOMAIN')
   expect(errors).toEqual([])
 })

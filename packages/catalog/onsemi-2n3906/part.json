@@ -1,0 +1,21 @@
+{
+  "type": "onsemi-2n3906",
+  "version": 1,
+  "family": "pnp-2n3906",
+  "title": "Transistor PNP 2N3906",
+  "pins": [
+    {
+      "id": "E",
+      "label": "E · emitter, chân 1"
+    },
+    {
+      "id": "B",
+      "label": "B · base, chân 2"
+    },
+    {
+      "id": "C",
+      "label": "C · collector, chân 3"
+    }
+  ],
+  "internalGroups": []
+}

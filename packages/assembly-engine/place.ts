@@ -1,9 +1,13 @@
 import {moduleFor} from '../catalog/training.ts'
 import {hardwareFor} from '../catalog/hardware.ts'
-import {board,plate,isPlate,isLeaded,spec,tactileButton,type Lab,type Part} from '../model/lab.ts'
-import {anchors,world,local,type Point} from '../scene-3d/layout.ts'
+import {board,plate,isPlate,isLeaded,isRigid,spec,tactileButton,type Lab,type Part} from '../model/lab.ts'
+import {anchors,pose,world,local,type Point} from '../scene-3d/layout.ts'
 
 export function center(p:Lab,part:Part):Point {
+  if(isRigid(part.type)){
+    const [x,,z]=pose(part,anchors(p)).at
+    return [x,0,z]
+  }
   if(moduleFor(part.type)||hardwareFor(part.type)&&!isLeaded(part.type)||part.type===plate||part.type===board||part.type===tactileButton)return part.positionMm
   const points=anchors(p)
   const [a,b]=spec(part).pins.map(pin=>points.get(part.id+'.'+pin.id)!)
@@ -37,6 +41,38 @@ function snap(p:Lab,part:Part,position:Point) {
   if(pair)for(let i=0;i<2;i++)p.insertions.push([ends[i],pair[i]])
 }
 
+// All terminals of a rigid part must meet free holes on separate strips.
+function snapRigid(p:Lab,part:Part,position:Point) {
+  const occupied=new Set([...p.insertions.flat(),...p.wires.flatMap(w=>[w.from,w.to])])
+  const pins=spec(part).pins.map(pin=>pin.id)
+  if(pins.some(pin=>occupied.has(part.id+'.'+pin)))return
+  const holes:{id:string,x:number,z:number,strip:string}[]=[]
+  for(const base of p.parts.filter(a=>isPlate(a.type)))spec(base).internalGroups.forEach((group,i)=>{
+    for(const pin of group){
+      const [x,,z]=world(base,local(base.type,pin))
+      if(Math.hypot(x-position[0],z-position[2])<14)holes.push({id:base.id+'.'+pin,x,z,strip:base.id+i})
+    }
+  })
+  let best=1.9
+  let found:{pairs:[string,string][],turn:number,at:Point}|undefined
+  for(const turn of [part.turn,part.turn+1,part.turn+2,part.turn+3].map(t=>t%4)){
+    const legs=pins.map(pin=>world({...part,turn,positionMm:[0,0,0]},local(part.type,pin)))
+    for(const start of holes){
+      const at:Point=[start.x-legs[0][0],0,start.z-legs[0][2]]
+      const distance=Math.hypot(at[0]-position[0],at[2]-position[2])
+      if(distance>=best-1e-6)continue
+      const hits=legs.map(([x,,z])=>holes.find(h=>Math.hypot(h.x-at[0]-x,h.z-at[2]-z)<.35))
+      if(hits.some(h=>!h||occupied.has(h.id))||new Set(hits.map(h=>h!.strip)).size<pins.length)continue
+      best=distance
+      found={turn,at,pairs:pins.map((pin,i)=>[part.id+'.'+pin,hits[i]!.id])}
+    }
+  }
+  if(!found)return
+  part.turn=found.turn
+  part.positionMm=found.at
+  p.insertions.push(...found.pairs)
+}
+
 // Use the same computed design for the live preview and the undoable placement.
 export function place(p:Lab,item:Part,at:Point,trySnap=true):Lab {
   const part={...item,positionMm:at}
@@ -48,6 +84,7 @@ export function place(p:Lab,item:Part,at:Point,trySnap=true):Lab {
   if(item.type!==board&&!isPlate(item.type)){
     next.insertions=p.insertions.filter(([end])=>!end.startsWith(part.id+'.'))
     if(trySnap&&isLeaded(part.type))snap(next,part,at)
+    if(trySnap&&isRigid(part.type))snapRigid(next,part,at)
   }
   return next
 }
@@ -67,7 +104,9 @@ function volumes(part:Part,points:Map<string,Point>){
   const real=hardwareFor(type)
   if(real&&!real.leads){
     const [w,d,h]=real.body
-    return [volume(part.positionMm[0],part.positionMm[2],0,h,(turn%2?d:w)/2,(turn%2?w:d)/2)]
+    const {at:[x,,z],angle,plugged}=pose(part,points)
+    const low=plugged?points.get(id+'.'+Object.keys(real.at)[0])![1]:0
+    return [volume(x,z,low,plugged?low+h-real.plug!:h,w/2,d/2,Math.cos(angle),-Math.sin(angle))]
   }
   if(moduleFor(type))return [volume(part.positionMm[0],part.positionMm[2],0,7,turn%2?8:10,turn%2?10:8)]
   if(type===tactileButton){
@@ -148,6 +187,8 @@ export function placementIssue(p:Lab,id:string) {
     for(const b of boxes){
       if(a===b||attachments.some(pair=>pair.includes(a.part.id)&&pair.includes(b.part.id)))continue
       if(!a.shapes.some(u=>b.shapes.some(v=>overlaps(u,v))))continue
+      if(isPlate(b.part.type)&&isRigid(a.part.type))
+        return 'Không có đủ lỗ trống trên các hàng riêng cho '+a.part.id+'. Dịch linh kiện hoặc đặt ngoài bảng để nối dây.'
       if(isPlate(b.part.type)&&isLeaded(a.part.type))
         return 'Cần hai lỗ trống cùng cột. Thả vào giữa hai lỗ hoặc đặt ngoài bảng để nối thủ công.'
       return 'Va chạm giữa '+a.part.id+' và '+b.part.id+'. Hãy chọn vị trí khác.'
@@ -161,7 +202,10 @@ export function removePart(p:Lab,item:Part) {
   if(p.meter&&[p.meter.positive,p.meter.ground,p.meter.probe].some(has))delete next.meter
   for(const a of next.parts){
     if(isPlate(item.type) && p.insertions.some(([lead,hole])=>has(hole)&&lead.startsWith(a.id+'.')))
+    {
       a.positionMm=center(p,a)
+      if(isRigid(a.type))a.turn=((Math.round(pose(a,anchors(p)).angle/(Math.PI/2))%4)+4)%4
+    }
   }
   next.parts=next.parts.filter(a=>a.id!==item.id)
   next.wires=next.wires.filter(w=>!has(w.from)&&!has(w.to))

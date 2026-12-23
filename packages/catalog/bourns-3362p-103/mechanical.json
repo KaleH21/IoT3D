@@ -9,6 +9,7 @@
   "datasheet": "https://www.bourns.com/docs/Product-Datasheets/3362.pdf",
   "page": 1,
   "body": [6.6, 6.99, 10.34],
+  "plug": 5,
   "license": "Chỉ liên kết tham khảo",
   "photos": [
     "https://www.bourns.com/docs/Product-Datasheets/3362.pdf#page=1",
@@ -21,7 +22,7 @@
   },
   "ratingSource": "https://www.bourns.com/docs/Product-Datasheets/3362.pdf#page=1",
   "limits": [
-    "thân đứng trên đầu chân, chưa cắm vào breadboard",
+    "thân đứng trên đầu chân khi chưa cắm",
     "điện trở đầu mút lấy giới hạn 1%",
     "nhiễu tiếp xúc con chạy chưa mô phỏng",
     "khe chỉnh 3D không xoay theo vị trí"

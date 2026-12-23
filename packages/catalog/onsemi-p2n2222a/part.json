@@ -1,0 +1,21 @@
+{
+  "type": "onsemi-p2n2222a",
+  "version": 1,
+  "family": "npn-2n2222",
+  "title": "Transistor NPN P2N2222A",
+  "pins": [
+    {
+      "id": "C",
+      "label": "C · collector, chân 1"
+    },
+    {
+      "id": "B",
+      "label": "B · base, chân 2"
+    },
+    {
+      "id": "E",
+      "label": "E · emitter, chân 3"
+    }
+  ],
+  "internalGroups": []
+}

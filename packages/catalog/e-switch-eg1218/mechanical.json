@@ -9,6 +9,7 @@
   "datasheet": "https://sten-eswitch-13110800-production.s3.amazonaws.com/system/asset/product_line/data_sheet/119/EG.pdf",
   "page": 2,
   "body": [11.6, 4, 12.1],
+  "plug": 4.7,
   "license": "Chỉ liên kết tham khảo",
   "photos": [
     "https://sten-eswitch-13110800-production.s3.amazonaws.com/system/asset/product_line/data_sheet/119/EG.pdf#page=2",
@@ -23,6 +24,6 @@
   "limits": [
     "chiều gạt nối chân 1 hoặc 3 theo quy ước của lab, chưa đo mẫu thật",
     "trạng thái giữa hành trình và dội tiếp điểm chưa mô phỏng",
-    "thân đứng trên đầu chân, chưa cắm vào breadboard"
+    "thân đứng trên đầu chân khi chưa cắm"
   ]
 }

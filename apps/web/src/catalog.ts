@@ -30,7 +30,18 @@ const hardwareStock:Record<string,{keywords:string,group:string}>={
   'diode-1n4148':{keywords:'diode tín hiệu DO-35',group:'Bán dẫn'},
   'diode-1n4007':{keywords:'diode chỉnh lưu DO-41',group:'Bán dẫn'},
   zener:{keywords:'zener diode ổn áp',group:'Bán dẫn'},
-  'bridge-rectifier':{keywords:'bridge rectifier cầu chỉnh lưu',group:'Bán dẫn'}
+  'bridge-rectifier':{keywords:'bridge rectifier cầu chỉnh lưu',group:'Bán dẫn'},
+  'npn-2n2222':{keywords:'2N2222 transistor BJT NPN',group:'Bán dẫn'},
+  'pnp-2n3906':{keywords:'transistor BJT PNP',group:'Bán dẫn'},
+  'nmos-logic':{keywords:'mosfet N channel logic level',group:'Bán dẫn'},
+  pmos:{keywords:'mosfet P channel',group:'Bán dẫn'},
+  pc817:{keywords:'optocoupler opto cách ly',group:'Bán dẫn'},
+  'battery-aa':{keywords:'battery AA LR6 kiềm 1.5V',group:'Nguồn'},
+  'battery-18650':{keywords:'battery li-ion lithium',group:'Nguồn'},
+  'battery-lipo':{keywords:'battery lithium polymer JST',group:'Nguồn'},
+  'ldo-3v3':{keywords:'LDO regulator AMS1117 3.3V',group:'Nguồn'},
+  lm2596:{keywords:'buck step down converter giảm áp',group:'Nguồn'},
+  'boost-converter':{keywords:'boost step up converter TPS61023',group:'Nguồn'}
 }
 export const circuitStock = [
   {id:board,title:'ESP32',keywords:'DevKitC V4 WROOM-32E vi điều khiển board bo',group:'Điều khiển',level:'simulate'},

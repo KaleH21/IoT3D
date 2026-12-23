@@ -1,0 +1,11 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://github.com/adafruit/Adafruit-TPS61023-PCB/blob/master/Adafruit%20TPS61023.brd",
+  "pins": {
+    "VIN": [-3.81, 1.65, 6.35],
+    "GND": [-1.27, 1.65, 6.35],
+    "5V": [1.27, 1.65, 6.35],
+    "EN": [3.81, 1.65, 6.35]
+  }
+}

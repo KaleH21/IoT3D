@@ -1,0 +1,38 @@
+{
+  "type": "infineon-irlz44n",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Infineon IRLZ44NPbF",
+  "variant": "Kênh N mức logic, TO-220",
+  "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf",
+  "page": 2,
+  "body": [10.2, 4.5, 28.9],
+  "plug": 8,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf#page=1",
+    "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf#page=8"
+  ],
+  "threshold": 2,
+  "ohms": 0.035,
+  "specifiedAt": 4,
+  "body_diode": {
+    "drop": 0.7,
+    "ohms": 0.024
+  },
+  "leakOhms": 2200000,
+  "ratings": {
+    "amps": 47,
+    "watts": 2
+  },
+  "ratingSource": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf#page=1",
+  "limits": [
+    "dẫn từ VGS = 2 V là ngưỡng tối đa, RDS(on) lấy 35 mΩ công bố tại 4 V",
+    "từ 2 đến 4 V tài liệu không bảo đảm RDS(on)",
+    "diode thân ước lượng, không vượt 1,3 V tại 25 A",
+    "2 W là mức khi không tản nhiệt, làm tròn xuống từ 62 °C/W",
+    "điện dung cổng chưa mô phỏng"
+  ]
+}

@@ -291,5 +291,148 @@
       ]
     ],
     "version": 1
+  },
+  "onsemi-p2n2222a": {
+    "title": "onsemi P2N2222A · Transistor NPN",
+    "concept": "Dòng nhỏ vào base điều khiển dòng lớn từ collector sang emitter.",
+    "pins": "Nhìn vào mặt phẳng có chữ, từ trái sang là C, B, E. PN2222A của hãng khác đảo thành E, B, C. Dòng collector tối đa 600 mA.",
+    "tryIt": "Mở mẫu Transistor đóng cắt tải. Giữ s1, base nhận khoảng 4 mA và r1 dẫn 49 mA. Đổi r2 lên 10 kΩ, transistor không còn bão hòa và b1.C6 tăng lên khoảng 1,4 V.",
+    "sources": [
+      [
+        "onsemi · P2N2222A",
+        "https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "onsemi-2n3906": {
+    "title": "onsemi 2N3906 · Transistor PNP",
+    "concept": "Transistor dẫn khi base thấp hơn emitter. Thường đặt ở phía nguồn dương.",
+    "pins": "Nhìn vào mặt phẳng có chữ, từ trái sang là E, B, C. Dòng collector tối đa 200 mA.",
+    "tryIt": "Nối E vào 5 V, tải từ C về 0 V, base qua 4,7 kΩ về 0 V. Tải có điện. Đưa đầu base lên 5 V thì tải mất điện.",
+    "sources": [
+      [
+        "onsemi · 2N3906",
+        "https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "infineon-irlz44n": {
+    "title": "Infineon IRLZ44N · MOSFET kênh N",
+    "concept": "Điện áp ở cổng G mở đường từ D sang S. Cổng gần như không nhận dòng ổn định.",
+    "pins": "Nhìn vào mặt có chữ, từ trái sang là G, D, S. Tab nối với D. Cần điện trở kéo G về GND để không thả nổi.",
+    "tryIt": "Nối S về 0 V, tải từ 5 V tới D, cổng về 0 V qua 10 kΩ. Đưa cổng lên 3,3 V thì dẫn nhưng có ghi chú, vì hãng chỉ công bố điện trở dẫn từ 4 V.",
+    "sources": [
+      [
+        "Infineon · IRLZ44N",
+        "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "onsemi-fqp27p06": {
+    "title": "onsemi FQP27P06 · MOSFET kênh P",
+    "concept": "Dẫn khi cổng thấp hơn nguồn S. Thường dùng đóng cắt phía dương.",
+    "pins": "Nhìn vào mặt có chữ, từ trái sang là G, D, S. Tab nối với D. Mã này cần chênh lệch hơn 4 V, dẫn tốt ở 10 V.",
+    "tryIt": "Nối S vào 12 V, tải từ D về 0 V. Kéo G về 0 V thì tải có điện, kéo G lên 12 V thì tắt.",
+    "sources": [
+      [
+        "onsemi · FQP27P06",
+        "https://www.onsemi.com/pdf/datasheet/fqp27p06-d.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "sharp-pc817x": {
+    "title": "Sharp PC817X · Cách ly quang",
+    "concept": "LED bên trong chiếu vào transistor quang. Hai phía không nối điện với nhau.",
+    "pins": "Chấm tròn đánh dấu chân 1. Bên trái là A và K của LED, bên phải là C phía trên và E phía dưới. Cắm bắc qua rãnh breadboard.",
+    "tryIt": "Mở mẫu Cách ly quang hai nguồn. Giữ s1, b1.G6 giảm từ 4,2 V xuống khoảng 0,07 V dù hai phía không chung GND. Tháo v1 thì ngõ ra mất mốc.",
+    "sources": [
+      [
+        "Sharp · PC817X",
+        "https://www.farnell.com/datasheets/73758.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "duracell-mn1500": {
+    "title": "Duracell MN1500 · Pin AA",
+    "concept": "Pin kiềm mới khoảng 1,6 V khi chưa tải. Điện áp giảm và nội trở tăng khi pin cạn.",
+    "pins": "Đầu có núm là cực dương. Dây kẹp trực tiếp vào hai cực, chưa có đế pin.",
+    "tryIt": "Kẹp Cực dương vào P và Mốc 0 V vào N, nối tải 10 Ω. Đổi mức pin từ 100 xuống 10% và xem điện áp tải.",
+    "sources": [
+      [
+        "Duracell · MN1500",
+        "https://www.ece.ucsb.edu/~ilan/Classes/ECE2A_F2010/Labs/Datasheets/Duracell%20AA%20MN1500%20LR6.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "panasonic-ncr18650b": {
+    "title": "Panasonic NCR18650B · Pin 18650",
+    "concept": "Pin Li-ion 3,6 V danh định, đầy là 4,2 V, dung lượng 3350 mAh.",
+    "pins": "Đầu có núm là cực dương. Đây là cell trần không có mạch bảo vệ. Không chập, không đấu ngược, không sạc bằng nguồn thường.",
+    "tryIt": "Kẹp Cực dương vào P, Mốc 0 V vào N, nối tải 10 Ω. Đổi mức pin và so điện áp với tải 1 Ω.",
+    "sources": [
+      [
+        "Panasonic · NCR18650B",
+        "https://www.batteryspace.com/prod-specs/NCR18650B.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "adafruit-258": {
+    "title": "Adafruit 258 · Pin LiPo 1200 mAh",
+    "concept": "Pin lithium dạng túi có mạch bảo vệ và đầu JST-PH.",
+    "pins": "Dây đỏ là P, dây đen là N. Đầu JST của hãng khác có thể đảo cực, cần đo trước khi cắm. Dòng xả tối đa 1,2 A.",
+    "tryIt": "Mở mẫu Nguồn 3,3 V từ pin LiPo. Đổi mức pin từ 100 xuống 10%. Điện áp ra giữ nguyên, dòng lấy từ pin tăng lên.",
+    "sources": [
+      [
+        "PKCELL · LP503562",
+        "https://cdn-shop.adafruit.com/product-files/258/C101-_Li-Polymer_503562_1200mAh_3.7V_with_PCM_APPROVED_8.18.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "st-ld1117v33": {
+    "title": "ST LD1117V33 · Ổn áp 3,3 V",
+    "concept": "Ổn áp tuyến tính hạ điện áp vào xuống 3,3 V, phần chênh lệch thành nhiệt.",
+    "pins": "Nhìn vào mặt có chữ, từ trái sang là GND, OUT, IN. Tab nối với OUT. Đầu vào cần cao hơn đầu ra khoảng 1,1 V, tối đa 15 V.",
+    "tryIt": "Trong mẫu Nguồn 3,3 V từ pin LiPo, đổi r1 xuống 4 Ω để xem cảnh báo quá dòng 0,8 A. Mạch thật cần tụ 10 µF ở ngõ ra.",
+    "sources": [
+      [
+        "ST · LD1117",
+        "https://cdn-shop.adafruit.com/product-files/2165/LD1117.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "az-delivery-lm2596s": {
+    "title": "AZ-Delivery LM2596S · Hạ áp",
+    "concept": "Mạch hạ áp đóng cắt đổi điện áp cao thành thấp với ít nhiệt hơn ổn áp tuyến tính.",
+    "pins": "IN+ và IN− nhận 4,5 đến 40 V. OUT+ và OUT− ra tải. Hai chân âm thông nhau. Đo và chỉnh điện áp ra trước khi nối tải.",
+    "tryIt": "Mở mẫu Hạ áp LM2596S. Nguồn 12 V cấp 0,28 A trong khi tải 5 V nhận 0,5 A. Tăng lên 24 V, dòng vào còn khoảng một nửa.",
+    "sources": [
+      [
+        "AZ-Delivery · LM2596S",
+        "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "adafruit-4654": {
+    "title": "Adafruit 4654 · Tăng áp 5 V",
+    "concept": "Mạch tăng áp đưa pin 1,8 đến 5 V lên khoảng 5 V.",
+    "pins": "Vin và GND nhận nguồn, 5V ra tải. En có sẵn điện trở kéo lên, nối En với GND để tắt.",
+    "tryIt": "Trong mẫu Nguồn 3,3 V từ pin LiPo, so dòng m1.IN với dòng m1. Dòng vào lớn hơn vì công suất gần như giữ nguyên khi điện áp tăng.",
+    "sources": [
+      [
+        "Adafruit · tệp PCB",
+        "https://github.com/adafruit/Adafruit-TPS61023-PCB/blob/master/Adafruit%20TPS61023.brd"
+      ]
+    ],
+    "version": 1
   }
 }

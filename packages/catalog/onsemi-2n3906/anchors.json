@@ -1,0 +1,10 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf#page=7",
+  "pins": {
+    "E": [-2.54, 0, 0],
+    "B": [0, 0, 0],
+    "C": [2.54, 0, 0]
+  }
+}

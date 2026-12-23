@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {analyze} from '../../packages/circuit/analog.ts'
 import {circuit} from '../../packages/circuit/digital.ts'
 import {buildConnectivity} from '../../packages/circuit/connectivity.ts'
-import {chargeProject,dividerModuleProject,fuseProject,ldrOhms,prepareMeter,rectifierProject,sensorProject,shifterProject,thermistorOhms} from '../../packages/circuit/meter.ts'
+import {batteryProject,buckProject,chargeProject,isolationProject,transistorProject,dividerModuleProject,fuseProject,ldrOhms,prepareMeter,rectifierProject,sensorProject,shifterProject,thermistorOhms} from '../../packages/circuit/meter.ts'
 import type {Sample} from '../../packages/circuit/analog.ts'
 import {fullPlate,glassFuse,hardware,levelShifter,reedSwitch,spdtSwitch} from '../../packages/catalog/hardware.ts'
 import {blankProject,board,catalog,validate,type Lab} from '../../packages/model/lab.ts'
 import {place,placementIssue,removePart} from '../../packages/assembly-engine/place.ts'
-import {anchors,local} from '../../packages/scene-3d/layout.ts'
+import {anchors,local,pose,world} from '../../packages/scene-3d/layout.ts'
 import {inventory} from '../../packages/model/inventory.ts'
 
 const near=(v:number,target:number,tolerance=1e-9)=>assert.ok(Math.abs(v-target)<=tolerance,v+' vs '+target)
@@ -20,7 +20,7 @@ function volts(p:Lab,active:string[]=[],change={}){
 }
 
 test('Dự án mẫu đặt không va chạm, lưu mở giữ nguyên và BOM đủ mã',()=>{
-  for(const p of [shifterProject(),dividerModuleProject(),fuseProject(),chargeProject(),sensorProject(),rectifierProject()]){
+  for(const p of [shifterProject(),dividerModuleProject(),fuseProject(),chargeProject(),sensorProject(),rectifierProject(),transistorProject(),isolationProject(),batteryProject(),buckProject()]){
     for(const part of p.parts)assert.equal(placementIssue(p,part.id),undefined,part.id)
     assert.deepEqual(validate(JSON.parse(JSON.stringify(p))),p)
     for(const part of p.parts)assert.ok(inventory(p).includes(','+part.type))
@@ -218,4 +218,139 @@ test('Linh kiện hai chân bắt dính đúng số lỗ, rút ra và báo khi c
   p.parts.push({id:'u1',type:board,version:1,turn:0,positionMm:[60,0,0],power:'virtual-usb'},{id:'d1',type:'vishay-1n4007',version:1,turn:0,positionMm:[0,0,60]})
   p.program.boardId='u1'
   assert.match(circuit(validate(p)).snapshot().notes.join(),/d1 chưa mô phỏng cùng ESP32/)
+})
+
+// Load r1 between two nodes, plus free wires. Every clip is a named terminal.
+function bench(parts:[string,string,number?][],wires:[string,string][],meter:object){
+  const p=blankProject('circuit','bench')
+  parts.forEach(([id,type,value],i)=>p.parts.push({id,type,version:1,turn:0,positionMm:[i*70-140,0,0],
+    ...(type==='resistor'?{ohms:value!}:value===undefined?{}:{setting:value})}))
+  p.wires=wires.map(([from,to],i)=>({id:'w'+i,from,to,color:'#000000'}))
+  p.meter={...dividerModuleProject().meter!,...meter}
+  return validate(p)
+}
+test('NPN bão hòa, khuếch đại theo hFE và tắt',()=>{
+  const p=transistorProject(),r2=p.parts.find(a=>a.id==='r2')!
+  near(volts(p,[]),5-100*5/(6e9+100),1e-9)
+  const on=circuitOf(p,['s1']),s=on.step()
+  near(s.amps.q1,5/102);near(s.volts[on.probe],2*5/102);assert.deepEqual(on.warnings(s),[])
+  r2.ohms=10000
+  // Base node by hand: (5−v)/10k = v/10k + (v−0.65)/13.
+  const v=(5/1e4+.65/13)/(2/1e4+1/13),ib=(v-.65)/13
+  const a=circuitOf(p,['s1']).step()
+  near(a.amps.q1,100*ib,1e-9);assert.ok(a.volts['b1.C6']>1&&a.volts['b1.C6']<2)
+  r2.ohms=100000
+  assert.ok(circuitOf(p,['s1']).step().amps.q1<1e-8)
+})
+test('PNP đóng phía dương, MOSFET N và P theo điện áp cổng, cổng thả nổi báo lỗi',()=>{
+  const pnp=(to:'r1.2'|'q1.E')=>bench([['b1','breadboard-mini'],['q1','onsemi-2n3906'],['r1','resistor',470],['r2','resistor',4700]],
+    [['q1.E','b1.A1'],['q1.C','r1.1'],['r1.2','b1.A2'],['q1.B','r2.1'],['r2.2',to==='r1.2'?'b1.B2':'b1.B1']],
+    {volts:5,positive:'b1.C1',ground:'b1.C2',probe:'q1.C'})
+  near(volts(pnp('r1.2')),470*(5-.2125)/(470+3.75));assert.ok(volts(pnp('q1.E'))<1e-4)
+  const mos=(type:string,gate:number,supply:number)=>{
+    const high=type==='onsemi-fqp27p06'
+    // The gate sits on a stiff divider so its voltage is known.
+    const p=bench([['b1','breadboard-mini'],['q1',type],['r1','resistor',100],['r2','resistor',1+Math.round(1000*(supply-gate))],['r3','resistor',1+Math.round(1000*gate)]],
+      [['r2.1','b1.A1'],['r2.2','b1.A3'],['r3.1','b1.B3'],['r3.2','b1.A2'],['q1.G','b1.C3'],
+        ['q1.S',high?'b1.B1':'b1.B2'],['q1.D','r1.1'],['r1.2',high?'b1.C2':'b1.C1']],
+      {volts:supply,positive:'b1.D1',ground:'b1.D2',probe:'q1.D'})
+    const c=circuitOf(p),s=c.step()
+    return {amps:Math.abs(s.amps.r1),notes:c.warnings(s).join()}
+  }
+  near(mos('infineon-irlz44n',5,5).amps,5/100.035,1e-9)
+  const logic=mos('infineon-irlz44n',3.3,5)
+  near(logic.amps,5/100.035,1e-9);assert.match(logic.notes,/dưới mức 4 V/)
+  assert.ok(mos('infineon-irlz44n',1,5).amps<1e-5)
+  near(mos('onsemi-fqp27p06',0,12).amps,12/100.07,1e-9);assert.ok(mos('onsemi-fqp27p06',12,12).amps<1e-5)
+  assert.ok(mos('onsemi-fqp27p06',2,5).amps<1e-5)
+  const open=bench([['q1','infineon-irlz44n'],['r1','resistor',100]],[['r1.2','q1.D']],{volts:5,positive:'r1.1',ground:'q1.S',probe:'q1.D'})
+  assert.throws(()=>volts(open),/FLOATING.*q1.G/)
+})
+test('Cách ly quang không có dòng qua mốc riêng, mất nguồn phụ thì mất mốc',()=>{
+  const p=isolationProject()
+  near(volts(p),4.2,1e-3)
+  const c=circuitOf(p,['s1']),s=c.step()
+  near(s.amps['u1.IN'],(3.3-1.1)/335,1e-6)
+  near(s.volts[c.probe],.05+50*(4.2-.05)/(10000+50+.065),1e-6)
+  assert.ok(Math.abs(s.injections['b1.F7'])<1e-12)
+  assert.match(c.warnings(s).join(),/cách ly/)
+  assert.throws(()=>volts(p,['s1','v1']),/FLOATING/)
+  // A weak LED current limits the output through the 50% transfer ratio.
+  p.parts.find(a=>a.id==='r1')!.ohms=33000
+  const weak=circuitOf(p,['s1']).step()
+  near(weak.amps.u1,.5*weak.amps['u1.IN'],1e-7)
+})
+test('Pin theo mức nạp, nối tiếp, tháo pin và nạp ngược',()=>{
+  const one=(type:string,setting:number,ohms=10)=>{
+    const p=bench([['v1',type,setting],['r1','resistor',ohms]],[['v1.P','r1.1'],['v1.N','r1.2']],{positive:'v1.P',ground:'v1.N',probe:'r1.1'})
+    return {p,c:circuitOf(p),s:circuitOf(p).step()}
+  }
+  for(const [type,level,emf,r] of [['duracell-mn1500',100,1.6,.12],['duracell-mn1500',50,1.27,.29],['duracell-mn1500',80,1.345,.185],['panasonic-ncr18650b',100,4.2,.065],['adafruit-258',75,3.95,.15]] as const){
+    const {c,s}=one(type,level)
+    near(s.volts[c.probe],emf*10/(10+r));near(c.supplied(s),emf/(10+r))
+  }
+  const heavy=one('adafruit-258',100,1)
+  assert.match(heavy.c.warnings(heavy.s).join(),/v1 vượt định mức 1.2 A/)
+  assert.throws(()=>volts(one('duracell-mn1500',100).p,['v1']),/NO_SOURCE/)
+  assert.throws(()=>one('duracell-mn1500',2),/ngoài miền/)
+  const pair=(flip:boolean)=>bench([['v1','duracell-mn1500',100],['v2','duracell-mn1500',100],['r1','resistor',10]],
+    [['v1.P',flip?'v2.P':'v2.N'],[flip?'v2.N':'v2.P','r1.1'],['v1.N','r1.2']],{positive:'v2.P',ground:'v1.N',probe:'r1.1'})
+  near(volts(pair(false)),3.2*10/10.24);near(volts(pair(true)),0,1e-9)
+  const back=bench([['v1','duracell-mn1500',100],['r1','resistor',10]],[['r1.2','v1.P']],{positive:'r1.1',ground:'v1.N',probe:'v1.P'})
+  assert.match(circuitOf(back).warnings(circuitOf(back).step()).join(),/nạp ngược/)
+})
+test('LDO, tăng áp và hạ áp giữ công suất, báo ngoài miền và quá tải',()=>{
+  const ldo=(input:number,ohms:number)=>{
+    const p=bench([['b1','breadboard-mini'],['u1','st-ld1117v33'],['r1','resistor',ohms]],[['u1.GND','b1.A1'],['r1.2','b1.B1'],['u1.OUT','r1.1']],
+      {volts:input,positive:'u1.IN',ground:'b1.C1',probe:'r1.1'})
+    return {c:circuitOf(p),s:circuitOf(p).step()}
+  }
+  const good=ldo(5,33);near(good.s.volts[good.c.probe],3.3*33/33.0125)
+  const low=ldo(4,33);near(low.s.volts[low.c.probe],(4-.986)*33/33.143)
+  const hot=ldo(12,10);assert.match(hot.c.warnings(hot.s).join(),/u1 vượt định mức 2 W/)
+  assert.throws(()=>ldo(16,33),/DOMAIN/)
+  const buck=buckProject(),step=circuitOf(buck).step()
+  near(step.injections['m1.INP']*12*.73,step.volts['m1.OUTP']**2/10,1e-9)
+  assert.throws(()=>volts(buck,[],{volts:6}),/DOMAIN.*6.5/)
+  const p=batteryProject()
+  const run=(setting:number)=>{
+    const q={...p,parts:p.parts.map(a=>a.id==='v1'?{...a,setting}:a)},c=circuitOf(q),s=c.step()
+    return {v:s.volts[c.probe],supply:c.supplied(s),s}
+  }
+  const full=run(100),empty=run(10)
+  near(full.v,empty.v,1e-6);assert.ok(empty.supply>full.supply*1.2)
+  const input=full.s.watts['m1.IN'],output=-full.s.watts.m1
+  assert.ok(output/input>.95&&output/input<.96,output/input+'')
+  const off=structuredClone(p)
+  off.wires.push({id:'w9',from:'m1.EN',to:'b1.E8',color:'#000000'})
+  assert.ok(Math.abs(volts(off))<1e-6)
+})
+test('Linh kiện nhiều chân cắm đủ chân trên hàng riêng, đi theo bảng khi kéo và xoay',()=>{
+  const rigid=hardware.filter(m=>m.plug!==undefined)
+  assert.equal(rigid.length,9)
+  for(const {type,pins} of rigid)for(const turn of [0,1]){
+    const p=blankProject('circuit','rigid')
+    p.parts.push({id:'b1',type:'breadboard-mini',version:1,turn,positionMm:[10,0,-5]})
+    // Two-row packages straddle the trench, the others sit on one side of it.
+    const drop=['sharp-pc817x','onsemi-df04m'].includes(type)?[0,0,1.27]:[-6.35,0,0]
+    const next=place(p,{id:'x1',type,version:1,turn:0,positionMm:[0,0,0]},world(p.parts[0],drop as [number,number,number]))
+    assert.equal(next.insertions.length,pins.length,type+' '+turn)
+    assert.deepEqual(validate(structuredClone(next)),next)
+    assert.equal(placementIssue(next,'x1'),undefined,type)
+    const {nodeOf}=buildConnectivity(next,catalog)
+    assert.equal(new Set(pins.map(pin=>nodeOf('x1.'+pin.id))).size,pins.length,type)
+    // Body origin recomputed from the holes agrees with the snapped position.
+    const before=pose(next.parts[1],anchors(next))
+    assert.ok(before.plugged&&Math.hypot(before.at[0]-next.parts[1].positionMm[0],before.at[2]-next.parts[1].positionMm[2])<.2,type)
+    const moved=place(next,next.parts[0],[60,0,20]),after=pose(moved.parts.find(a=>a.id==='x1')!,anchors(moved))
+    near(after.at[0]-before.at[0],50,1e-6);near(after.at[2]-before.at[2],25,1e-6)
+    assert.throws(()=>validate({...next,insertions:next.insertions.slice(1)}),/đủ mọi chân/)
+    const loose=removePart(next,next.parts[0])
+    assert.equal(loose.insertions.length,0)
+    assert.ok(!pose(loose.parts[0],anchors(loose)).plugged)
+  }
+  const full=blankProject('circuit','full')
+  full.parts.push({id:'b1',type:'breadboard-mini',version:1,turn:0,positionMm:[0,0,0]})
+  const crowded=place(full,{id:'q1',type:'onsemi-2n3906',version:1,turn:0,positionMm:[0,0,0]},[0,0,60])
+  assert.equal(crowded.insertions.length,0)
 })

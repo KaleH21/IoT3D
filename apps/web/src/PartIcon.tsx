@@ -7,7 +7,9 @@ import {useId} from 'react'
 const tint:Record<string,string>={'usb-supply':'#164a9c','level-shifter':'#c4161d','voltage-divider-module':'#1d2025',
   'breadboard-full':'#f4f0e6','switch-spdt':'#2a2c30','reed-switch':'#9fd3c4',fuse:'#dfeceb','capacitor-ceramic':'#2b2d33','capacitor-electrolytic':'#1d1e23',
   inductor:'#26282e','thermistor-ntc':'#2c2f35','photoresistor-module':'#15171b',trimmer:'#1f63b5','diode-1n4148':'#d0622b',
-  'diode-1n4007':'#1b1c20',zener:'#33353b','bridge-rectifier':'#1d1e22'}
+  'diode-1n4007':'#1b1c20',zener:'#33353b','bridge-rectifier':'#1d1e22',
+  'npn-2n2222':'#1b1c1f','pnp-2n3906':'#33363c','nmos-logic':'#1b1c1f',pmos:'#33363c',pc817:'#1b1c1f','battery-aa':'#c47a45',
+  'battery-18650':'#2f8f5b','battery-lipo':'#c9cdd1','ldo-3v3':'#26282c',lm2596:'#173a7a','boost-converter':'#17191d'}
 // Plan view from the catalogued body and terminal coordinates.
 function Outline({part}:{part:typeof hardware[number]}){
   const [w,d]=part.body,turned=d>w

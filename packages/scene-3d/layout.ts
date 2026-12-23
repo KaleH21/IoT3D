@@ -1,7 +1,7 @@
 import {moduleFor} from '../catalog/training.ts'
 import {fullPlate,hardwareFor} from '../catalog/hardware.ts'
 import tactile from '../catalog/omron-b3f-1000/anchors.json' with {type:'json'}
-import { board, plate, spec, tactileButton, virtualButton, type Lab, type Part } from '../model/lab.ts'
+import { board, isLeaded, plate, spec, tactileButton, virtualButton, type Lab, type Part } from '../model/lab.ts'
 
 export type Point = [number,number,number]
 // Approximate dimensions in mm for this educational view.
@@ -45,13 +45,26 @@ export function anchors(p: Lab) {
     const [id,pin]=lead.split('.')
     const other=id+'.'+({A:'K',K:'A','1':'2','2':'1'}[pin])
     const start=map.get(lead)!,end=map.get(hole)!
-    if(!attached.has(other)){
+    if(isLeaded(p.parts.find(a=>a.id===id)?.type)&&!attached.has(other)){
       const old=map.get(other)!
       map.set(other,[end[0]+old[0]-start[0],end[1],end[2]+old[2]-start[2]])
     }
     map.set(lead,end)
   }
   return map
+}
+
+// Where a rigid body stands. Once plugged in, its terminals decide, so a moved
+// or rotated board carries it along. Angle is about +Y, as in world().
+export function pose(part:Part,map:Map<string,Point>):{at:Point,angle:number,plugged:boolean} {
+  const real=hardwareFor(part.type)
+  const [first,...rest]=Object.keys(real?.at??{}),last=rest.at(-1)
+  const a=map.get(part.id+'.'+first),b=map.get(part.id+'.'+last)
+  if(real?.plug===undefined||!last||!a||!b||a[1]<=real.at[first][1]+1e-6)
+    return {at:part.positionMm,angle:part.turn*Math.PI/2,plugged:false}
+  const [x,y,z]=real.at[first],[u,,w]=real.at[last]
+  const angle=Math.atan2(w-z,u-x)-Math.atan2(b[2]-a[2],b[0]-a[0]),c=Math.cos(angle),s=Math.sin(angle)
+  return {at:[a[0]-x*c-z*s,a[1]-y-real.plug,a[2]+x*s-z*c],angle,plugged:true}
 }
 
 // DevKitC V4, front face, origin at PCB centre, +Z towards USB.

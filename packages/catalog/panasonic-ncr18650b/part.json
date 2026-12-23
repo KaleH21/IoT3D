@@ -1,0 +1,17 @@
+{
+  "type": "panasonic-ncr18650b",
+  "version": 1,
+  "family": "battery-18650",
+  "title": "Pin 18650 NCR18650B",
+  "pins": [
+    {
+      "id": "P",
+      "label": "Cực dương"
+    },
+    {
+      "id": "N",
+      "label": "Cực âm"
+    }
+  ],
+  "internalGroups": []
+}

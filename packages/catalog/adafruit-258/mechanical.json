@@ -1,0 +1,32 @@
+{
+  "type": "adafruit-258",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Adafruit 258",
+  "variant": "PKCELL LP503562 3,7 V có mạch bảo vệ, đầu JST-PH",
+  "datasheet": "https://cdn-shop.adafruit.com/product-files/258/C101-_Li-Polymer_503562_1200mAh_3.7V_with_PCM_APPROVED_8.18.pdf",
+  "page": 3,
+  "body": [88, 35, 5],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://cdn-shop.adafruit.com/970x728/258-02.jpg",
+    "https://cdn-shop.adafruit.com/970x728/258-03.jpg"
+  ],
+  "curve": [
+    [5, 3.07, 0.15],
+    [50, 3.7, 0.15],
+    [100, 4.2, 0.15]
+  ],
+  "ratings": {
+    "amps": 1.2
+  },
+  "ratingSource": "https://cdn-shop.adafruit.com/product-files/258/C101-_Li-Polymer_503562_1200mAh_3.7V_with_PCM_APPROVED_8.18.pdf#page=3",
+  "limits": [
+    "điện áp nối thẳng ba mốc 4,2 V, 3,7 V và 3,0 V của tài liệu, không phải đường xả đo được",
+    "nội trở 0,15 Ω là giả định vì tài liệu không ghi",
+    "kích thước theo mã 503562, dây vẽ rút ngắn",
+    "ngưỡng ngắt của mạch bảo vệ chưa mô phỏng"
+  ]
+}

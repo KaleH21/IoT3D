@@ -1,0 +1,37 @@
+{
+  "type": "onsemi-fqp27p06",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "onsemi FQP27P06",
+  "variant": "Kênh P −60 V, TO-220",
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/fqp27p06-d.pdf",
+  "page": 2,
+  "body": [10.2, 4.5, 28.9],
+  "plug": 8,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.onsemi.com/pdf/datasheet/fqp27p06-d.pdf#page=1",
+    "https://www.onsemi.com/pdf/datasheet/fqp27p06-d.pdf#page=7"
+  ],
+  "threshold": 4,
+  "ohms": 0.07,
+  "specifiedAt": 10,
+  "body_diode": {
+    "drop": 0.8,
+    "ohms": 0.05
+  },
+  "leakOhms": 60000000,
+  "ratings": {
+    "amps": 27,
+    "watts": 2
+  },
+  "ratingSource": "https://www.onsemi.com/pdf/datasheet/fqp27p06-d.pdf#page=1",
+  "limits": [
+    "dẫn khi nguồn cao hơn cổng 4 V là ngưỡng tối đa, RDS(on) lấy 70 mΩ công bố tại 10 V",
+    "dưới 10 V RDS(on) thật cao hơn",
+    "diode thân ước lượng từ đồ thị trang 3",
+    "điện dung cổng chưa mô phỏng"
+  ]
+}

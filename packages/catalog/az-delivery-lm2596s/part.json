@@ -1,0 +1,30 @@
+{
+  "type": "az-delivery-lm2596s",
+  "version": 1,
+  "family": "lm2596",
+  "title": "Hạ áp LM2596S",
+  "pins": [
+    {
+      "id": "INP",
+      "label": "IN+ · 4,5 đến 40 V"
+    },
+    {
+      "id": "INN",
+      "label": "IN− · GND"
+    },
+    {
+      "id": "OUTP",
+      "label": "OUT+ · 1,2 đến 35 V"
+    },
+    {
+      "id": "OUTN",
+      "label": "OUT− · GND"
+    }
+  ],
+  "internalGroups": [
+    [
+      "INN",
+      "OUTN"
+    ]
+  ]
+}

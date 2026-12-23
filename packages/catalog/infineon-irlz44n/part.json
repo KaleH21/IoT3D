@@ -1,0 +1,21 @@
+{
+  "type": "infineon-irlz44n",
+  "version": 1,
+  "family": "nmos-logic",
+  "title": "MOSFET kênh N IRLZ44N",
+  "pins": [
+    {
+      "id": "G",
+      "label": "G · gate, chân 1"
+    },
+    {
+      "id": "D",
+      "label": "D · drain, chân 2, nối với tab"
+    },
+    {
+      "id": "S",
+      "label": "S · source, chân 3"
+    }
+  ],
+  "internalGroups": []
+}

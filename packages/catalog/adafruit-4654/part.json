@@ -1,0 +1,25 @@
+{
+  "type": "adafruit-4654",
+  "version": 1,
+  "family": "boost-converter",
+  "title": "Tăng áp MiniBoost 5 V",
+  "pins": [
+    {
+      "id": "VIN",
+      "label": "Vin · 1,8 đến 5 V"
+    },
+    {
+      "id": "GND",
+      "label": "GND"
+    },
+    {
+      "id": "5V",
+      "label": "5V · ngõ ra"
+    },
+    {
+      "id": "EN",
+      "label": "En · nối GND để tắt"
+    }
+  ],
+  "internalGroups": []
+}

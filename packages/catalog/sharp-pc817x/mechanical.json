@@ -1,0 +1,39 @@
+{
+  "type": "sharp-pc817x",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Sharp PC817X",
+  "variant": "Một kênh DIP-4, không phân hạng CTR",
+  "datasheet": "https://www.farnell.com/datasheets/73758.pdf",
+  "page": 2,
+  "body": [7.9, 4.58, 6.5],
+  "plug": 2.7,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.farnell.com/datasheets/73758.pdf#page=1",
+    "https://www.farnell.com/datasheets/73758.pdf#page=2"
+  ],
+  "base": {
+    "drop": 1.1,
+    "ohms": 5,
+    "leakOhms": 400000
+  },
+  "gain": 0.5,
+  "sat": {
+    "volts": 0.05,
+    "ohms": 50
+  },
+  "leakOhms": 500000000,
+  "ratings": {
+    "amps": 0.05
+  },
+  "ratingSource": "https://www.farnell.com/datasheets/73758.pdf#page=4",
+  "limits": [
+    "CTR lấy mức tối thiểu 50% tại IF = 5 mA, hàng thật từ 50 đến 600%",
+    "VCE bão hòa đi qua 0,1 V điển hình tại 1 mA",
+    "cách ly 5 kV chỉ ghi theo tài liệu, không dùng lab để thiết kế an toàn điện lưới",
+    "thời gian đóng cắt chưa mô phỏng"
+  ]
+}

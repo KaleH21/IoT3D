@@ -1,0 +1,10 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf#page=8",
+  "pins": {
+    "G": [-2.54, 0, 0],
+    "D": [0, 0, 0],
+    "S": [2.54, 0, 0]
+  }
+}

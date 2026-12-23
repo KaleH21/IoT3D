@@ -1,0 +1,34 @@
+{
+  "type": "az-delivery-lm2596s",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "AZ-Delivery LM2596S",
+  "variant": "Module hạ áp chỉnh được",
+  "datasheet": "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf",
+  "page": 3,
+  "body": [43.6, 21, 13],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf#page=1",
+    "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf#page=3"
+  ],
+  "outOhms": 0.02,
+  "efficiency": 0.73,
+  "headroom": 1.5,
+  "input": {
+    "min": 4.5,
+    "max": 40
+  },
+  "ratings": {
+    "amps": 2
+  },
+  "ratingSource": "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf#page=3",
+  "limits": [
+    "tọa độ bốn góc và vị trí OUT+/OUT− ước lượng từ ảnh, xem chữ in trên bo thật",
+    "hiệu suất cố định 73% là điểm duy nhất nhà bán công bố",
+    "cần đầu vào cao hơn đầu ra 1,5 V, ước lượng từ IC",
+    "gợn, đóng cắt 150 kHz và LED báo chưa mô phỏng"
+  ]
+}

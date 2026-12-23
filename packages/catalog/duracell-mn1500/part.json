@@ -1,0 +1,17 @@
+{
+  "type": "duracell-mn1500",
+  "version": 1,
+  "family": "battery-aa",
+  "title": "Pin AA MN1500",
+  "pins": [
+    {
+      "id": "P",
+      "label": "Cực dương"
+    },
+    {
+      "id": "N",
+      "label": "Cực âm"
+    }
+  ],
+  "internalGroups": []
+}

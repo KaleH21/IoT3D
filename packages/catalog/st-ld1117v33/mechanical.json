@@ -1,0 +1,40 @@
+{
+  "type": "st-ld1117v33",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "ST LD1117V33",
+  "variant": "LDO 3,3 V 800 mA, TO-220",
+  "datasheet": "https://cdn-shop.adafruit.com/product-files/2165/LD1117.pdf",
+  "page": 12,
+  "body": [10.2, 4.5, 28.9],
+  "plug": 8,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://cdn-shop.adafruit.com/product-files/2165/LD1117.pdf#page=1",
+    "https://cdn-shop.adafruit.com/product-files/2165/LD1117.pdf#page=6"
+  ],
+  "volts": 3.3,
+  "outOhms": 0.0125,
+  "dropout": {
+    "volts": 0.986,
+    "ohms": 0.143
+  },
+  "quiescentOhms": 1000,
+  "input": {
+    "min": 0,
+    "max": 15
+  },
+  "ratings": {
+    "amps": 0.8,
+    "watts": 2
+  },
+  "ratingSource": "https://cdn-shop.adafruit.com/product-files/2165/LD1117.pdf#page=7",
+  "limits": [
+    "sụt áp nối giữa 1,0 V tại 100 mA và 1,1 V tại 800 mA",
+    "dòng tĩnh 5 mA quy về 1 kΩ tại 5 V",
+    "2 W là mức khi không tản nhiệt, làm tròn xuống từ 50 °C/W",
+    "tụ ngõ ra bắt buộc và tự ngắt nhiệt chưa mô phỏng"
+  ]
+}

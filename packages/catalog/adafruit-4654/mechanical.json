@@ -1,0 +1,52 @@
+{
+  "type": "adafruit-4654",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Adafruit 4654",
+  "variant": "MiniBoost 5 V 1 A, TPS61023",
+  "datasheet": "https://github.com/adafruit/Adafruit-TPS61023-PCB/blob/master/Adafruit%20TPS61023.brd",
+  "body": [11.43, 17.78, 4.6],
+  "license": "CC BY-SA 3.0",
+  "photos": [
+    "https://raw.githubusercontent.com/adafruit/Adafruit-TPS61023-PCB/master/assets/4654.jpg",
+    "https://www.adafruit.com/product/4654"
+  ],
+  "volts": 4.95,
+  "outOhms": 0.02,
+  "efficiency": [
+    [
+      1.8,
+      0.89
+    ],
+    [
+      3,
+      0.93
+    ],
+    [
+      3.6,
+      0.95
+    ],
+    [
+      4.2,
+      0.96
+    ]
+  ],
+  "enableOhms": 100000,
+  "input": {
+    "min": 1.8,
+    "max": 4.9
+  },
+  "ratings": {
+    "amps": 1,
+    "inputAmps": 2.7
+  },
+  "ratingSource": "https://www.ti.com/lit/ds/symlink/tps61023.pdf#page=5",
+  "limits": [
+    "4,95 V tính từ VREF 595 mV với 732 kΩ và 100 kΩ",
+    "hiệu suất đọc từ hình 6-1, dùng cho tải 0,01 đến 0,5 A",
+    "2,7 A là giới hạn dòng công tắc tối thiểu, dòng vào thật thấp hơn do gợn",
+    "chế độ cho qua khi đầu vào cao hơn 5 V chưa mô phỏng"
+  ]
+}

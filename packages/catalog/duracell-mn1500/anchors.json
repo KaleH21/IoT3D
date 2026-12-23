@@ -1,0 +1,9 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.ece.ucsb.edu/~ilan/Classes/ECE2A_F2010/Labs/Datasheets/Duracell%20AA%20MN1500%20LR6.pdf#page=1",
+  "pins": {
+    "P": [25, 7.25, 0],
+    "N": [-25, 7.25, 0]
+  }
+}

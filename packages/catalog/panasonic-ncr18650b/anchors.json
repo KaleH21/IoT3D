@@ -1,0 +1,9 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.batteryspace.com/prod-specs/NCR18650B.pdf#page=1",
+  "pins": {
+    "P": [32.4, 9.25, 0],
+    "N": [-32.4, 9.25, 0]
+  }
+}

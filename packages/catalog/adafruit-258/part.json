@@ -1,0 +1,17 @@
+{
+  "type": "adafruit-258",
+  "version": 1,
+  "family": "battery-lipo",
+  "title": "Pin LiPo 1200 mAh",
+  "pins": [
+    {
+      "id": "P",
+      "label": "Cực dương"
+    },
+    {
+      "id": "N",
+      "label": "Cực âm"
+    }
+  ],
+  "internalGroups": []
+}

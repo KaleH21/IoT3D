@@ -41,18 +41,52 @@ import zenerSize from './vishay-1n4733a/mechanical.json' with {type:'json'}
 import bridge from './onsemi-df04m/part.json' with {type:'json'}
 import bridgePins from './onsemi-df04m/anchors.json' with {type:'json'}
 import bridgeSize from './onsemi-df04m/mechanical.json' with {type:'json'}
+import npn from './onsemi-p2n2222a/part.json' with {type:'json'}
+import npnPins from './onsemi-p2n2222a/anchors.json' with {type:'json'}
+import npnSize from './onsemi-p2n2222a/mechanical.json' with {type:'json'}
+import pnp from './onsemi-2n3906/part.json' with {type:'json'}
+import pnpPins from './onsemi-2n3906/anchors.json' with {type:'json'}
+import pnpSize from './onsemi-2n3906/mechanical.json' with {type:'json'}
+import nmos from './infineon-irlz44n/part.json' with {type:'json'}
+import nmosPins from './infineon-irlz44n/anchors.json' with {type:'json'}
+import nmosSize from './infineon-irlz44n/mechanical.json' with {type:'json'}
+import pmos from './onsemi-fqp27p06/part.json' with {type:'json'}
+import pmosPins from './onsemi-fqp27p06/anchors.json' with {type:'json'}
+import pmosSize from './onsemi-fqp27p06/mechanical.json' with {type:'json'}
+import coupler from './sharp-pc817x/part.json' with {type:'json'}
+import couplerPins from './sharp-pc817x/anchors.json' with {type:'json'}
+import couplerSize from './sharp-pc817x/mechanical.json' with {type:'json'}
+import cellAA from './duracell-mn1500/part.json' with {type:'json'}
+import cellAAPins from './duracell-mn1500/anchors.json' with {type:'json'}
+import cellAASize from './duracell-mn1500/mechanical.json' with {type:'json'}
+import cell18650 from './panasonic-ncr18650b/part.json' with {type:'json'}
+import cell18650Pins from './panasonic-ncr18650b/anchors.json' with {type:'json'}
+import cell18650Size from './panasonic-ncr18650b/mechanical.json' with {type:'json'}
+import cellLipo from './adafruit-258/part.json' with {type:'json'}
+import cellLipoPins from './adafruit-258/anchors.json' with {type:'json'}
+import cellLipoSize from './adafruit-258/mechanical.json' with {type:'json'}
+import ldo from './st-ld1117v33/part.json' with {type:'json'}
+import ldoPins from './st-ld1117v33/anchors.json' with {type:'json'}
+import ldoSize from './st-ld1117v33/mechanical.json' with {type:'json'}
+import buck from './az-delivery-lm2596s/part.json' with {type:'json'}
+import buckPins from './az-delivery-lm2596s/anchors.json' with {type:'json'}
+import buckSize from './az-delivery-lm2596s/mechanical.json' with {type:'json'}
+import boost from './adafruit-4654/part.json' with {type:'json'}
+import boostPins from './adafruit-4654/anchors.json' with {type:'json'}
+import boostSize from './adafruit-4654/mechanical.json' with {type:'json'}
 
 type Point=[number,number,number]
 // gap counts 2.54 mm holes. rise is the body above the hole, root and attach
 // are where each leg meets the body, from its centre and underside.
 export type Leads={gap:number,rise:number,root:number,attach:number}
+// plug is how deep rigid terminals sink into a breadboard, in mm.
 // Named physical variants at true scale, unlike the lab-* training adapters.
 const entry=(part:{type:string,version:number,family:string,title:string,pins:{id:string,label?:string}[],internalGroups:string[][]},
-  size:{body:number[],product:string,leads?:Leads},pins?:Record<string,number[]>)=>{
+  size:{body:number[],product:string,leads?:Leads,plug?:number},pins?:Record<string,number[]>)=>{
   // Two-lead parts have no fixed footprint. Loose legs rest one snap gap apart.
-  const {leads}=size
+  const {leads,plug}=size
   const at=pins??(leads?Object.fromEntries(part.pins.map(({id},i)=>[id,[(i?1:-1)*leads.gap*1.27,1,0]])):{})
-  return {...part,product:size.product,body:size.body as Point,at:at as Record<string,Point>,leads}
+  return {...part,product:size.product,body:size.body as Point,at:at as Record<string,Point>,leads,plug}
 }
 export const hardware=[
   entry(usb,usbSize,usbPins.pins),entry(shifter,shifterSize,shifterPins.pins),entry(divider,dividerSize,dividerPins.pins),
@@ -66,21 +100,44 @@ export const hardware=[
   entry(signalDiode,signalDiodeSize),
   entry(rectifier,rectifierSize),
   entry(zener,zenerSize),
-  entry(bridge,bridgeSize,bridgePins.pins)
+  entry(bridge,bridgeSize,bridgePins.pins),
+  entry(npn,npnSize,npnPins.pins),
+  entry(pnp,pnpSize,pnpPins.pins),
+  entry(nmos,nmosSize,nmosPins.pins),
+  entry(pmos,pmosSize,pmosPins.pins),
+  entry(coupler,couplerSize,couplerPins.pins),
+  entry(cellAA,cellAASize,cellAAPins.pins),
+  entry(cell18650,cell18650Size,cell18650Pins.pins),
+  entry(cellLipo,cellLipoSize,cellLipoPins.pins),
+  entry(ldo,ldoSize,ldoPins.pins),
+  entry(buck,buckSize,buckPins.pins),
+  entry(boost,boostSize,boostPins.pins)
 ]
 export const hardwareFor=(type:string)=>hardware.find(m=>m.type===type)
 export const specs={usb:usbSize,shifter:shifterSize,divider:dividerSize,spdt:spdtSize,reed:reedSize,fuse:fuseSize,
-  ntc:ntcSize,light:lightSize,trimmer:trimmerSize,inductor:inductorSize,zener:zenerSize,bridge:bridgeSize}
+  ntc:ntcSize,light:lightSize,trimmer:trimmerSize,inductor:inductorSize,zener:zenerSize,bridge:bridgeSize,
+  ldo:ldoSize,buck:buckSize,boost:boostSize}
 export const capacitors:Record<string,{farads:number,ratings:{volts:number}}>={[ceramic.type]:ceramicSize,[electrolytic.type]:electrolyticSize}
 export const diodes:Record<string,{points:number[][],leakOhms:number,ratings:{amps:number}}>={
   [signalDiode.type]:signalDiodeSize,[rectifier.type]:rectifierSize,[zener.type]:zenerSize}
+// Terminals: output a → b, control plus → minus.
+type Valve={base:{drop:number,ohms:number,leakOhms:number},gain:number,sat:{volts:number,ohms:number},leakOhms:number,ratings:{amps:number,watts?:number}}
+export const valves:Record<string,Valve&{ports:string}>={
+  [npn.type]:{...npnSize,ports:'C E B E'},[pnp.type]:{...pnpSize,ports:'E C E B'},[coupler.type]:{...couplerSize,ports:'C E A K'}}
+export const mosfets={[nmos.type]:{...nmosSize,p:false},[pmos.type]:{...pmosSize,p:true}} as Record<string,typeof nmosSize&{p:boolean}>
+// Rows are charge %, open-circuit volts, internal ohms.
+export const batteries:Record<string,{curve:number[][],ratings:{amps:number}}>={
+  [cellAA.type]:cellAASize,[cell18650.type]:cell18650Size,[cellLipo.type]:cellLipoSize}
 export const usbSupply=usb.type,levelShifter=shifter.type,dividerModule=divider.type,
   fullPlate=bb830.type,spdtSwitch=spdt.type,reedSwitch=reed.type,glassFuse=fuse.type,
   polarCapacitor=electrolytic.type,coil=inductor.type,thermistor=ntc.type,lightModule=light.type,
-  trimPot=trimmer.type,zenerDiode=zener.type,bridgeRectifier=bridge.type
+  trimPot=trimmer.type,zenerDiode=zener.type,bridgeRectifier=bridge.type,
+  regulator=ldo.type,buckModule=buck.type,boostModule=boost.type
 // Conditions the learner sets on a part. Saved with the project, default when absent.
 export const settings:Record<string,{label:string,min:number,max:number,initial:number}>={
   [thermistor]:{label:'Nhiệt độ (°C)',min:-40,max:125,initial:25},
   [lightModule]:{label:'Độ rọi (lux)',min:1,max:1000,initial:50},
-  [trimPot]:{label:'Vị trí xoay thuận (%)',min:0,max:100,initial:50}
+  [trimPot]:{label:'Vị trí xoay thuận (%)',min:0,max:100,initial:50},
+  [buckModule]:{label:'Điện áp ra đặt (V)',min:1.2,max:35,initial:5},
+  ...Object.fromEntries(Object.keys(batteries).map(type=>[type,{label:'Mức pin (%)',min:5,max:100,initial:100}]))
 }

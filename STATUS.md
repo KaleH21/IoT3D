@@ -19,6 +19,12 @@
 
 ## Lịch sử phiên
 
+### 23/12/2026 · C03-5 đến C03-7 · Transistor, pin và nguồn
+
+[Phiếu, nguồn và đối chứng](docs/evidence/C03-parts-3.md). Thêm mười một mã và cách cắm linh kiện nhiều chân lên bảng. Bốn mẫu mới là **Transistor đóng cắt tải**, **Cách ly quang hai nguồn**, **Nguồn 3,3 V từ pin LiPo**, **Hạ áp LM2596S**. Đạt 103/103 kiểm tra lõi và 98/98 E2E.
+
+Đủ 29 ID của C03 ở mức L3, chưa đo mẫu thật. Phase C03 chưa đóng. Tiếp theo ghép đầu ra GPIO của VM với bộ giải tương tự để ESP32 điều khiển được transistor, vì các linh kiện này hiện chỉ chạy trong Đo mạch DC.
+
 ### 23/12/2026 · C03-3 và C03-4 · Tụ, cuộn cảm, cảm biến và diode
 
 [Phiếu, nguồn và đối chứng](docs/evidence/C03-parts-2.md). Thêm mười mã của Vishay, Nichicon, Bourns, Joy-IT và onsemi. Linh kiện hai chân cắm thẳng lên bảng mini và BB830. Ba mẫu mới là **Nạp và xả tụ hóa**, **Nhiệt độ, ánh sáng và biến trở**, **Cầu diode và ổn áp Zener**. Đạt 97/97 kiểm tra lõi và 85/85 E2E.

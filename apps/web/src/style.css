@@ -39,11 +39,24 @@ aside,article{padding:0 12px 18px;overflow:auto;scrollbar-width:thin}
   .work{grid-column:2;grid-row:1}
   .bottom{grid-row:2}
 }
-.left{grid-row:1/3;border-right:1px solid var(--line)}
-.catalogFilters{display:grid;gap:5px;margin:8px 0}
-.catalogFilters select{font-size:12px;padding:5px}
-.supportLevel{display:block;font-size:10px;text-align:left;line-height:1.2}
-.stockTool{border:1px solid var(--line);justify-content:flex-start;text-align:left;width:100%;padding:8px}
+.left{grid-row:1/3;border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;padding:0 10px;overflow:hidden}
+.left>*{flex:none}
+.labLinks{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.labLinks button{width:100%;justify-content:flex-start;font-size:13px;padding:7px 6px}
+.labLinks svg,.search:focus-within svg{color:var(--teal)}
+.catalogFilters{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}
+.catalogFilters select{font-size:12px;padding:6px;min-width:0;background:#f6f9fa;border-color:var(--line);text-overflow:ellipsis}
+.stockSummary,.stockPages{display:flex;align-items:center;justify-content:space-between}
+.stockSummary{min-height:34px}
+.stockSummary button{font-size:12px;color:var(--teal);padding:5px}
+.stockResults{flex:1;overflow:auto;min-height:0;margin:0 -10px;padding:3px 10px 14px;scrollbar-width:thin;overscroll-behavior:contain;overflow-wrap:anywhere}
+.stockEmpty{color:#48616b;font-size:13px;text-align:center;padding:14px 4px}
+.stockPages{gap:4px;padding:7px 0;border-top:1px solid var(--line)}
+.stockPages button{border:1px solid var(--line);color:var(--teal);width:34px;height:34px;flex:none}
+.stockPages select{font-size:13px;font-weight:600;min-width:0;text-align:center;padding:6px 0;border-color:transparent}
+.supportLevel{display:block;font-size:11px;line-height:1.25;margin-top:4px;color:#48616b;font-weight:400}
+.stockTool{border:1px solid var(--line);flex-direction:column;min-width:0;width:100%;padding:8px 4px;font-size:12px;gap:5px}
+.stockTool>svg{width:28px;height:28px;color:var(--teal);margin:8px 0}
 .stockTool[aria-pressed=true]{background:#dff6f0;color:var(--teal)}
 .placementHint{position:absolute;bottom:57px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;text-align:center}
 .positionControls{display:flex}
@@ -79,17 +92,25 @@ dialog footer{display:flex;gap:14px;justify-content:end}
 h2{font-size:19px;margin:18px 0 14px}
 h3{font-size:14px;margin:19px 0 9px}
 h3 small{background:#eff3f5;border-radius:6px;padding:2px 6px;float:right}
-.search{padding:9px;color:#687d86}
-.search input{border:0;padding:0;min-width:0}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 20px}
-.left h2{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+.search{padding:0 5px 0 9px;height:38px;color:#56707b;cursor:text;gap:6px}
+.search:focus-within{border-color:#00796c;box-shadow:0 0 0 3px #d6f4ef}
+.search input{flex:1;min-width:0;height:100%;padding:0 2px;border:0;outline:none;border-radius:0;color:#152a32;background:transparent}
+.search input::placeholder{color:#56707b}
+.search button{padding:5px;flex:none}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.left h2{display:flex;align-items:center;justify-content:space-between;margin:7px 0}
 
 
 
 
 .left h2 button,.tabs button:last-child{color:#5c7680;flex:0 0 auto;padding:7px}
 .partCard{position:relative}
-.partCard button:first-child{border:1px solid var(--line);width:100%;flex-direction:column;gap:3px;font-size:12px;padding:12px 0 8px}
+.partCard button:first-child{border:1px solid var(--line);width:100%;height:100%;flex-direction:column;justify-content:flex-start;gap:4px;font-size:12px;padding:15px 4px 8px}
+.cards button:hover{border-color:#75bcb0}
+.cards .partCard .partIcon{width:100%;height:48px;object-fit:contain;max-width:74px}
+.cards span{max-width:100%;overflow-wrap:anywhere}
+.left .row{overflow-wrap:anywhere;text-align:left}
+.left .row .partIcon{flex:none;object-fit:contain}
 .partCard .add{position:absolute;right:2px;top:2px;padding:4px;background:#e2f4f0;color:#006b61}
 .partCard .add:hover{background:#006b61;color:white}
 .partCard .add svg{width:14px;height:14px}
@@ -182,8 +203,19 @@ pre{font:13px/1.65 Consolas,monospace;overflow:auto;margin:0;padding:10px 14px;w
 header{height:54px;gap:3px;padding:0 8px}.brand{font-size:0;gap:0;padding-right:7px}.check,.project{font-size:13px}.run{padding:8px}
 nav{display:flex;justify-content:center;gap:2px;border-bottom:1px solid var(--line);height:44px}
 main{display:block;height:calc(100dvh - 98px)}
-main>aside,main>.right,.work,.bottom,main>.code{display:none;height:100%}
-main[data-mobile="Bàn 3D"] .work,main[data-mobile="Linh kiện"] .left{display:block}
+main>.left,main>.right,.work,.bottom,main>.code{display:none;height:100%}
+main[data-mobile="Bàn 3D"] .work{display:block}
+main[data-mobile="Linh kiện"] .left{display:flex;padding:0 14px}
+.left h2{margin:12px 0}
+.labLinks{display:flex;flex-wrap:wrap}
+.labLinks button{width:auto;flex:auto}
+.catalogFilters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.catalogFilters select,.search input{font-size:16px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr))}
+.stockPages{justify-content:center;gap:12px}
+.stockPages select{width:115px}
+.stockPages button,.search{height:42px}
+.stockPages button{width:42px}
 main[data-mobile="Kết nối"] .right{display:flex}
 main[data-mobile="Code"] .code{display:grid;height:60%}
 main[data-mobile="Code"] .bottom{display:grid;height:40%}
@@ -195,6 +227,11 @@ main[data-mobile="Kết nối"] .right{height:100%}
 .readout{top:auto;bottom:10px;left:8px;right:auto}
 .tools button{font-size:12px}
 .readout{font-size:11px}
+}
+@media(max-height:560px){
+  .left{overflow:auto}
+  .left .stockResults{flex:none;overflow:visible}
+  .stockPages{position:sticky;bottom:0;background:white;z-index:1}
 }
 @media(max-width:620px){
 header>.check,header>button[title="Làm lại"],.brand{display:none}

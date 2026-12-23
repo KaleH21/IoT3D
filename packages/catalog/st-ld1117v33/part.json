@@ -1,0 +1,21 @@
+{
+  "type": "st-ld1117v33",
+  "version": 1,
+  "family": "ldo-3v3",
+  "title": "Ổn áp LD1117V33",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "GND · chân 1"
+    },
+    {
+      "id": "OUT",
+      "label": "OUT · chân 2, nối với tab"
+    },
+    {
+      "id": "IN",
+      "label": "IN · chân 3"
+    }
+  ],
+  "internalGroups": []
+}

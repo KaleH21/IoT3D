@@ -1,0 +1,41 @@
+{
+  "type": "onsemi-p2n2222a",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "onsemi P2N2222A",
+  "variant": "NPN TO-92, thứ tự C-B-E",
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf",
+  "page": 2,
+  "body": [5.6, 3.7, 12.8],
+  "plug": 5,
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf#page=1",
+    "https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf#page=7"
+  ],
+  "base": {
+    "drop": 0.65,
+    "ohms": 13,
+    "leakOhms": 300000000
+  },
+  "gain": 100,
+  "sat": {
+    "volts": 0,
+    "ohms": 2
+  },
+  "leakOhms": 6000000000,
+  "ratings": {
+    "amps": 0.6,
+    "watts": 0.625
+  },
+  "ratingSource": "https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf#page=1",
+  "limits": [
+    "hFE lấy mức tối thiểu 100 tại 150 mA, thực tế thay đổi theo dòng",
+    "VCE bão hòa lấy đường qua giá trị tối đa 0,3 V tại 150 mA và 1,0 V tại 500 mA",
+    "VBE là ước lượng nằm trong dải 0,6–1,2 V tại IB = 15 mA",
+    "PN2222A của hãng khác đảo thứ tự thành E-B-C",
+    "chân đã uốn ra bước 2,54 mm"
+  ]
+}

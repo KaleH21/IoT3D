@@ -20,6 +20,8 @@ export const virtualButton = button.type
 export const tactileButton = tactile.type
 // Parts whose two legs plug straight into a breadboard.
 export const isLeaded = (type?:string)=>type==='resistor'||type==='led-red'||!!type&&!!hardwareFor(type)?.leads
+// Parts with fixed terminals that fit the 2.54 mm grid, all or none at once.
+export const isRigid = (type?:string)=>!!type&&hardwareFor(type)?.plug!==undefined
 export const isPlate = (type?:string)=>type===plate||type===fullPlate
 export const isButton = (part:Part)=>[virtualButton,tactileButton,spdtSwitch,reedSwitch].includes(part.type)
 // Terminals joined by a contact. "on" means pressed, slid to 3, magnet near or blown.
@@ -142,7 +144,11 @@ export function validate(raw: unknown): Lab {
   for (const pair of p.insertions) {
     check(Array.isArray(pair) && pair.length === 2 && pair.every(x => typeof x === 'string'))
     const [a,b] = pair.map(x => p.parts.find(part => part.id === x.split('.')[0])?.type)
-    check(isLeaded(a) && isPlate(b),'Chỉ cắm linh kiện hai chân vào bảng.')
+    check((isLeaded(a) || isRigid(a)) && isPlate(b),'Linh kiện này không cắm được vào bảng.')
+  }
+  for (const part of p.parts) if (isRigid(part.type)) {
+    const count = p.insertions.filter(([lead]) => lead.startsWith(part.id+'.')).length
+    check(!count || count === spec(part).pins.length, part.id+' phải cắm đủ mọi chân.')
   }
   const ids = new Set<string>()
   for (const w of p.wires) {

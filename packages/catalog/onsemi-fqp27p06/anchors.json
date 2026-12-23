@@ -1,0 +1,10 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.onsemi.com/pdf/datasheet/fqp27p06-d.pdf#page=7",
+  "pins": {
+    "G": [-2.54, 0, 0],
+    "D": [0, 0, 0],
+    "S": [2.54, 0, 0]
+  }
+}

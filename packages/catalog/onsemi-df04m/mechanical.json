@@ -9,6 +9,7 @@
   "datasheet": "https://www.eg.bucknell.edu/~dkelley/eceg350/lab/Datasheet_DF06M.pdf",
   "page": 5,
   "body": [8.28, 7.9, 7],
+  "plug": 3.5,
   "license": "Chỉ liên kết tham khảo",
   "photos": [
     "https://www.eg.bucknell.edu/~dkelley/eceg350/lab/Datasheet_DF06M.pdf#page=2",
@@ -32,7 +33,7 @@
   "limits": [
     "đường thuận của mỗi diode nối hai điểm đọc từ đồ thị điển hình 25 °C, sai số đọc khoảng 0,02 V",
     "miền dùng từ 0,1 đến 1 A mỗi diode",
-    "thân đứng trên đầu chân, chưa cắm qua rãnh breadboard",
+    "thân đứng trên đầu chân khi chưa cắm",
     "nguồn xoay chiều chưa có, thử bằng cách đổi cực"
   ]
 }

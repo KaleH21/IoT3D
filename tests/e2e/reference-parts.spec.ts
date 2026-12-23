@@ -13,6 +13,7 @@ for(const [id,title,pins] of [['dht22','DHT22',3],['hc-sr04','HC-SR04',4],['sg90
     })
     await page.goto('/')
     await page.locator('[data-lesson="gate"]').getByText('Tự lắp').click()
+    await page.getByLabel('Tìm linh kiện').fill(title+' ảo')
     const card=page.locator('.cards .partCard').filter({hasText:title})
     await expect(card).toHaveCount(1)
     if(id!=='oled')await expect.poll(()=>card.locator('img').evaluate((im:HTMLImageElement)=>im.naturalWidth)).toBeGreaterThan(0)

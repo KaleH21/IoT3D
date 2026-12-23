@@ -1,0 +1,25 @@
+{
+  "type": "sharp-pc817x",
+  "version": 1,
+  "family": "pc817",
+  "title": "Cách ly quang PC817X",
+  "pins": [
+    {
+      "id": "A",
+      "label": "A · anode LED, chân 1"
+    },
+    {
+      "id": "K",
+      "label": "K · cathode LED, chân 2"
+    },
+    {
+      "id": "E",
+      "label": "E · emitter, chân 3"
+    },
+    {
+      "id": "C",
+      "label": "C · collector, chân 4"
+    }
+  ],
+  "internalGroups": []
+}

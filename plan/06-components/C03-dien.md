@@ -20,7 +20,9 @@
 
 **23/12/2026** · [C03-1 và C03-2](../../docs/evidence/C03-parts.md) đã chạy được trên bàn 3D và bảng đo ở mức L3. Chưa đo mẫu thật. BB830 có thanh nguồn liền mạch theo tài liệu hãng, nên phép thử đoạn ngắt cần một mã bảng khác. 
 
-[C03-3 và C03-4](../../docs/evidence/C03-parts-2.md) thêm mười biến thể ở mức L3 và cho linh kiện hai chân cắm thẳng lên bảng. Diode dùng mô hình tuyến tính từng đoạn có miền công bố, chưa có nguồn xoay chiều. Lô kế tiếp là C03-5.
+[C03-3 và C03-4](../../docs/evidence/C03-parts-2.md) thêm mười biến thể ở mức L3 và cho linh kiện hai chân cắm thẳng lên bảng. Diode dùng mô hình tuyến tính từng đoạn có miền công bố, chưa có nguồn xoay chiều. 
+
+[C03-5 đến C03-7](../../docs/evidence/C03-parts-3.md) thêm mười một biến thể ở mức L3, nâng tổng số lên 28 linh kiện có mã cùng nguồn ảo. Linh kiện nhiều chân cắm được lên bảng. Phase C03 còn mở ở bước 4 đến 6, gồm đối chứng SPICE, ghép GPIO với mạch tương tự và nhiệt.
 
 ## Các bước cho lõi điện
 

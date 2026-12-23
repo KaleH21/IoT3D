@@ -12,7 +12,7 @@ import { CircuitBoard, Undo2, Redo2, Play, Square, Pause, StepForward, RotateCw,
 import { blankProject,board,plate,isPlate,isLeaded,spec,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
 import {blinkProject,dualAdcProject} from '../../../packages/learning-engine/projects'
 import dualAdcSource from '../../../examples/dual-adc/main.py?raw'
-import {dividerProject,shifterProject,dividerModuleProject,fuseProject,chargeProject,sensorProject,rectifierProject,measurable,stateLabels} from '../../../packages/circuit/meter'
+import {dividerProject,shifterProject,dividerModuleProject,fuseProject,chargeProject,sensorProject,rectifierProject,transistorProject,isolationProject,batteryProject,buckProject,measurable,stateLabels} from '../../../packages/circuit/meter'
 import { circuit } from '../../../packages/circuit/digital'
 import python from '../../../examples/blink/main.py?raw'
 import pairPython from '../../../examples/two-led/main.py?raw'
@@ -24,7 +24,7 @@ import { useRunner } from './useRunner'
 import {isolated} from './runtimeSession'
 import { Editor } from './Editor'
 import { PartIcon } from './PartIcon'
-import {PanelLeft,PanelRight,PanelBottom,ArrowDownToLine} from 'lucide-react'
+import {PanelLeft,PanelRight,PanelBottom,ArrowDownToLine,ChevronLeft,ChevronRight,CarFront,Sprout,AudioLines} from 'lucide-react'
 import {Theory} from './Theory'
 import {diagnosticLine,monitorCsv} from '../../../packages/runtime/session'
 import {SerialInput,Waveform} from './Monitor'
@@ -74,6 +74,10 @@ const projectSamples = [
   {id:'charge',title:'Nạp và xả tụ hóa',kind:'circuit',description:'Xem tụ 330 µF nạp qua 1 kΩ, giữ s1 để xả.',design:chargeProject},
   {id:'sensors',title:'Nhiệt độ, ánh sáng và biến trở',kind:'circuit',description:'Đổi nhiệt độ, độ rọi và vị trí xoay rồi đo từng cầu chia áp.',design:sensorProject},
   {id:'bridge',title:'Cầu diode và ổn áp Zener',kind:'circuit',description:'Đổi chỗ hai cực nguồn và xem tải giữ nguyên chiều.',design:rectifierProject},
+  {id:'transistor',title:'Transistor đóng cắt tải',kind:'circuit',description:'Giữ s1 để dòng nhỏ ở base điều khiển dòng lớn qua r1.',design:transistorProject},
+  {id:'isolation',title:'Cách ly quang hai nguồn',kind:'circuit',description:'LED và ngõ ra dùng hai nguồn riêng, không nối GND.',design:isolationProject},
+  {id:'battery',title:'Nguồn 3,3 V từ pin LiPo',kind:'circuit',description:'Pin qua mạch tăng áp rồi ổn áp. Đổi mức pin và tải.',design:batteryProject},
+  {id:'buck',title:'Hạ áp LM2596S',kind:'circuit',description:'Đổi điện áp vào và điện áp ra, so dòng hai phía.',design:buckProject},
   {id:'pair',title:'Hai LED độc lập',kind:'circuit',description:'Điều khiển hai nhánh GPIO25 và GPIO26 bằng hàm show().',design:():Lab=>{
     const q=demo()
     q.title='Hai LED độc lập'
@@ -151,6 +155,21 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const [search,query]=useState('')
   const [group,setGroup]=useState('')
   const [support,setSupport]=useState<Support|''>('')
+  const [stockPage,setStockPage]=useState(1)
+  const searchBox=useRef<HTMLInputElement>(null)
+  const results=useRef<HTMLDivElement>(null)
+  function goToPage(page:number){
+    setStockPage(page)
+    results.current?.scrollTo(0,0)
+  }
+  function changeSearch(value:string){
+    query(value)
+    goToPage(1)
+  }
+  function clearSearch(){
+    changeSearch('')
+    searchBox.current?.focus()
+  }
   const [jumper,useJumper]=useState(false)
   const [placement,previewPlacement]=useState<{design:Lab,id:string}>()
   const [placementMessage,setPlacementMessage]=useState('')
@@ -183,6 +202,10 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const language=languages[p.program.language]
   const visibleStock=stock.filter(part=>(!group||part.group===group)&&(!support||part.level===support)&&
     matchesPart(search,part.title+' '+part.id+' '+part.keywords))
+  const pageSize=8
+  const pageCount=Math.ceil(visibleStock.length/pageSize)
+  const offset=(stockPage-1)*pageSize
+  const pageItems=visibleStock.slice(offset,offset+pageSize)
   const entries=runner.log.filter(line=>filter==='all'||line.kind===filter)
   const visible=entries.map(line=>line.kind==='gpio'?line.us/1000+' ms  '+line.text:line.text)
   if(runner.error)visible.push(runner.error)
@@ -314,7 +337,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     const part=type===board&&esp?esp:makePart(type,uid(),ohms)
     const n=p.parts.filter(a=>a.type===type).length
     const fallback:Point=type===fullPlate?[60+60*n,0,0]:type===plate?[20+40*n,0,0]:type===board?[-45,0,0]:
-      hardwareFor(type)?[4+18*n,0,32]:moduleFor(type)?[-14,0,p.parts.some(a=>moduleFor(a.type)||a.type==='led-red')?15:-16]:
+      hardwareFor(type)?[(hardwareFor(type)!.body[0]>40?-20:4)+18*n,0,32]:moduleFor(type)?[-14,0,p.parts.some(a=>moduleFor(a.type)||a.type==='led-red')?15:-16]:
       (type===tactileButton||type===virtualButton)?[4+12*n,0,32]:[-12,0,(type==='resistor'?1:-1)*(7+7*n)]
     let next=place(p,part,at??fallback,!!at)
     if(!at)for(let i=1;i<=48&&placementIssue(next,part.id);i++){
@@ -520,22 +543,35 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
       style={layout.height?{'--tray':layout.height+'px'} as React.CSSProperties:{}}>
       <aside className="left">
         <h2>Linh kiện<button title="Đóng thanh linh kiện" onClick={()=>toggle('left')}><PanelLeft/></button></h2>
-        <button className="active" style={{width:'100%',marginBottom:10}} onClick={()=>{runner.stop();deselect();open(false);workshop(true)}}>Xưởng xe và drone</button>
-        <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);benchMode(true)}}>Bàn thử tín hiệu</button>
-        <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);showRoom(true)}}>Nhà kính IoT</button>
-        {!esp&&!measuring&&measurable(p)&&<button className="stockTool" onClick={openMeter}><Activity/>Đo mạch DC</button>}
-        <label className="search"><Search/><input aria-label="Tìm linh kiện" value={search} onChange={e=>query(e.target.value)} placeholder="Tìm linh kiện…"/></label>
+        <div className="labLinks">
+          <button onClick={()=>{runner.stop();deselect();open(false);workshop(true)}}><CarFront/>Xưởng xe và drone</button>
+          <button onClick={()=>{runner.stop();deselect();open(false);benchMode(true)}}><AudioLines/>Bàn thử tín hiệu</button>
+          <button onClick={()=>{runner.stop();deselect();open(false);showRoom(true)}}><Sprout/>Nhà kính IoT</button>
+          {!esp&&!measuring&&measurable(p)&&<button onClick={openMeter}><Activity/>Đo mạch DC</button>}
+        </div>
+        <div className="search" onClick={()=>searchBox.current?.focus()}>
+          <Search aria-hidden="true"/>
+          <input ref={searchBox} aria-label="Tìm linh kiện" value={search} onChange={e=>changeSearch(e.target.value)}
+            onKeyDown={e=>{if(e.key==='Escape'&&!e.nativeEvent.isComposing&&search){e.stopPropagation();clearSearch()}}}
+            placeholder="Tìm linh kiện…" autoComplete="off"/>
+          {search&&<button aria-label="Xóa từ khóa" onClick={clearSearch}><X/></button>}
+        </div>
         <div className="catalogFilters">
-          <select aria-label="Nhóm linh kiện" value={group} onChange={e=>setGroup(e.target.value)}>
+          <select aria-label="Nhóm linh kiện" value={group} onChange={e=>{setGroup(e.target.value);goToPage(1)}}>
             <option value="">Mọi nhóm</option>
             {[...new Set(stock.map(part=>part.group))].map(value=><option key={value}>{value}</option>)}
           </select>
-          <select aria-label="Mức hỗ trợ" value={support} onChange={e=>setSupport(e.target.value as Support|'')}>
+          <select aria-label="Mức hỗ trợ" value={support} onChange={e=>{setSupport(e.target.value as Support|'');goToPage(1)}}>
             <option value="">Mọi mức hỗ trợ</option>
             {Object.entries(supportLabels).map(([key,value])=><option key={key} value={key}>{value}</option>)}
           </select>
         </div>
-        <div className="cards">{visibleStock.map(({id:type,title,level})=>{
+        <div className="stockSummary">
+          <small role="status">{visibleStock.length?offset+1+'–'+(offset+pageItems.length)+' / '+visibleStock.length:'0'} linh kiện</small>
+          {(search||group||support)&&<button onClick={()=>{setGroup('');setSupport('');clearSearch()}}>Đặt lại</button>}
+        </div>
+        <div className="stockResults" ref={results}>
+        <div className="cards">{pageItems.map(({id:type,title,level})=>{
           if(type==='jumper')return <button key={type} className="stockTool" aria-pressed={jumper} onClick={()=>{connections();from('');useJumper(!jumper)}}><Cable/><span>{title}<small className="supportLevel">{supportLabels[level]}</small></span></button>
           if(type==='usb-power')return <button key={type} className="stockTool" onClick={()=>{connections();if(!esp)tell('Thêm ESP32 trước khi bật nguồn USB ảo.')}}><Power/><span>{title}<small className="supportLevel">{supportLabels[level]}</small></span></button>
           if(!Object.hasOwn(names,type))return <button key={type} className="stockTool" onClick={()=>addSignal(type)}><Plus/><span>{title}<small className="supportLevel">{supportLabels[level]} · Bàn tín hiệu</small></span></button>
@@ -543,11 +579,19 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
             info={()=>{theory(type);if(type==='resistor')setOhm({})}} add={()=>add(type)} preview={point=>preview(type,point)}
             drag={()=>{dragId.current=uid();panel('Bàn 3D')}} drop={(x,y)=>drop(type,x,y)}/>
         })}</div>
-        {!visibleStock.length&&<p>Không tìm thấy linh kiện.</p>}
-        <small className="dragHelp">Kéo vào bàn hoặc bấm + để thêm.</small>
+        {!visibleStock.length?<p className="stockEmpty">Không tìm thấy linh kiện.</p>:
+          <small className="dragHelp">Kéo vào bàn hoặc bấm + để thêm.</small>}
         <h3>Trên bàn <small>{p.parts.length}</small></h3>
         {p.parts.map(a=><button key={a.id} className={'row '+(item?.id===a.id?'active':'')} onClick={()=>theory(a.type,a)}>
           <PartIcon type={a.type} ohms={a.ohms}/>{names[a.type]} {a.ohms?a.ohms+' Ω':''}<small>{a.id}</small></button>)}
+        </div>
+        {pageCount>1&&<div className="stockPages" role="navigation" aria-label="Phân trang linh kiện">
+          <button aria-label="Trang trước" disabled={stockPage===1} onClick={()=>goToPage(stockPage-1)}><ChevronLeft/></button>
+          <select aria-label="Trang linh kiện" value={stockPage} onChange={e=>goToPage(Number(e.target.value))}>
+            {Array.from({length:pageCount},(_,i)=><option key={i} value={i+1}>Trang {i+1}/{pageCount}</option>)}
+          </select>
+          <button aria-label="Trang sau" disabled={stockPage===pageCount} onClick={()=>goToPage(stockPage+1)}><ChevronRight/></button>
+        </div>}
       </aside>
       <section className="work">
         {!layout.left&&<button className="reopen west" title="Mở lại linh kiện" onClick={()=>toggle('left')}><PanelLeft/></button>}

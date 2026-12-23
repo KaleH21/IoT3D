@@ -1,0 +1,37 @@
+{
+  "type": "panasonic-ncr18650b",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Panasonic NCR18650B",
+  "variant": "Li-ion 3,6 V, 3350 mAh",
+  "datasheet": "https://www.batteryspace.com/prod-specs/NCR18650B.pdf",
+  "page": 1,
+  "body": [65.3, 18.5, 18.5],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.batteryspace.com/prod-specs/NCR18650B.pdf#page=1",
+    "https://www.batteryspace.com/prod-specs/NCR18650B.pdf#view"
+  ],
+  "curve": [
+    [5, 3.15, 0.065],
+    [10, 3.32, 0.065],
+    [25, 3.49, 0.065],
+    [40, 3.59, 0.065],
+    [55, 3.69, 0.065],
+    [70, 3.82, 0.065],
+    [85, 3.97, 0.065],
+    [100, 4.2, 0.065]
+  ],
+  "ratings": {
+    "amps": 6.7
+  },
+  "ratingSource": "https://www.batteryspace.com/prod-specs/NCR18650B.pdf#page=1",
+  "limits": [
+    "điện áp hở suy từ đường 0,2C, nội trở suy từ chênh lệch giữa 0,2C và 2C",
+    "6,7 A là mức 2C trong đồ thị, không phải giới hạn an toàn",
+    "cell trần không có mạch bảo vệ, lab không mô phỏng cháy nổ",
+    "mức pin không tự giảm khi chạy"
+  ]
+}

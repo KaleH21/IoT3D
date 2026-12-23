@@ -68,6 +68,7 @@ for(const id of lessonIds){
     await expect(page.locator('.row')).toHaveCount(0)
     for(const part of project.parts){
       const name=circuitStock.find(entry=>entry.id===part.type)!.title
+      await page.getByLabel('Tìm linh kiện').fill(name)
       await page.getByTitle('Thêm '+name,{exact:true}).click()
       if(part.type==='resistor'){
         await page.getByLabel('Điện trở (Ω)').fill(String(part.ohms))

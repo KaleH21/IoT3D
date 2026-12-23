@@ -1,0 +1,11 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf#page=1",
+  "pins": {
+    "INP": [-20, 1.65, -8.9],
+    "INN": [-20, 1.65, 8.9],
+    "OUTP": [20, 1.65, -8.9],
+    "OUTN": [20, 1.65, 8.9]
+  }
+}

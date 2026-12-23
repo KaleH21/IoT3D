@@ -1,0 +1,10 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf#page=7",
+  "pins": {
+    "C": [-2.54, 0, 0],
+    "B": [0, 0, 0],
+    "E": [2.54, 0, 0]
+  }
+}

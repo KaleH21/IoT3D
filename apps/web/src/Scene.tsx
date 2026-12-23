@@ -17,7 +17,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Box, Focus, Grid2X2, Minus, Plus,Info,X } from 'lucide-react'
 import {Contact,Shield} from './SurfaceDetails'
 import { board, plate, spec, isButton, isLeaded, virtualButton, type Lab, type Part } from '../../../packages/model/lab'
-import { anchors, local, type Point } from '../../../packages/scene-3d/layout'
+import { anchors, local, pose, type Point } from '../../../packages/scene-3d/layout'
 import type { Snapshot } from '../../../packages/circuit/digital'
 
 type Props = {
@@ -150,8 +150,9 @@ function TrainingModule({part,data,lod}:{part:Part,data?:Instruments,lod:DetailL
   </group>
 }
 
-function LogicButton({part,pressed,lod}:{part:Part,pressed:boolean,lod:DetailLevel}) {
-  if(part.type!==virtualButton)return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
+function LogicButton({part,pressed,lod,map}:{part:Part,pressed:boolean,lod:DetailLevel,map:Map<string,Point>}) {
+  const {at,angle}=pose(part,map)
+  if(part.type!==virtualButton)return <group position={at} rotation-y={angle}>
     <ComponentBody family={part.type} lod={lod} pressed={pressed}/>
   </group>
   return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
@@ -404,7 +405,7 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
           <ComponentBody family={a.type} lod={lod}/>
           {a.type===board&&<Shield/>}
         </group>:<group onPointerDown={e=>press(e,{part:a})}>
-          {moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)||hardwareFor(a.type)&&!isLeaded(a.type)?<LogicButton lod={lod} part={a} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
+          {moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)||hardwareFor(a.type)&&!isLeaded(a.type)?<LogicButton lod={lod} part={a} map={map} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
             <Passive lod={lod} part={a} map={map} on={props.active.has(a.id)}/>}
         </group>}
         {pinGroups.get(a.id)}
@@ -477,8 +478,8 @@ const Workbench=memo(function Workbench(props:ViewProps) {
       }
       const real=hardwareFor(part.type)
       if(real&&!real.leads){
-        const [w,d,h]=real.body,[x,,z]=part.positionMm
-        const size=part.turn%2?[d/2,w/2]:[w/2,d/2]
+        const {at:[x,,z],angle}=pose(part,map),[w,d,h]=real.body
+        const size=Math.abs(Math.sin(angle))>.7?[d/2,w/2]:[w/2,d/2]
         for(const s of [-1,1])box.expandByPoint(new T.Vector3(x+s*size[0],s<0?0:h,z+s*size[1]))
       }
     }

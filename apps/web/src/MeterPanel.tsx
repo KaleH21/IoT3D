@@ -119,7 +119,7 @@ function Readings({p,m,active,exportText,blow}:{p:Lab,m:Meter,active:string[],ex
     return ()=>clearTimeout(id)
   })
   if(!circuit||!first||!last)return <section role="alert">{result.error}</section>
-  const {probe,positive,branches,dynamic}=circuit
+  const {probe,branches,dynamic}=circuit
   const warnings=circuit.warnings(last)
   const samples=[first,...history]
   const inductive=m.load==='L'
@@ -130,10 +130,10 @@ function Readings({p,m,active,exportText,blow}:{p:Lab,m:Meter,active:string[],ex
       <div className="dc-actions">
         <button className="dc-primary" disabled={full||!!error} onClick={()=>run(!running)}>{running?'Dừng':'Chạy'}</button>
         <button disabled={running||full||!!error} onClick={()=>advance(1)}>Một bước</button>
-        <button disabled={full||!!error} onClick={()=>power(!enabled)}>{enabled?'Kẹp về 0 V':'Cấp lại nguồn'}</button>
+        <button disabled={full||!!error||!circuit.clampable} onClick={()=>power(!enabled)}>{enabled?'Kẹp về 0 V':'Cấp lại nguồn'}</button>
         <button onClick={()=>{run(false);set([]);power(true);warn('')}}>Đặt lại</button>
       </div>
-      <small>Khởi đầu tụ ở 0 V, cuộn cảm ở 0 A · Δt = {m.stepUs} µs · {samples.length}/1000 bước · Bước tiếp theo dùng {enabled?m.volts:0} V</small>
+      <small>Khởi đầu tụ ở 0 V, cuộn cảm ở 0 A · Δt = {m.stepUs} µs · {samples.length}/1000 bước {circuit.clampable&&<> · Bước tiếp theo dùng {enabled?m.volts:0} V</>}</small>
       {!error&&<>
         <h3>{inductive?'Dòng cuộn cảm (mA)':'Điện áp đầu đo (V)'} · {fmt(min)} → {fmt(max)}</h3>
         <svg className="dc-chart" viewBox="0 0 600 144" preserveAspectRatio="none" aria-label="Đáp ứng theo thời gian">
@@ -147,7 +147,7 @@ function Readings({p,m,active,exportText,blow}:{p:Lab,m:Meter,active:string[],ex
       {!!warnings.length&&<section role="status">{warnings.map(text=><p key={text}>{text}</p>)}</section>}
       <section className="dc-values">
         <div>Đầu đo · {m.probe}<strong>{fmt(last.volts[probe])} V</strong></div>
-        <div>Dòng nguồn<strong>{fmt(last.injections[positive]*1000)} mA</strong></div>
+        <div>Dòng nguồn<strong>{fmt(circuit.supplied(last)*1000)} mA</strong></div>
       </section>
       <section>
         <h2>Điện áp nút</h2>

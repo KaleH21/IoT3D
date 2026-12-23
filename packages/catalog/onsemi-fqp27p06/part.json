@@ -1,0 +1,21 @@
+{
+  "type": "onsemi-fqp27p06",
+  "version": 1,
+  "family": "pmos",
+  "title": "MOSFET kênh P FQP27P06",
+  "pins": [
+    {
+      "id": "G",
+      "label": "G · gate, chân 1"
+    },
+    {
+      "id": "D",
+      "label": "D · drain, chân 2, nối với tab"
+    },
+    {
+      "id": "S",
+      "label": "S · source, chân 3"
+    }
+  ],
+  "internalGroups": []
+}

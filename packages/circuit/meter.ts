@@ -1,5 +1,5 @@
 import {blankProject,catalog,contactPairs,isPlate,plate,spec,tactileButton,validate,type Lab} from '../model/lab.ts'
-import {bridgeRectifier,capacitors,coil,diodes,dividerModule,fullPlate,glassFuse,hardwareFor,levelShifter,lightModule,
+import {batteries,boostModule,bridgeRectifier,buckModule,capacitors,coil,diodes,mosfets,regulator,valves,dividerModule,fullPlate,glassFuse,hardwareFor,levelShifter,lightModule,
   polarCapacitor,reedSwitch,settings,spdtSwitch,specs,thermistor,trimPot,usbSupply,zenerDiode} from '../catalog/hardware.ts'
 import {meterDefaults,validMeter,type Meter} from '../model/analog.ts'
 import {buildConnectivity} from './connectivity.ts'
@@ -100,12 +100,70 @@ export function rectifierProject(){
   return validate(p)
 }
 
+// s1 drives the base through 1 kΩ, r3 keeps it low when released.
+export function transistorProject(){
+  const p=blankProject('circuit','Transistor đóng cắt tải')
+  p.parts.push(
+    {id:'b1',type:plate,version:1,turn:0,positionMm:[-12,0,0]},
+    {id:'q1',type:'onsemi-p2n2222a',version:1,turn:3,positionMm:[0,0,0]},
+    {id:'r1',type:'resistor',version:1,turn:3,ohms:100,positionMm:[0,0,0]},
+    {id:'r2',type:'resistor',version:1,turn:3,ohms:1000,positionMm:[0,0,0]},
+    {id:'r3',type:'resistor',version:1,turn:3,ohms:10000,positionMm:[0,0,0]},
+    {id:'s1',type:tactileButton,version:1,turn:0,positionMm:[26,0,-14]})
+  p.insertions=[['q1.C','b1.D6'],['q1.B','b1.D7'],['q1.E','b1.D8'],['r1.1','b1.A2'],['r1.2','b1.A6'],
+    ['r2.1','b1.H3'],['r2.2','b1.H7'],['r3.1','b1.A7'],['r3.2','b1.A11']]
+  p.wires=[link('w1','b1.E2','s1.1','#d83845'),link('w2','s1.3','b1.J3','#3f7acb'),
+    link('w3','b1.E7','b1.F7','#ed8731'),link('w4','b1.B11','b1.B8','#21242e')]
+  p.meter={...meterDefaults,positive:'b1.C2',ground:'b1.C8',probe:'b1.C6'}
+  return validate(p)
+}
+// The LED side runs from the virtual supply, the output side from its own cell.
+export function isolationProject(){
+  const p=blankProject('circuit','Cách ly quang hai nguồn')
+  p.parts.push(
+    {id:'b1',type:plate,version:1,turn:0,positionMm:[-12,0,0]},
+    {id:'u1',type:'sharp-pc817x',version:1,turn:0,positionMm:[0,0,0]},
+    {id:'r1',type:'resistor',version:1,turn:3,ohms:330,positionMm:[0,0,0]},
+    {id:'r2',type:'resistor',version:1,turn:3,ohms:10000,positionMm:[0,0,0]},
+    {id:'s1',type:tactileButton,version:1,turn:0,positionMm:[-46,0,8]},
+    {id:'v1',type:'panasonic-ncr18650b',version:1,turn:1,setting:100,positionMm:[34,0,0]})
+  p.insertions=[['u1.A','b1.E6'],['u1.K','b1.E7'],['u1.E','b1.F7'],['u1.C','b1.F6'],
+    ['r1.1','b1.B2'],['r1.2','b1.B6'],['r2.1','b1.I2'],['r2.2','b1.I6']]
+  p.wires=[link('w1','s1.1','b1.A7','#21242e'),link('w2','v1.P','b1.J2','#d83845'),link('w3','v1.N','b1.J7','#21242e')]
+  p.meter={...meterDefaults,volts:3.3,positive:'b1.A2',ground:'s1.3',probe:'b1.G6'}
+  return validate(p)
+}
+// Cell → 5 V boost → 3.3 V regulator → load.
+export function batteryProject(){
+  const p=blankProject('circuit','Nguồn 3,3 V từ pin LiPo')
+  p.parts.push(
+    {id:'b1',type:plate,version:1,turn:0,positionMm:[-2,0,0]},
+    {id:'v1',type:'adafruit-258',version:1,turn:0,setting:100,positionMm:[-74,0,0]},
+    {id:'m1',type:boostModule,version:1,turn:0,positionMm:[34,0,-14]},
+    {id:'u1',type:regulator,version:1,turn:3,positionMm:[0,0,0]},
+    {id:'r1',type:'resistor',version:1,turn:3,ohms:33,positionMm:[0,0,0]})
+  p.insertions=[['u1.GND','b1.D8'],['u1.OUT','b1.D9'],['u1.IN','b1.D10'],['r1.1','b1.G9'],['r1.2','b1.G13']]
+  p.wires=[link('w1','v1.N','b1.A8','#21242e'),link('w2','v1.P','m1.VIN','#d83845'),link('w3','m1.GND','b1.C8','#21242e'),
+    link('w4','m1.5V','b1.C10','#ed8731'),link('w5','b1.C9','b1.F9','#3f7acb'),link('w6','b1.F13','b1.B8','#21242e')]
+  p.meter={...meterDefaults,positive:'v1.P',ground:'v1.N',probe:'b1.B9'}
+  return validate(p)
+}
+export function buckProject(){
+  const p=blankProject('circuit','Hạ áp LM2596S')
+  p.parts.push({id:'m1',type:buckModule,version:1,turn:0,setting:5,positionMm:[-30,0,0]},
+    {id:'r1',type:'resistor',version:1,turn:3,ohms:10,positionMm:[14,0,0]})
+  p.wires=[link('w1','m1.OUTP','r1.1','#d83845'),link('w2','m1.OUTN','r1.2','#21242e')]
+  p.meter={...meterDefaults,volts:12,positive:'m1.INP',ground:'m1.INN',probe:'m1.OUTP'}
+  return validate(p)
+}
+
 // Everything in the named catalogue except plates, supplies and bare contacts.
 export const measurable=(p:Lab)=>p.parts.some(({type})=>type==='resistor'||!!hardwareFor(type)&&!isPlate(type)&&!Object.hasOwn(stateLabels,type))
 // One reversible state per part. An unlisted part stays in its default state.
 export const stateLabels:Record<string,string>={
   [tactileButton]:'Giữ',[spdtSwitch]:'Gạt sang chân 3',[reedSwitch]:'Đưa nam châm lại gần',
-  [glassFuse]:'Cầu chì đã đứt',[usbSupply]:'Rút cáp USB'
+  [glassFuse]:'Cầu chì đã đứt',[usbSupply]:'Rút cáp USB',
+  ...Object.fromEntries(Object.keys(batteries).map(type=>[type,'Tháo pin']))
 }
 
 // Vishay 29049: R/R25 = exp(A + B/T + C/T² + D/T³), T in kelvin.
@@ -116,6 +174,14 @@ export function thermistorOhms(celsius:number){
 export function ldrOhms(lux:number){
   const {ohms10,gamma,darkOhms}=specs.light.ldr
   return Math.min(darkOhms,ohms10*(lux/10)**-gamma)
+}
+
+// Straight lines between the rows, held flat past both ends.
+function between(rows:number[][],x:number,column=1){
+  const i=rows.findIndex(row=>row[0]>=x)
+  if(i<=0)return rows[i<0?rows.length-1:0][column]
+  const [a,b]=[rows[i-1],rows[i]]
+  return a[column]+(b[column]-a[column])*(x-a[0])/(b[0]-a[0])
 }
 
 export function terminals(p:Lab){
@@ -143,8 +209,10 @@ export function prepareMeter(p:Lab,m:Meter,active:string[]=[]){
     if(vbus===positive&&m.volts!==specs.usb.ratings.volts)
       throw new AnalogFault('CONFLICT','Cực dương đang kẹp vào 5 V của '+id+'. Đặt 5 V hoặc dời cực dương.')
   }
+  // A clip on a battery's plus terminal reads that cell instead of adding a supply.
+  const onBattery=p.parts.some(a=>Object.hasOwn(batteries,a.type)&&node(a.id+'.P')===positive)
   const rails=[...usb.map(u=>({node:u.node,volts:specs.usb.ratings.volts})),
-    ...(usb.some(u=>u.node===positive)?[]:[{node:positive,volts:m.volts}])]
+    ...(usb.some(u=>u.node===positive)||onBattery?[]:[{node:positive,volts:m.volts}])]
   const contactOhms:Record<string,number>={
     [spdtSwitch]:specs.spdt.contactOhms,[reedSwitch]:specs.reed.contactOhms,[glassFuse]:specs.fuse.coldOhms
   }
@@ -181,6 +249,34 @@ export function prepareMeter(p:Lab,m:Meter,active:string[]=[]){
         {kind:'diode',id:id+'.LED',drop:led.drop,ohms:led.dynamicOhms,a:pin('IN'),b:id+'.(LED)'},
         {kind:'R',id:id+'.R3',value:led.ohms,a:id+'.(LED)',b:pin('GND')}]
     }
+    if(Object.hasOwn(valves,type)){
+      const {ports,base,gain,sat,leakOhms:leak}=valves[type],[a,b,plus,minus]=ports.split(' ').map(pin)
+      return [{kind:'diode',id:id+'.IN',a:plus,b:minus,drop:base.drop,ohms:base.ohms,leak:base.leakOhms},
+        {kind:'valve',id,a,b,plus,minus,drop:base.drop,gain:gain/base.ohms,sat,leak}]
+    }
+    if(Object.hasOwn(mosfets,type)){
+      const {threshold,ohms:on,body_diode:body,leakOhms:leak,p:high}=mosfets[type]
+      const [first,last]=high?['D','S']:['S','D']
+      return [{kind:'nmos',id,a:pin('D'),b:pin('S'),gate:pin('G'),drop:threshold,ohms:on,p:high},
+        {kind:'diode',id:id+'.BD',a:pin(first),b:pin(last),drop:body.drop,ohms:body.ohms,leak}]
+    }
+    if(Object.hasOwn(batteries,type)){
+      const {curve}=batteries[type]
+      return active.includes(id)?[]:[{kind:'cell',id,a:pin('P'),b:pin('N'),volts:between(curve,level),ohms:between(curve,level,2)}]
+    }
+    if(type===regulator){
+      const {volts,outOhms,dropout,quiescentOhms}=specs.ldo
+      return [{kind:'valve',id,a:pin('IN'),b:pin('OUT'),plus:pin('GND'),minus:pin('OUT'),drop:-volts,gain:1/outOhms,sat:dropout},
+        {kind:'R',id:id+'.IQ',a:pin('IN'),b:pin('GND'),value:quiescentOhms}]
+    }
+    if(type===buckModule||type===boostModule){
+      const buck=type===buckModule,[input,out,zero]=(buck?['INP','OUTP','INN']:['VIN','5V','GND']).map(pin)
+      const enable:Branch[]=buck?[]:[{kind:'R',id:id+'.R1',a:input,b:pin('EN'),value:specs.boost.enableOhms}]
+      if(!buck&&pin('EN')===zero)return enable
+      const {outOhms}=buck?specs.buck:specs.boost,target=buck?level:specs.boost.volts
+      return [...enable,{kind:'valve',id,a:zero,b:out,plus:zero,minus:out,drop:-target,gain:1/outOhms},
+        {kind:'draw',id:id+'.IN',a:input,b:zero,from:id,efficiency:buck?specs.buck.efficiency:specs.boost.efficiency[2][1]}]
+    }
     if(type===levelShifter){
       if(pin('GND_L')!==ground)throw new AnalogFault('REFERENCE',id+'.GND chưa nối với mốc 0 V.')
       for(const side of ['LV','HV'])if(!rails.some(r=>r.node===pin(side)))
@@ -195,8 +291,24 @@ export function prepareMeter(p:Lab,m:Meter,active:string[]=[]){
     }
     return []
   })
+  // A second circuit with its own cell has no path to 0 V. Give it a separate
+  // reference at that cell's minus terminal. No current can flow through it.
+  const grounded=new Set([ground,...rails.map(r=>r.node)])
+  const spread=()=>{
+    for(let size=-1;size!==grounded.size;){
+      size=grounded.size
+      for(const e of branches)if(grounded.has(e.a)||grounded.has(e.b)){grounded.add(e.a);grounded.add(e.b)}
+    }
+  }
+  spread()
+  const islands:{id:string,node:string}[]=[]
+  for(const e of branches)if(e.kind==='cell'&&!grounded.has(e.b)){
+    islands.push({id:e.id,node:e.b})
+    grounded.add(e.b)
+    spread()
+  }
   // An idle open-drain line has no DC path to ground, and that is not a fault.
-  const shifting=branches.some(e=>e.kind==='nmos')
+  const shifting=p.parts.some(a=>a.type===levelShifter)||!!islands.length
   const supports=(id:string)=>branches.some(e=>e.a===id||e.b===id)
   if(!shifting&&(!supports(positive)||!supports(ground)))throw new AnalogFault('OPEN','Nguồn chưa nối đủ hai đầu vào mạng điện trở.')
   if(!supports(probe))throw new AnalogFault('PROBE','Đầu đo đang ở một nút không có linh kiện đo được.')
@@ -215,8 +327,38 @@ export function prepareMeter(p:Lab,m:Meter,active:string[]=[]){
       {a:ground,b:probe,breakdown:m.threshold}:{})})
   }
   const dynamic=branches.some(e=>e.kind==='C'||e.kind==='L')
+  const modules=p.parts.filter(a=>[regulator,buckModule,boostModule].includes(a.type))
   function step(previous?:Sample,enabled=true){
-    return analyze({ground,rails:rails.map(r=>({...r,volts:enabled?r.volts:0})),branches},dynamic?m.stepUs:0,previous)
+    const net={ground,rails:[...rails.map(r=>({...r,volts:enabled?r.volts:0})),...islands.map(({node})=>({node,volts:0}))],branches}
+    let sample=analyze(net,dynamic?m.stepUs:0,previous)
+    // Boost efficiency depends on the input it ends up with.
+    for(let i=0;i<8;i++){
+      let settled=true
+      net.branches=net.branches.map(e=>{
+        if(e.kind!=='draw'||!modules.some(x=>x.id+'.IN'===e.id&&x.type===boostModule))return e
+        const efficiency=between(specs.boost.efficiency,sample.volts[e.a]-sample.volts[e.b])
+        if(Math.abs(efficiency-e.efficiency)<1e-9)return e
+        settled=false
+        return {...e,efficiency}
+      })
+      if(settled)break
+      sample=analyze(net,dynamic?m.stepUs:0,previous)
+    }
+    for(const {id,type,setting} of modules){
+      if(!branches.some(e=>e.id===id))continue
+      const {input}=type===buckModule?specs.buck:type===boostModule?specs.boost:specs.ldo
+      const [plus,minus]=type===buckModule?['INP','INN']:type===boostModule?['VIN','GND']:['IN','GND']
+      const volts=(sample.volts[node(id+'.'+plus)]??0)-(sample.volts[node(id+'.'+minus)]??0)
+      const least=type===buckModule?Math.max(input.min,(setting??settings[type].initial)+specs.buck.headroom):input.min
+      if(volts<least||volts>input.max)
+        throw new AnalogFault('DOMAIN',id+' nhận '+(+volts.toPrecision(4))+' V, ngoài miền '+least+'–'+input.max+' V đã có số liệu.')
+    }
+    return sample
+  }
+  // Positive when the supply under the plus clip delivers current.
+  function supplied(s:Sample){
+    if(!onBattery)return s.injections[positive]
+    return -p.parts.filter(a=>Object.hasOwn(batteries,a.type)&&node(a.id+'.P')===positive).reduce((sum,a)=>sum+(s.amps[a.id]??0),0)
   }
   const amps=(s:Sample,id:string)=>Math.abs(s.amps[id]??0)
   // Steady current only. Below 210% the datasheet gives no maximum opening time.
@@ -224,13 +366,36 @@ export function prepareMeter(p:Lab,m:Meter,active:string[]=[]){
     return dynamic?[]:p.parts.filter(a=>a.type===glassFuse&&amps(s,a.id)>=specs.fuse.opens*specs.fuse.ratings.amps).map(a=>a.id)
   }
   function warnings(s:Sample){
-    const notes:string[]=[]
+    const notes=islands.map(({id,node})=>'Mạch quanh '+id+' cách ly với nguồn chính. Điện áp của nó tính từ '+node+'.')
+    if(onBattery)notes.push('Cực dương đang ở cực pin nên ô Điện áp không dùng tới.')
     const over=(id:string,value:number,limit:number,unit:string)=>{
       if(value>limit)notes.push(id+' vượt định mức '+limit+' '+unit+' (đang '+(+value.toPrecision(3))+' '+unit+').')
     }
     for(const {id,node} of usb)over(id,s.injections[node],specs.usb.ratings.amps,'A')
     for(const {id,type} of p.parts){
       const {spdt,reed,fuse,inductor,zener,bridge,ntc,trimmer,light}=specs
+      if(Object.hasOwn(valves,type)){
+        const {amps:most,watts}=valves[type].ratings
+        over(id,amps(s,id),most,'A')
+        if(watts)over(id,s.watts[id],watts,'W')
+        else over(id+' LED',amps(s,id+'.IN'),most,'A')
+      }
+      if(Object.hasOwn(mosfets,type)){
+        const {ratings,threshold,specifiedAt,p:high}=mosfets[type]
+        const drive=(high?-1:1)*(s.volts[node(id+'.G')]-s.volts[node(id+'.S')])
+        over(id,amps(s,id),ratings.amps,'A');over(id,s.watts[id]+s.watts[id+'.BD'],ratings.watts,'W')
+        if(drive>threshold&&drive<specifiedAt)notes.push(id+' được lái '+(+drive.toPrecision(3))+' V, dưới mức '+specifiedAt+' V mà tài liệu công bố điện trở dẫn.')
+      }
+      if(Object.hasOwn(batteries,type)&&!active.includes(id)){
+        over(id,amps(s,id),batteries[type].ratings.amps,'A')
+        if(s.amps[id]>1e-6)notes.push(id+' đang bị nạp ngược. Kiểm tra cực pin.')
+      }
+      if(type===regulator){over(id,amps(s,id),specs.ldo.ratings.amps,'A');over(id,s.watts[id],specs.ldo.ratings.watts,'W')}
+      if(type===buckModule)over(id,amps(s,id),specs.buck.ratings.amps,'A')
+      if(type===boostModule){
+        over(id,amps(s,id),specs.boost.ratings.amps,'A')
+        over(id+' ngõ vào',amps(s,id+'.IN'),specs.boost.ratings.inputAmps,'A')
+      }
       const across=(a:string,b:string)=>s.volts[node(id+'.'+a)]-s.volts[node(id+'.'+b)]
       if(Object.hasOwn(capacitors,type))over(id,Math.abs(across('1','2')),capacitors[type].ratings.volts,'V')
       if(type===polarCapacitor&&across('1','2')<-.01)notes.push(id+' đang ngược cực. Tụ hóa thật có thể phồng hoặc nổ.')
@@ -260,5 +425,5 @@ export function prepareMeter(p:Lab,m:Meter,active:string[]=[]){
     }
     return notes
   }
-  return {branches,ground,positive,probe,dynamic,step,blown,warnings}
+  return {branches,ground,positive,probe,dynamic,clampable:!!rails.length,supplied,step,blown,warnings}
 }

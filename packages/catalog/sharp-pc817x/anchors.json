@@ -1,0 +1,11 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.farnell.com/datasheets/73758.pdf#page=2",
+  "pins": {
+    "A": [-3.81, 0, -1.27],
+    "K": [-3.81, 0, 1.27],
+    "E": [3.81, 0, 1.27],
+    "C": [3.81, 0, -1.27]
+  }
+}

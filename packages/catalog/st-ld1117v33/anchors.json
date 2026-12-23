@@ -1,0 +1,10 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://cdn-shop.adafruit.com/product-files/2165/LD1117.pdf#page=6",
+  "pins": {
+    "GND": [-2.54, 0, 0],
+    "OUT": [0, 0, 0],
+    "IN": [2.54, 0, 0]
+  }
+}
