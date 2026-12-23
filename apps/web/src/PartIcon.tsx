@@ -1,4 +1,4 @@
-import {board,plate,virtualButton} from '../../../packages/model/lab'
+import {board,plate,tactileButton,virtualButton} from '../../../packages/model/lab'
 import {bands} from '../../../packages/model/resistance'
 import {useId} from 'react'
 export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
@@ -34,6 +34,10 @@ export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
       <rect x="-29" y="-22" width="58" height="42" fill="#f9f6ee" stroke="#e0dcd1" rx="2"/>
       <path strokeWidth="3" stroke="#d6d2c8" d="M-29 -1H29"/>
       {Array.from({length:10},(_,i)=><path key={i} d={'M-25 '+(-18+i*3.3+(i>4?4:0))+'H26'} stroke="#767676" strokeDasharray="1.4 1.7" strokeWidth="1.5"/>)}
+    </g>:type===tactileButton?<g>
+      <path stroke="#82929d" strokeWidth="5" d="M12 19H68M12 45H68"/>
+      <rect x="20" y="12" width="40" height="40" rx="5" fill="#c9d2d8" stroke="#354550" strokeWidth="3"/>
+      <circle cx="40" cy="32" r="12" fill="#23343f"/>
     </g>:type===virtualButton?<g>
       <rect x="12" y="28" width="56" height="14" rx="4" fill="#194d54"/>
       <path stroke="#e8ae48" strokeWidth="4" d="M8 35H25M55 35H72"/>

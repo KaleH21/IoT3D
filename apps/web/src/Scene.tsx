@@ -1,3 +1,4 @@
+import {wirePath,wireSegments} from './wirePath'
 import {Calibration,Probe,type Reading} from './Calibration'
 import {Camera,Scan,ScanSearch,ScanLine} from 'lucide-react'
 import {bands} from '../../../packages/model/resistance'
@@ -11,7 +12,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Box, Focus, Grid2X2, Minus, Plus,Info,X } from 'lucide-react'
 import {Contact,Rounded,Shield} from './SurfaceDetails'
-import { board, plate, spec, virtualButton, type Lab, type Part } from '../../../packages/model/lab'
+import { board, plate, spec, isButton, tactileButton, type Lab, type Part } from '../../../packages/model/lab'
 import { anchors, local, type Point } from '../../../packages/scene-3d/layout'
 import type { Snapshot } from '../../../packages/circuit/digital'
 
@@ -202,6 +203,19 @@ const Passive=memo(function Passive({part,map,on}:{part:Part,map:Map<string,Poin
   </group>
 })
 function LogicButton({part,pressed}:{part:Part,pressed:boolean}) {
+  if(part.type===tactileButton)return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
+    <Block at={[0,1.55,0]} size={[6,3.1,6]} color="#202932"/>
+    <Block at={[0,3.25,0]} size={[6,.3,6]} color={metal}/>
+    <Rod a={[0,3.4,0]} b={[0,pressed?3.65:4.3,0]} r={1.75} color="#242c32"/>
+    {spec(part).pins.map(({id})=>{
+      const [x,,z]=local(part.type,id)
+      return <group key={id}>
+        <Block at={[x,.45,z]} size={[.3,.9,.7]} color={metal}/>
+        <Block at={[x*.92,.9,z]} size={[.8,.3,.7]} color={metal}/>
+        <Rod a={[x*.7,3.4,z]} b={[x*.7,3.55,z]} r={.32} color="#23272e"/>
+      </group>
+    })}
+  </group>
   return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
     <Block at={[0,1,0]} size={[9,1.6,7]} color="#194d54"/>
     <Block at={[0,2.6,0]} size={[6,2,5.8]} color="#262d34"/>
@@ -210,17 +224,13 @@ function LogicButton({part,pressed}:{part:Part,pressed:boolean}) {
   </group>
 }
 function Wire({id,a,b,color,selected,pick,bends}:{id:string,bends?:Point[],a:Point,b:Point,color:string,selected:boolean,pick?:(e:ThreeEvent<PointerEvent>)=>void}) {
-  const path=useMemo(()=>{
-    const middle=vector(a).lerp(vector(b),.5)
-    middle.y=Math.max(a[1],b[1])+Math.min(23,6+vector(a).distanceTo(vector(b))*.22)
-    return new T.CatmullRomCurve3([vector(a),vector(up(a,5)),...(bends?.length?bends.map(vector):[middle]),vector(up(b,5)),vector(b)])
-  },[a,b,bends])
+  const path=useMemo(()=>wirePath(a,b,bends),[a,b,bends])
   return <group userData={{target:id}} onPointerDown={pick}>
     {pick&&<mesh>
-      <tubeGeometry args={[path,60,1.05,12,false]}/>
+      <tubeGeometry args={[path,wireSegments,1.05,12,false]}/>
       <meshBasicMaterial color="#00b89c" visible={selected} side={selected?T.BackSide:T.FrontSide} transparent depthWrite={false}/>
     </mesh>}
-    <mesh castShadow><tubeGeometry args={[path,60,.62,12,false]}/><meshStandardMaterial color={color} roughness={.26}/></mesh>
+    <mesh castShadow><tubeGeometry args={[path,wireSegments,.62,12,false]}/><meshStandardMaterial color={color} roughness={.26}/></mesh>
     {[a,b].map((v,i)=><Block key={i} at={up(v,1.7)} size={[1.85,3.5,1.85]} color="#303137"/>)}
   </group>
 }
@@ -440,7 +450,7 @@ function Table(props: ViewProps & {controls:React.RefObject<OrbitControls|null>,
           <Contact pcb={a.type===board}/>
           <Surface part={a}/>
         </group>:<group onPointerDown={e=>press(e,{part:a})}>
-          {a.type===virtualButton?<LogicButton part={a} pressed={!!(props.buttons&(1<<design.parts.filter(part=>part.type===virtualButton).findIndex(part=>part.id===a.id)))}/>:
+          {isButton(a)?<LogicButton part={a} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
             <Passive part={a} map={map} on={props.active.has(a.id)}/>}
         </group>}
         {pinGroups.get(a.id)}

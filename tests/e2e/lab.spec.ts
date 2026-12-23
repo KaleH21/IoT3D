@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test'
-import {readFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import cases from '../fixtures/acceptance.json' with {type:'json'}
 
 const source=readFileSync('examples/blink/main.py','utf8').replaceAll('\r\n','\n')
@@ -199,6 +199,7 @@ test('MicroPython, dừng vòng lặp bận, chạy lại và lỗi cú pháp',a
   expect(errors).toEqual([])
 })
 test('Các cạnh của LED theo đồng hồ ảo, tạm dừng và từng bước',async({page},info)=>{
+  const traces:Record<string,string>={}
   for(const c of cases.filter(x=>x.edgesUs)){
     const text=source.replace('500',String(c.highMs)).replace('sleep_ms(500)\n','sleep_ms('+c.lowMs+')\n')
     await code(page,c.id==='blink-regular'?source:text)
@@ -208,6 +209,8 @@ test('Các cạnh của LED theo đồng hồ ảo, tạm dừng và từng bư�
     await expect(log).toContainText(edges[2])
     await page.locator('.run').click()
     expect(await log.textContent()).toContain(edges.join('\n'))
+    traces[c.id]=await log.innerText()
+    writeFileSync(info.outputPath('blink-edges.json'),JSON.stringify(traces,null,2))
     await info.attach(c.id,{body:await log.innerText(),contentType:'text/plain'})
     const time=await page.locator('.readout span').innerText()
     await page.waitForTimeout(550)
@@ -279,12 +282,17 @@ test('Đồ thị GPIO C giữ đúng cạnh theo thời gian ảo ở tốc đ�
     await page.getByTitle('Dừng',{exact:true}).click()
   }
 })
-test('Thay dây, đảo cực, sai GPIO, chập nguồn, tắt nguồn',async({page})=>{
+test('Thay dây, đảo cực, sai GPIO, chập nguồn, tắt nguồn',async({page},info)=>{
+  const traces:Record<string,{log:string,message:string}>={}
+  async function capture(id:string){
+    traces[id]={log:await page.locator('pre').innerText(),message:await page.getByRole('status').innerText()}
+  }
   const pick=page.getByLabel('Chọn chân')
   await page.getByTitle('Rút u1.J2-14 → b1.A8').click()
   await run(page)
   await expect(page.locator('pre')).toContainText('GPIO25 → 1 d1 OFF')
   await expect(page.getByRole('status')).toContainText('GND')
+  await capture('open-ground')
   await pick.selectOption('u1.J2-14')
   await pick.selectOption('b1.C8')
   await run(page)
@@ -294,19 +302,24 @@ test('Thay dây, đảo cực, sai GPIO, chập nguồn, tắt nguồn',async({p
   await run(page)
   await expect(page.locator('pre')).toContainText('GPIO25 → 1 d1 OFF')
   await expect(page.getByRole('status')).toContainText('đảo cực')
+  await capture('reversed')
   await page.getByTitle('Hoàn tác').click()
   await code(page,source.replace('25','26'))
   await run(page)
   await expect(page.locator('pre')).toContainText('GPIO26 → 1 d1 OFF')
+  await capture('wrong-pin')
   await page.locator('.tabs').getByText('Kết nối').click()
   await page.locator('.power').click()
   await run(page)
   await expect(page.getByRole('status')).toContainText('đang tắt')
+  await capture('power-off')
   await page.locator('.power').click()
   await pick.selectOption('u1.J2-1')
   await pick.selectOption('b1.B8')
   await run(page)
   await expect(page.getByRole('status')).toContainText('Chập nguồn')
+  await capture('short')
+  writeFileSync(info.outputPath('blink-faults.json'),JSON.stringify(traces,null,2))
 })
 test('Bàn 3D, camera, kéo bo, chọn chân, lưu và mở lại',async({page})=>{
   await page.getByText('Từ trên',{exact:true}).click()
@@ -379,7 +392,7 @@ test('Tự lắp từ dự án mới, xuất, nhập vào trình duyệt sạch 
   await menu.click()
   await page.getByText(/Đèn LED nhấp nháy ·/).click()
   await expect(menu).toHaveText('Đèn LED nhấp nháy')
-  const other=await browser.newPage({baseURL:'http://127.0.0.1:4173'})
+  const other=await browser.newPage({baseURL:new URL(page.url()).origin})
   await other.goto('/')
   await other.locator('input[type=file]').setInputFiles(path)
   await expect(other.locator('.project>button')).toHaveText('Dự án mới')

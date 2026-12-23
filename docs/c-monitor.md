@@ -25,7 +25,21 @@ void loop() {
 }
 ```
 
-Bấm **Chạy mô phỏng → Serial**, nhập `A`, chọn CRLF rồi **Gửi**. Monitor in 65, 13, 10 trên ba dòng. Chọn Không, LF, CR hoặc CRLF để thay đổi đuôi bản tin. C dùng `serial_available()` và `serial_read()` trong `"iotlab.h"`. Hàm đọc trả về một byte 0–255 hoặc −1 nếu rỗng. MicroPython chưa có API nhập này.
+Bấm **Chạy mô phỏng → Serial**, nhập `A`, chọn CRLF rồi **Gửi**. Monitor in 65, 13, 10 trên ba dòng. Chọn Không, LF, CR hoặc CRLF để thay đổi đuôi bản tin. C dùng `serial_available()` và `serial_read()` trong `"iotlab.h"`. Hàm đọc trả về một byte 0–255 hoặc −1 nếu rỗng.
+
+Trong MicroPython, `machine.Serial` là tiện ích riêng của IoTLab. Thử gửi `đ` kèm CRLF để đọc bốn byte 196, 145, 13, 10.
+
+```python
+from machine import Serial
+from time import sleep_ms
+
+while True:
+    if Serial.available():
+        print(Serial.read())
+    sleep_ms(30)
+```
+
+C và Arduino có thể in tiếng Việt trong chuỗi thường như `printf("Đèn sáng7");` hoặc `Serial.println("Nút nhấn");`. Trước khi biên dịch, lab chuyển ký tự ngoài ASCII trong chuỗi sang các byte UTF-8. Tệp lưu và mã xuất giữ nguyên văn bản. Chưa hỗ trợ chuỗi rộng, tên biến Unicode hoặc hằng ký tự nhiều byte.
 
 Mỗi phiên có hàng đợi 256 byte UTF-8 kể cả ký tự kết thúc dòng. Nếu không đủ chỗ, cả bản tin bị từ chối. Khi tạm dừng, có thể gửi trước rồi bấm **Tiếp tục**. Dừng hoặc chạy lại sẽ bỏ dữ liệu chưa đọc. Đây là hàng đợi phần mềm, chưa mô phỏng đường UART hay tốc độ baud.
 

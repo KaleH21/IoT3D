@@ -2,6 +2,12 @@
 
 Xem [phần đã chạy và giới hạn](web-lab.md) cùng [trace thực](evidence/trace.json). Các hợp đồng dưới đây là mục tiêu mở rộng.
 
+## Hai chế độ chạy M03
+
+[runtimeSession](../apps/web/src/runtimeSession.ts) lấy linh kiện, dây, vị trí cắm, đầu vào thử và phần chương trình đang chọn. Phiên mới không nhận các bản code khác, tên dự án, xưởng cơ khí hay dữ liệu bài học. Dev và preview tạo phiên tại chỗ. Với [hai origin](web-lab.md), một iframe theo phiên sở hữu Worker và bộ nhớ chia sẻ. Mỗi đầu kênh dùng MessagePort riêng. Khi đóng, trang loại bỏ iframe và bỏ qua sự kiện gửi muộn.
+
+[localSession](../apps/web/src/localSession.ts) quản lý thời gian chờ và watchdog. Worker báo giai đoạn compile trước khi gọi compiler C và execute trước khi gọi main hoặc chạy mã MicroPython. Chỉ frame từ lõi mạch mới làm phiên chờ lệnh tiếp tục. Đồng hồ ảo tăng theo thời gian ngủ trong chương trình. Bộ nhớ chung dùng ba số nguyên đầu cho khóa, đầu vào và mặt nạ nút, hai số kế tiếp cho chỉ số đọc và ghi Serial, tiếp theo là 256 byte dữ liệu.
+
 ## Giao tiếp đề xuất
 
 | Chiều | Sự kiện | Dữ liệu |

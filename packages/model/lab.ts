@@ -1,3 +1,4 @@
+import tactile from '../catalog/omron-b3f-1000/part.json' with {type:'json'}
 import esp from '../catalog/esp32-devkitc-v4-wroom32e/part.json' with { type: 'json' }
 import bread from '../catalog/breadboard-mini/part.json' with { type: 'json' }
 import resistor from '../catalog/resistor/part.json' with { type: 'json' }
@@ -9,10 +10,12 @@ import {validAssembly,type Assembly} from '../robotics/workshop.ts'
 import {validBench,type Bench} from './bench.ts'
 import {programEntries,type Language} from './language.ts'
 
-export const catalog: PartSpec[] = [esp, bread, resistor, led, button]
+export const catalog: PartSpec[] = [esp, bread, resistor, led, button, tactile]
 export const board = esp.type
 export const plate = bread.type
 export const virtualButton = button.type
+export const tactileButton = tactile.type
+export const isButton = (part:Part)=>part.type===virtualButton||part.type===tactileButton
 export const projectKinds = {circuit:'Mạch điện',car:'Xe hai bánh',drone:'Drone'} as const
 export type ProjectKind = keyof typeof projectKinds
 export type Part = Project['parts'][number] & { turn: number, positionMm: [number,number,number] }

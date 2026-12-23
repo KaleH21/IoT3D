@@ -1,4 +1,5 @@
-import { board, plate, spec, virtualButton, type Lab, type Part } from '../model/lab.ts'
+import tactile from '../catalog/omron-b3f-1000/anchors.json' with {type:'json'}
+import { board, plate, spec, tactileButton, virtualButton, type Lab, type Part } from '../model/lab.ts'
 
 export type Point = [number,number,number]
 // Approximate dimensions in mm for this educational view.
@@ -8,6 +9,7 @@ export function local(type: string, pin: string): Point {
     const i = pin.charCodeAt(0)-65
     return [(i-4.5+(i<5?-1:1))*2.54, 5, (+pin.slice(1)-9)*2.54]
   }
+  if(type===tactileButton)return [...tactile.pins[pin as keyof typeof tactile.pins]] as Point
   if (type === virtualButton) return [pin==='OUT'?-5:5,1,0]
   const side = ['1','A'].includes(pin) ? -1 : 1
   return [side*(type==='resistor'?5:1.27),1,0]

@@ -1,7 +1,7 @@
 import type { PartSpec, Project } from '../model/project.ts'
 
 // Chỉ gộp tiếp điểm dẫn trực tiếp. LED và điện trở giữ hai đầu riêng biệt.
-export function buildConnectivity(project: Pick<Project, 'parts' | 'insertions' | 'wires'>, specs: PartSpec[]) {
+export function buildConnectivity(project: Pick<Project, 'parts' | 'insertions' | 'wires'>, specs: PartSpec[], contacts: [string,string][] = []) {
   const parent = new Map<string, string>()
   function root(id: string): string {
     if (!parent.has(id)) throw new Error('Không tìm thấy chân ' + id)
@@ -30,6 +30,7 @@ export function buildConnectivity(project: Pick<Project, 'parts' | 'insertions' 
       for (const pin of group) join(key(group[0]), key(pin))
     }
   }
+  for(const [a,b] of contacts)join(a,b)
   const used = new Set<string>()
   function plug(a: string, b: string) {
     for (const id of [a,b]) {

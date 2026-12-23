@@ -1,5 +1,5 @@
 import { buildConnectivity } from './connectivity.ts'
-import { board, catalog, spec, virtualButton, type Lab } from '../model/lab.ts'
+import { board, catalog, spec, isButton, tactileButton, virtualButton, type Lab } from '../model/lab.ts'
 
 export type Snapshot = {
   lights: { id: string, ma: number, gpio?: number }[]
@@ -8,7 +8,33 @@ export type Snapshot = {
 }
 
 export function circuit(p: Lab) {
-  const {connected, conflicts} = buildConnectivity(p,catalog)
+  const switches=p.parts.filter(isButton)
+  const outputs=new Map<number,number>()
+  const signal={input:0}
+  let mask=0
+  let active=network(p,[],outputs,signal)
+  function setButtons(next:number){
+    const changed=mask^next
+    if(!changed)return
+    if(switches.some((part,i)=>part.type===tactileButton&&(changed&(1<<i)))){
+      // Join the two contact groups only while held. Keep the project immutable.
+      const contacts:[string,string][]=switches.filter((part,i)=>part.type===tactileButton&&(next&(1<<i)))
+        .map(({id})=>[id+'.1',id+'.3'])
+      const updated=network(p,contacts,outputs,signal)
+      updated.setButtons(next)
+      if(!updated.errors.length)for(const pin of outputs.keys())updated.read(pin)
+      active=updated
+    }
+    mask=next
+    active.setButtons(next)
+  }
+  return {get errors(){return active.errors},setButtons,read:(n:number)=>active.read(n),
+    drive:(n:number,v:number|null)=>active.drive(n,v),setInput:(v:number)=>active.setInput(v),
+    snapshot:()=>active.snapshot()}
+}
+
+function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,signal:{input:number}){
+  const {connected, conflicts} = buildConnectivity(p,catalog,contacts)
   const esp = p.parts.find(x => x.type === board)
   if(!esp){
     const message='Thêm ESP32 để chạy chương trình.'
@@ -22,8 +48,8 @@ export function circuit(p: Lab) {
   const ground = rails.find(pin => pin.role === 'ground')!.key
   const resistors = p.parts.filter(x => x.type === 'resistor')
   const leds = p.parts.filter(x => x.type === 'led-red')
-  const buttons=p.parts.filter(x=>x.type===virtualButton).map(({id},index)=>({
-    id,index,output:id+'.OUT',grounded:connected(id+'.GND',ground)
+  const buttons=p.parts.filter(x=>x.type===virtualButton).map(({id})=>({
+    id,index:p.parts.filter(isButton).findIndex(x=>x.id===id),output:id+'.OUT',grounded:connected(id+'.GND',ground)
   }))
   const drivenButtons=buttons.filter(button=>button.grounded)
   const errors: string[] = []
@@ -64,16 +90,14 @@ export function circuit(p: Lab) {
     return {id,notes,gpio: drivers[0].gpio!,ohms:r.ohms!}
   })
 
-  const outputs = new Map<number,number>()
   const probe = io.find(pin=>pin.gpio===p.inputGpio)
-  let input = 0
   let pressedButtons = 0
   function setButtons(mask:number) { pressedButtons=mask }
   if(probe && rails.some(r=>connected(probe.key,r.key)))
     errors.push('Nguồn tín hiệu ảo đang nối với đường nguồn tại '+probe.key+'. Hãy ngắt một trong hai.')
   function setInput(level:number) {
     if (!probe || ![0,1].includes(level)) throw Error('Tín hiệu ảo không hợp lệ.')
-    input = level
+    signal.input = level
   }
   const find = (n: number) => {
     const pin = io.find(x => x.gpio === n)
@@ -84,7 +108,7 @@ export function circuit(p: Lab) {
     const pin = find(n)
     const drivers = io.filter(q => outputs.has(q.gpio!) && connected(pin.key,q.key))
     const levels = new Set(drivers.map(d => outputs.get(d.gpio!)!))
-    if(probe && connected(pin.key,probe.key)) levels.add(input)
+    if(probe && connected(pin.key,probe.key)) levels.add(signal.input)
     for(const button of drivenButtons){
       if(connected(pin.key,button.output))levels.add((pressedButtons>>>button.index)&1)
     }

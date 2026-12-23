@@ -17,6 +17,8 @@ Mở [http://localhost:5180](http://localhost:5180). Nếu cổng này đang b�
 
 Để thử nhanh, chọn **Dự án mẫu → Đèn LED nhấp nháy → Chạy mô phỏng**. Quan sát LED và Serial. Thay hai số 500 bằng 100 rồi chạy lại. Rút dây GND bằng dấu × và thử lại. Dùng **Hoàn tác** để nối lại.
 
+Để thử **Hai LED độc lập** với môi trường thực thi riêng, chạy `pnpm build` rồi `pnpm isolated` và mở [http://localhost:5190](http://localhost:5190). Chọn mẫu, chạy và xem GPIO25 cùng GPIO26 trong **Đồ thị**. Có sẵn mã MicroPython, C và Arduino. Chế độ này có kho dự án riêng theo địa chỉ. Chỉ chạy mã tin cậy. Xem [cách hoạt động và giới hạn](docs/web-lab.md) và [nhập Serial](docs/c-monitor.md).
+
 - Mở **Dự án** để tạo hoặc chọn bản lưu. Trong xưởng, bấm tên dự án để đổi tên, nhân bản, xuất hoặc nhập. Các dự án được lưu trong IndexedDB riêng theo địa chỉ web, cổng và hồ sơ trình duyệt. Xuất JSON để sao lưu hoặc chuyển máy.
 - Thử **Nút nhấn điều khiển LED** trong **Dự án mẫu**. Chạy rồi bấm **Nhấn nút** hoặc **Nhả nút** trên bàn. Dây OUT nối vào GPIO34. Dây GND làm mốc logic cho nút nhấn ảo.
 - Kéo hình từ thư viện vào bàn trắng hoặc nhấn **+**. Mỗi dự án có tối đa một ESP32. Khi bo đã có trên bàn, kéo thẻ ESP32 để đặt lại vị trí. Kéo thân linh kiện để di chuyển. Các chân, dây và linh kiện đã cắm đi theo breadboard.

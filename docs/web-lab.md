@@ -26,6 +26,13 @@ Bản gốc đã có 38 chân ESP32, 170 lỗ, LED, điện trở, bộ gộp m�
 
 ## Triển khai và điều kiện mở cho cộng đồng
 
+### Chạy hai origin trên máy
+
+1. Từ thư mục gốc, chạy `pnpm build`, sau đó `pnpm isolated`. Giữ hai cổng 5190 và 5191 trống trước khi khởi động. Dừng máy chủ trước khi build lại.
+2. Mở [ứng dụng](http://localhost:5190), chọn **Hai LED độc lập**. Thanh trên hiện **VM tách biệt**. Nếu cần dùng dự án từ dev, xuất JSON ở dev rồi nhập tại đây. IndexedDB tách theo origin.
+3. Bấm **Chạy mô phỏng**. [Bộ điều phối](../apps/web/src/runtimeSession.ts) tạo iframe ở `http://127.0.0.1:5191` và một MessageChannel riêng cho từng phiên. [Cầu nối](../apps/web/src/bridge.ts) kiểm tra nguồn, cửa sổ cha và dữ liệu mạch. Chỉ mã đang chọn và thông tin mạch được chuyển sang VM. Worker và SharedArrayBuffer ở bên VM. Dừng sẽ đóng kênh và gỡ iframe. Nếu VM không khởi tạo được thì phiên báo lỗi.
+4. Hai máy chủ chỉ lắng nghe loopback. CSP ứng dụng chặn Worker tại chỗ. CSP của VM chỉ cho kết nối tới chính origin VM. [Máy chủ tĩnh](../tools/quality/isolated.mjs) chỉ nhận GET với Host tương ứng và giới hạn tệp cho VM. Chế độ dev và preview thông thường vẫn khởi tạo Worker cùng origin.
+
 Dùng [lệnh README](../README.md) để phát triển. Khi thử máy chủ tĩnh, phục vụ nội dung apps/web/dist trên HTTPS ở gốc miền và chuyển đường dẫn /lab/* về index.html. Giữ đúng MIME application/wasm và JavaScript cho .mjs, không chuyển URL tệp thiếu sang HTML. Cấu hình [Vite](../apps/web/vite.config.ts) đã đặt hai header cần cho [SharedArrayBuffer](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer) ở dev và preview.
 
 ```http
@@ -35,9 +42,9 @@ Cross-Origin-Embedder-Policy: require-corp
 
 Kiểm tra window.crossOriginIsolated và thử chạy sau khi cấu hình proxy. Nếu thiếu WebGL 2, người dùng vẫn có danh sách chân và Serial. IndexedDB lưu bản thiết kế. Tải lại web khi mất Internet cần thêm cache có phiên bản và thử offline.
 
-**Phạm vi hiện tại chỉ dành cho mã tin cậy.** VM khởi tạo heap 1 MiB, có giới hạn log 500 dòng và 64 KiB, 50.000 sự kiện, ngủ tối đa 60 giây một lần. Watchdog khởi động 10 giây và chờ phản hồi sau mỗi lần tiếp tục tối đa 3 giây. Có chặn chuỗi sự kiện không tiến thời gian. Bản WASM đã khóa phiên bản và thay tham chiếu global của mô-đun js bằng đối tượng rỗng. Kiểm thử kiểm tra hai thuộc tính fetch và indexedDB. Các bước này chưa chứng minh cô lập mã độc hoặc giới hạn cứng toàn bộ bộ nhớ.
+**Phạm vi hiện tại chỉ dành cho mã tin cậy.** MicroPython khởi tạo heap 1 MiB trong mô-đun có bộ nhớ tuyến tính 3 MiB, bao gồm cả runtime. Chương trình C và Arduino có tối đa 8 MiB bộ nhớ tuyến tính. Watchdog dành 10 giây khởi động, 5 giây biên dịch C và tạo mô-đun, 3 giây cho mỗi đoạn thực thi trước khi nhường quyền. Monitor giới hạn 500 dòng, 64 KiB, 50.000 sự kiện và mỗi lần ngủ tối đa 60 giây. Chưa giới hạn cứng heap JavaScript của compiler hoặc toàn bộ tiến trình trình duyệt.
 
-Trước khi nhận mã cộng đồng, cần tách nơi chạy sang origin không có cookie, dữ liệu dự án hoặc quyền ứng dụng. Dùng bản WASM giới hạn API host từ lúc biên dịch, CSP chặt theo tài nguyên cần thiết, kiểm tra nguồn và định dạng thông điệp, định mức CPU, bộ nhớ và lưu lượng. Chặn mạng thật mặc định. Kiểm thử không đọc được dữ liệu dự án khác, không phát yêu cầu tùy ý, không tự chạy khi mở link và dừng được mã treo.
+Trước khi nhận mã cộng đồng, cần dành riêng miền chạy không chứa cookie hay dữ liệu người dùng, rà soát API host từ lúc biên dịch, xác thực đầy đủ thông điệp trả về, giới hạn CPU và tổng bộ nhớ ở cấp tiến trình. Hai origin trên loopback giúp tách dữ liệu khi thử cục bộ. Cookie của dịch vụ khác trên cùng hostname và các tài nguyên trên chính origin VM vẫn cần được xem xét khi triển khai.
 
 ## Nên bổ sung theo thứ tự nào?
 

@@ -1,17 +1,55 @@
+import {inventory} from '../../packages/model/inventory.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { circuit } from '../../packages/circuit/digital.ts'
 import {bands} from '../../packages/model/resistance.ts'
-import {center,place,placementIssue,removePart} from '../../packages/assembly-engine/place.ts'
+import {center,place,placementIssue,wireIssue,removePart} from '../../packages/assembly-engine/place.ts'
 import {boardInfo,pinInfo} from '../../packages/scene-3d/inspect.ts'
 import {appendLog,monitorCsv,diagnosticLine,gateBytes,serialQueue,type LogLine} from '../../packages/runtime/session.ts'
-import { blankProject, upgrade, validate, spec, virtualButton } from '../../packages/model/lab.ts'
+import { blankProject, upgrade, validate, spec, tactileButton, virtualButton } from '../../packages/model/lab.ts'
 import { anchors, headerError, local } from '../../packages/scene-3d/layout.ts'
 import { switchLanguage } from '../../packages/model/language.ts'
+import {limitMemory,utf8Strings} from '../../packages/runtime/c/limits.ts'
+import {boundedPython,pythonPages} from '../../packages/runtime/micropython/budget.ts'
+import {createRequire} from 'node:module'
 
 const read=(name:string)=>readFileSync(new URL('../../examples/blink/'+name,import.meta.url),'utf8')
 const demo=()=>upgrade(JSON.parse(read('project.json')),read('main.py'))
+test('MicroPython áp dụng trần trang khi nạp và từ chối cấu trúc không khớp',async()=>{
+  const require=createRequire(new URL('../../apps/web/package.json',import.meta.url))
+  const original=readFileSync(require.resolve('@micropython/micropython-webassembly-pyscript/micropython.wasm'))
+  const copy=Buffer.from(original)
+  const bounded=boundedPython(original)
+  assert.deepEqual(original,copy)
+  assert.throws(()=>boundedPython(new Uint8Array()),/memory section/)
+  const module=await WebAssembly.compile(bounded)
+  const imports:WebAssembly.Imports={}
+  for(const item of WebAssembly.Module.imports(module)){
+    assert.equal(item.kind,'function')
+    ;(imports[item.module]??={})[item.name]=()=>0
+  }
+  const instance=await WebAssembly.instantiate(module,imports)
+  const memory=instance.exports.memory as WebAssembly.Memory
+  assert.equal(memory.buffer.byteLength,pythonPages*65536)
+  assert.throws(()=>memory.grow(1),RangeError)
+})
+test('C giới hạn số trang WASM, bảo toàn mức tối đa thấp hơn và từ chối compiler lạ',()=>{
+  const unit={setupMemory:(min:number,max?:number)=>[min,max]}
+  limitMemory(unit)
+  assert.throws(()=>unit.setupMemory(129),/8 MiB/)
+  assert.throws(()=>limitMemory({}),/Compiler/)
+  const pages:number[]=[]
+  const other={setupMemory:(_min:number,max?:number)=>pages.push(max!)}
+  limitMemory(other)
+  other.setupMemory(17)
+  other.setupMemory(17,32)
+  assert.deepEqual(pages,[128,32])
+})
+test('C chỉ mã hóa chuỗi thường và giữ nguyên số dòng, comment, ký tự và escape',()=>{
+  const prefix='// "Đèn"\n/* "đ" */\nchar c=\'đ\';\n'
+  assert.equal(utf8Strings(prefix+'puts("đ7\\n");'),prefix+'puts("\\304\\2217\\n");')
+})
 test('Serial UTF-8 qua vòng đệm, từ chối cả gói khi đầy, phiên mới rỗng',()=>{
   const gate=new SharedArrayBuffer(gateBytes)
   const tx=serialQueue(gate),rx=serialQueue(gate)
@@ -285,4 +323,45 @@ test('Vùng bao theo góc quay, cả khi tâm nằm ngoài bo và hai LED cắm 
   assert.equal(adjacent.insertions.length,6)
   assert.match(placementIssue(adjacent,extra.id)!,/Va chạm/)
   assert.equal(placementIssue(p,'b1'),undefined)
+})
+
+test('Dây xuyên thân LED, đi cao, trở lại thân bo và tiếp xúc đúng đầu cắm',()=>{
+  const p=demo(),wire=p.wires[0]
+  const [x,,z]=center(p,p.parts[3])
+  const saved=structuredClone(p)
+  assert.match(wireIssue(p,wire,[[x-12,11,z],[x+12,11,z]])!,/WIRE_BODY.*d1/)
+  assert.equal(wireIssue(p,wire,[[x-12,17,z],[x+12,17,z]]),undefined)
+  assert.equal(wireIssue(p,wire,[[-45,4,0],[-45,12,0],[10,12,0],[10,5,0]]),undefined)
+  assert.match(wireIssue(p,wire,[[-45,4,0],[-45,12,0],[-45,4,0],[10,12,0]])!,/u1/)
+  assert.deepEqual(p,saved)
+})
+
+test('B3F-1000 nhìn từ trên, đổi tiếp điểm, nhả và nạp lại không mất chương trình',()=>{
+  const p=demo()
+  p.parts.push({id:'s1',type:tactileButton,version:1,turn:0,positionMm:[-13,0,12]})
+  p.wires[1].to='s1.1'
+  p.wires.push({id:'wContact',from:'s1.3',to:'b1.A8',color:'#2773ae'})
+  const restored=validate(JSON.parse(JSON.stringify(p)))
+  assert.deepEqual(restored,p)
+  assert.match(inventory(restored),/omron-b3f-1000,1/)
+  assert.match(inventory(restored),/jumper-wire,3/)
+  const pins=spec(p.parts[4]).pins.map(pin=>pin.id)
+  assert.deepEqual(pins,['1','2','3','4'])
+  assert.deepEqual(pins.map(id=>local(tactileButton,id)),[[3.25,0,2.25],[-3.25,0,2.25],[3.25,0,-2.25],[-3.25,0,-2.25]])
+  for(const end of ['2','3','4']){
+    p.wires[2].from='s1.'+end
+    const sim=circuit(p)
+    sim.drive(25,1)
+    for(const state of [0,1,0]){
+      sim.setButtons(state)
+      assert.equal(sim.snapshot().lights[0].ma>0,end==='2'||!!state)
+    }
+  }
+  p.wires[2].to='u1.J2-1'
+  const sim=circuit(p)
+  assert.deepEqual(sim.errors,[])
+  sim.setButtons(1)
+  assert.match(sim.errors.join(' '),/Chập nguồn/)
+  sim.setButtons(0)
+  assert.deepEqual(sim.errors,[])
 })

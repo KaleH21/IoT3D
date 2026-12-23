@@ -1,8 +1,8 @@
-import {board,plate,spec,type Lab,type Part} from '../model/lab.ts'
+import {board,plate,spec,tactileButton,type Lab,type Part} from '../model/lab.ts'
 import {anchors,world,local,type Point} from '../scene-3d/layout.ts'
 
 export function center(p:Lab,part:Part):Point {
-  if(part.type===plate||part.type===board)return part.positionMm
+  if(part.type===plate||part.type===board||part.type===tactileButton)return part.positionMm
   const points=anchors(p)
   const [a,b]=spec(part).pins.map(pin=>points.get(part.id+'.'+pin.id)!)
   return [(a[0]+b[0])/2,0,(a[2]+b[2])/2]
@@ -50,33 +50,88 @@ export function place(p:Lab,item:Part,at:Point,trySnap=true):Lab {
   return next
 }
 
-// Conservative plan-view envelopes. Attached leads may enter their own base.
-export function footprint(p:Lab,item:Part,points=anchors(p)) {
-  const {type,id,turn}=item
-  if(type===board||type===plate){
+// Upright oriented boxes in mm. Test height and both pairs of horizontal axes.
+type Volume={x:number,z:number,low:number,high:number,w:number,h:number,c:number,s:number}
+function volume(x:number,z:number,low:number,high:number,w:number,h:number,c=1,s=0):Volume {
+  return {x,z,low,high,w,h,c,s}
+}
+function volumes(part:Part,points:Map<string,Point>){
+  const {type,id,turn}=part
+  if(type===plate||type===board){
+    const [x,,z]=world(part,[0,0,type===board?-1.15:0])
     const [w,h]=type===plate?[18,24]:[13.97,29.02]
-    const [x,,z]=world(item,[0,0,type===board?-1.15:0])
-    return {x,z,w:turn%2?h:w,h:turn%2?w:h}
+    return [volume(x,z,0,type===plate?5:6,turn%2?h:w,turn%2?w:h)]
   }
-  const [a,b]=spec(item).pins.map(pin=>points.get(id+'.'+pin.id)!)
-  const dx=Math.abs(a[0]-b[0]),dz=Math.abs(a[2]-b[2])
-  const length=Math.hypot(dx,dz)||1
-  const [half,radius]=type==='resistor'?[4.1,1.4]:type==='led-red'?[0,2.8]:[5.8,3.5]
-  return {x:(a[0]+b[0])/2,z:(a[2]+b[2])/2,
-    w:Math.max(dx/2+.24,(dx*half+dz*radius)/length,type==='led-red'?radius:0),
-    h:Math.max(dz/2+.24,(dz*half+dx*radius)/length,type==='led-red'?radius:0)}
+  if(type===tactileButton){
+    const [x,,z]=part.positionMm
+    return [volume(x,z,0,4.3,turn%2?3:3.85,turn%2?3.85:3)]
+  }
+  const [a,b]=spec(part).pins.map(pin=>points.get(id+'.'+pin.id)!)
+  const x=(a[0]+b[0])/2,z=(a[2]+b[2])/2
+  const dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz)
+  const c=length?dx/length:1,s=length?dz/length:0
+  const led=type==='led-red'
+  if(!led&&type!=='resistor')return [volume(x,z,0,4.6,5.8,3.5,c,s)]
+  const y=Math.max(a[1],b[1])+4
+  const body=led?volume(x,z,y,y+6.2,2.8,2.8):volume(x,z,y-1.4,y+1.4,4.1,1.4,c,s)
+  const offset=led?1:3.6
+  return [body,...[a,b].map(([px,py,pz],i)=>{
+    const d=i?offset:-offset
+    return volume((px+x+c*d)/2,(pz+z+s*d)/2,py,y,Math.abs(length/2-offset)/2+.24,.24,c,s)
+  })]
+}
+function overlaps(a:Volume,b:Volume){
+  if(a.high<=b.low||b.high<=a.low)return false
+  function separated(u:Volume,v:Volume){
+    const dx=v.x-u.x,dz=v.z-u.z
+    const cos=Math.abs(u.c*v.c+u.s*v.s),sin=Math.abs(u.c*v.s-u.s*v.c)
+    return Math.abs(dx*u.c+dz*u.s)>=u.w+v.w*cos+v.h*sin ||
+      Math.abs(dz*u.c-dx*u.s)>=u.h+v.h*cos+v.w*sin
+  }
+  return !separated(a,b)&&!separated(b,a)
+}
+
+// Clip each segment against the box expanded by the insulation radius.
+function crosses(box:Volume,a:Point,b:Point){
+  const {x,z,c,s}=box
+  const local=([px,y,pz]:Point)=>[(px-x)*c+(pz-z)*s,y-(box.low+box.high)/2,(pz-z)*c-(px-x)*s]
+  const start=local(a),end=local(b)
+  let near=0,far=1
+  return [box.w,(box.high-box.low)/2,box.h].every((half,i)=>{
+    const r=half+.62,d=end[i]-start[i]
+    if(!d)return Math.abs(start[i])<=r
+    const t1=(-r-start[i])/d,t2=(r-start[i])/d
+    near=Math.max(near,Math.min(t1,t2))
+    far=Math.min(far,Math.max(t1,t2))
+    return near<=far
+  })
+}
+export function wireIssue(p:Lab,wire:Lab['wires'][number],path:Point[],points=anchors(p)){
+  for(const part of p.parts){
+    const boxes=volumes(part,points)
+    const from=wire.from.startsWith(part.id+'.'),to=wire.to.startsWith(part.id+'.')
+    for(const box of boxes){
+      const hits=path.slice(1).map((b,i)=>crosses(box,path[i],b))
+      // Only exempt the continuous contact at each plug.
+      let first=0,last=hits.length-1
+      if(from)while(first<=last&&crosses(box,path[first],path[first]))first++
+      if(to)while(last>=first&&crosses(box,path[last+1],path[last+1]))last--
+      if(first<=last&&hits.slice(first,last+1).some(Boolean))
+        return 'WIRE_BODY · Dây '+wire.from+' → '+wire.to+' chạm '+part.id+'. Hãy đổi điểm uốn.'
+    }
+  }
 }
 
 export function placementIssue(p:Lab,id:string) {
   const points=anchors(p)
-  const boxes=p.parts.map(part=>({...footprint(p,part,points),part}))
+  const boxes=p.parts.map(part=>({shapes:volumes(part,points),part}))
   const attachments=p.insertions.map(pair=>pair.map(end=>end.split('.')[0]))
   const moving=new Set([id,...attachments.filter(([,base])=>base===id).map(([lead])=>lead)])
   for(const a of boxes){
     if(!moving.has(a.part.id))continue
     for(const b of boxes){
       if(a===b||attachments.some(pair=>pair.includes(a.part.id)&&pair.includes(b.part.id)))continue
-      if(Math.abs(a.x-b.x)>=a.w+b.w||Math.abs(a.z-b.z)>=a.h+b.h)continue
+      if(!a.shapes.some(u=>b.shapes.some(v=>overlaps(u,v))))continue
       if(b.part.type===plate&&['led-red','resistor'].includes(a.part.type))
         return 'Cần hai lỗ trống cùng cột. Thả vào giữa hai lỗ hoặc đặt ngoài bảng để nối thủ công.'
       return 'Va chạm giữa '+a.part.id+' và '+b.part.id+'. Hãy chọn vị trí khác.'

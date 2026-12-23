@@ -4,7 +4,9 @@ import {readFileSync,readdirSync} from 'node:fs'
 const dist=new URL('../../apps/web/dist/',import.meta.url)
 const app='http://localhost:5190'
 const vm='http://127.0.0.1:5191'
-const files=new Set(readdirSync(new URL('assets/',dist)))
+// Keep HTML and hashed assets from one build together for the server lifetime.
+const files=new Map(readdirSync(new URL('assets/',dist),{withFileTypes:true})
+  .filter(item=>item.isFile()).map(({name})=>[name,readFileSync(new URL('assets/'+name,dist))]))
 const types={js:'text/javascript',mjs:'text/javascript',css:'text/css',wasm:'application/wasm'}
 const pages=[
   readFileSync(new URL('index.html',dist),'utf8').replace('<head>','<head><meta name="iotlab-isolated" content="1">'),
@@ -33,7 +35,7 @@ function serve(origin,runner){
       'X-Content-Type-Options':'nosniff',
       'Cache-Control':'no-store'
     })
-    res.end(page?pages[Number(runner)]:readFileSync(new URL('assets/'+name,dist)))
+    res.end(page?pages[Number(runner)]:files.get(name))
   }).listen(Number(port),'127.0.0.1',()=>console.log(origin))
 }
 

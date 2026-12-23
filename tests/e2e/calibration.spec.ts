@@ -15,7 +15,7 @@ async function download(page:Page){
   return JSON.parse(readFileSync(await (await file).path(),'utf8'))
 }
 
-test('212 điểm ở 2 góc, 3 hướng và 4 kích thước. Chọn lại điểm bị che',async({page},info)=>{
+test('212 điểm ở 2 góc, 4 hướng và 4 kích thước. Chọn lại điểm bị che',async({page},info)=>{
   const errors:string[]=[]
   page.on('pageerror',error=>errors.push(error.message))
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
@@ -25,14 +25,15 @@ test('212 điểm ở 2 góc, 3 hướng và 4 kích thước. Chọn lại đi�
   for(const [width,height] of [[1366,768],[1920,1080],[1024,768],[390,844]]){
     await page.setViewportSize({width,height})
     if(width===390)await page.locator('nav').getByText('Bàn 3D').tap()
-    for(const turn of [0,1,2]){
+    for(const turn of [0,1,2,3]){
       if(turn)await page.keyboard.press('r')
       for(const [index,view] of ['3D','Từ trên'].entries()){
         await page.locator('.tools button').nth(index).tap()
         await page.getByTitle('Hiệu chỉnh điểm chọn').tap()
         const readings=page.locator('[data-point]')
         await expect(readings).toHaveCount(212)
-        await expect(readings.first()).toContainText(['-57.73','-67.88','-32.27'][turn])
+        expect(await readings.evaluateAll(nodes=>new Set(nodes.map(n=>n.getAttribute('data-point'))).size)).toBe(212)
+        await expect(readings.first()).toContainText(['-57.73','-67.88','-32.27','-22.12'][turn])
         await expect(page.locator('[data-status="Trượt"],[data-status="Lệch"],[data-status="Ngoài khung"]')).toHaveCount(0)
         const obscured=await page.locator('[data-status="Bị che"]').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-point'),n.getAttribute('data-hit')]))
         expect(obscured.length).toBeLessThan(45)
@@ -42,7 +43,6 @@ test('212 điểm ở 2 góc, 3 hướng và 4 kích thước. Chọn lại đi�
         if(!turn)await page.screenshot({path:info.outputPath(width+'-'+index+'.png')})
       }
     }
-    await page.keyboard.press('r')
     await page.keyboard.press('r')
   }
   writeFileSync(info.outputPath('matrix.json'),JSON.stringify(report))
@@ -179,4 +179,68 @@ test('Khôi phục WebGL, chạm liên tục và bảo vệ bản lưu khi hết
   await page.reload()
   await expect(page.locator('canvas')).toBeVisible()
   expect(await download(page)).toEqual(initial)
+})
+
+test('Cắm lại LED bằng tên chân, chặn va chạm và giữ nguyên mạch khi bị từ chối',async({page},info)=>{
+  await openBlink(page)
+  const original=await download(page)
+  await page.locator('.tabs').getByText('Kết nối').click()
+  await page.getByTitle('Rút d1.K').click()
+  const pick=page.getByLabel('Chọn chân')
+  await pick.selectOption('d1.K')
+  await pick.selectOption('b1.A6')
+  await expect(page.locator('.notice')).toContainText('PIN_BODY')
+  await expect(page.getByTitle('Rút d1.K')).toHaveCount(0)
+  await page.screenshot({path:info.outputPath('pin-body.png')})
+  await pick.selectOption('b1.D8')
+  await expect(page.getByTitle('Rút d1.K')).toBeVisible()
+  expect(await download(page)).toEqual(original)
+})
+
+test('Kiểm tra dây uốn xuyên LED rồi nâng dây lên',async({page},info)=>{
+  await openBlink(page)
+  await page.getByText('Từ trên',{exact:true}).click()
+  await page.mouse.click(523,258)
+  await page.getByText('+ Điểm uốn').click()
+  async function set(axis:string,value:string){
+    const field=page.getByLabel('Điểm 1 '+axis)
+    await field.fill(value)
+    await field.press('Enter')
+  }
+  await set('X','14')
+  await set('Z','-4')
+  await set('Y','11')
+  const check=page.getByRole('button',{name:'Kiểm tra',exact:true})
+  await check.click()
+  await expect(page.locator('.notice')).toContainText('WIRE_BODY')
+  await page.screenshot({path:info.outputPath('wire-body.png')})
+  await set('Y','32')
+  await check.click()
+  await expect(page.locator('.notice')).not.toContainText('WIRE_BODY')
+})
+
+test('Chọn đủ 212 ID bằng danh sách kể cả khi bị che, giữ nguyên chân bận',async({page},info)=>{
+  test.setTimeout(180000)
+  await openBlink(page)
+  const original=await download(page)
+  const used=new Set([...original.insertions.flat(),...original.wires.flatMap((w:{from:string,to:string})=>[w.from,w.to])])
+  const ids=[
+    ...['J2','J3'].flatMap(h=>Array.from({length:19},(_,i)=>'u1.'+h+'-'+(i+1))),
+    ...[...'ABCDEFGHIJ'].flatMap(h=>Array.from({length:17},(_,i)=>'b1.'+h+(i+1))),
+    'r1.1','r1.2','d1.A','d1.K'
+  ]
+  const pick=page.getByLabel('Chọn chân')
+  await expect(pick.locator('optgroup option')).toHaveCount(ids.length)
+  for(const id of ids){
+    await pick.selectOption(id)
+    if(used.has(id)){
+      await expect(page.locator('.notice')).toContainText(id+' đã dùng')
+    }else{
+      await expect(page.getByText(id+' · Hủy',{exact:true})).toHaveCount(1)
+      await pick.selectOption(id)
+      await expect(page.getByText(id+' · Hủy',{exact:true})).toHaveCount(0)
+    }
+  }
+  expect(await download(page)).toEqual(original)
+  writeFileSync(info.outputPath('selection.json'),JSON.stringify({free:ids.filter(id=>!used.has(id)),occupied:[...used]}))
 })

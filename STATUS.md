@@ -19,6 +19,12 @@
 
 ## Lịch sử phiên
 
+### 23/12/2026 · M03, hai LED và môi trường thực thi tách biệt
+
+Chạy `pnpm build` rồi `pnpm isolated`, mở [Dự án](http://localhost:5190) và chọn **Hai LED độc lập**. Ba ngôn ngữ chạy cùng mạch, nhận Serial và giữ đúng các cạnh GPIO. Đã giới hạn WASM, tách watchdog theo từng giai đoạn, kiểm tra CSP và tách kho dự án. [Bằng chứng M03](docs/evidence/M03.md) gồm 47/47 kiểm thử Node, 35/35 E2E preview và 36/36 E2E tách origin. [M08](docs/evidence/M08.md) xác minh xuất main.c có tiếng Việt.
+
+M03 giữ doing vì phụ thuộc M02. Tiếp theo kiểm chứng va chạm và nối chân thủ công trong M02. Trước khi nhận mã cộng đồng, cần áp hạn mức cho toàn bộ tiến trình, kiểm tra thông điệp và quyền truy cập của VM trên miền riêng.
+
 ### 23/12/2026 · Plan 02, runtime và Monitor
 
 [Thử đồ thị, đổi tốc độ, nhập Serial và nhảy tới dòng lỗi](docs/c-monitor.md). [Kết quả M03](docs/evidence/M03.md) gồm bảng tương thích compiler, 44/44 kiểm thử Node, 32/32 E2E preview, Blink trên dev và HTTPS cục bộ. M03 tiếp tục doing. Bước tiếp theo là đo riêng định mức biên dịch, giới hạn bộ nhớ và cô lập origin trước khi cho phép mã cộng đồng. M08 chưa kiểm chứng firmware thật.

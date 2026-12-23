@@ -31,6 +31,7 @@
     "id": "M03",
     "plan": "plan/02-runtime.md",
     "evidence": "docs/evidence/M03.md",
+    "trace": "docs/evidence/m03-two-led.json",
     "title": "Chương trình điều khiển mạch",
     "prompt": "prompts/phases/M03-runtime.md",
     "dependsOn": [

@@ -1,0 +1,32 @@
+{
+  "type": "omron-b3f-1000",
+  "version": 1,
+  "pins": [
+    {
+      "id": "1",
+      "label": "Chân 1"
+    },
+    {
+      "id": "2",
+      "label": "Chân 2"
+    },
+    {
+      "id": "3",
+      "label": "Chân 3"
+    },
+    {
+      "id": "4",
+      "label": "Chân 4"
+    }
+  ],
+  "internalGroups": [
+    [
+      "1",
+      "2"
+    ],
+    [
+      "3",
+      "4"
+    ]
+  ]
+}

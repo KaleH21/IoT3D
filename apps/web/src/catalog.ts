@@ -1,5 +1,5 @@
-import {board,plate,virtualButton} from '../../../packages/model/lab'
-import {loads,sensors} from '../../../packages/model/bench'
+import {board,plate,tactileButton,virtualButton} from '../../../packages/model/lab.ts'
+import {loads,sensors} from '../../../packages/model/bench.ts'
 
 export const supportLabels = {
   view:'Chỉ xem',connect:'Có thể lắp hoặc đấu nối',simulate:'Có thể mô phỏng'
@@ -18,6 +18,7 @@ export const circuitStock = [
   {id:'jumper',title:'Dây jumper',keywords:'dây nối dây điện jumper wire',group:'Đấu nối',level:'connect'},
   {id:'resistor',title:'Điện trở',keywords:'resistor 330 ohm Ω',group:'Thụ động',level:'simulate'},
   {id:'led-red',title:'LED đỏ',keywords:'diode phát quang light emitting diode',group:'Đầu ra',level:'simulate'},
+  {id:tactileButton,title:'Omron B3F-1000',keywords:'nút nhấn bốn chân 4 chân tactile push button',group:'Cảm biến',level:'simulate'},
   {id:virtualButton,title:'Nút nhấn ảo',keywords:'push button logic GPIO công tắc',group:'Cảm biến',level:'simulate'}
 ] as const
 const signalKeywords:Record<string,string> = {

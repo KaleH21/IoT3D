@@ -1,9 +1,10 @@
+import {checkWires} from './wirePath'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import {createRoot} from 'react-dom/client'
 import {BrowserRouter, Routes, Route, Navigate, Link, useParams, useNavigate} from 'react-router-dom'
 import Dexie from 'dexie'
 import { CircuitBoard, Undo2, Redo2, Play, Square, Pause, StepForward, RotateCw, Trash2, CheckCheck, Terminal, Code2, Power, Upload, Download, Plus, Lightbulb, Cable, Save, FilePlus2, BookOpen, X, Activity, ArrowRight, Cpu, Search, ChevronDown } from 'lucide-react'
-import { blankProject,board,plate,spec,upgrade,validate,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
+import { blankProject,board,plate,spec,upgrade,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
 import type {Project} from '../../../packages/model/project'
 import { circuit } from '../../../packages/circuit/digital'
 import sample from '../../../examples/blink/project.json'
@@ -45,7 +46,7 @@ const db=new Dexie('IoTLab3D')
 db.version(1).stores({projects:'id'})
 type Saved = {id:string,design:Lab,updated?:number,thumbnail?:string}
 const table=db.table<Saved>('projects')
-const names:Record<string,string>={[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở',[virtualButton]:'Nút nhấn ảo'}
+const names:Record<string,string>={[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở',[tactileButton]:'Omron B3F-1000',[virtualButton]:'Nút nhấn ảo'}
 const colors=['#ed8731','#21242e','#d83845','#00947a','#3f7acb','#9456ca']
 const uid=()=> 'p'+crypto.randomUUID().slice(0,8)
 const template=(source:string)=>source.replaceAll('\r\n','\n')
@@ -71,6 +72,15 @@ const projectSamples = [
   {id:'input',title:'LED theo tín hiệu ảo',kind:'circuit',description:'Đổi đầu vào GPIO34 và quan sát LED.',design:()=>{
     const q=demo()
     return {...q,title:'LED theo tín hiệu ảo',inputGpio:34,program:{...q.program,source:languages.micropython.input}}
+  }},
+  {id:'contacts',title:'Nút bốn chân B3F-1000',kind:'circuit',description:'Giữ GPIO25 ở mức cao. Nhấn s1 để khép đường về GND rồi nhả để tắt LED.',design:():Lab=>{
+    const q=demo()
+    q.title='Nút bốn chân B3F-1000'
+    q.program.source=['from machine import Pin','from time import sleep_ms','# Dự đoán khi đổi dây từ chân 3 sang chân 2 của s1.','led = Pin(25, Pin.OUT)','led.on()','while True:','    sleep_ms(50)'].join('\n')
+    q.parts.push({id:'s1',type:tactileButton,version:1,positionMm:[-13,0,12],turn:0})
+    q.wires[1].to='s1.1'
+    q.wires.push({id:'wContact',from:'s1.3',to:'b1.A8',color:'#2773ae'})
+    return q
   }},
   {id:'button',title:'Nút nhấn điều khiển LED',kind:'circuit',description:'Đấu hai dây của nút vào GPIO34 và GND.',design:():Lab=>{
     const q=demo()
@@ -197,7 +207,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
   const wire=selected?.kind==='wire'?p.wires.find(w=>w.id===selected.id):undefined
   const canRotate=!!item&&([plate,board].includes(item.type)||!!p.kind&&!p.insertions.some(([lead])=>lead.startsWith(item.id+'.')))
   const endpoints=p.parts.flatMap(a=>spec(a).pins.map(pin=>({id:a.id+'.'+pin.id,label:pin.label})))
-  const buttons=p.parts.filter(a=>a.type===virtualButton)
+  const buttons=p.parts.filter(isButton)
   const label=(id:string)=>endpoints.find(e=>e.id===id)?.label||id.split('.')[1]
   const links=[...p.wires.map(({from,to})=>[from,to]),...p.insertions]
   useEffect(()=>{
@@ -271,7 +281,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
     const part=type===board&&esp?esp:makePart(type,uid(),ohms)
     const n=p.parts.filter(a=>a.type===type).length
     const fallback:Point=type===plate?[20+40*n,0,0]:type===board?[-45,0,0]:
-      type===virtualButton?[4+12*n,0,32]:[-12,0,(type==='resistor'?1:-1)*(7+7*n)]
+      (type===tactileButton||type===virtualButton)?[4+12*n,0,32]:[-12,0,(type==='resistor'?1:-1)*(7+7*n)]
     let next=place(p,part,at??fallback,!!at)
     if(!at)for(let i=1;i<=48&&placementIssue(next,part.id);i++){
       next=place(p,part,[fallback[0]+(i%8)*16,0,fallback[2]+Math.ceil(i/8)*12],false)
@@ -349,12 +359,15 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
     }
     if(!first){from(id);return}
     const b=p.parts.find(x=>first.startsWith(x.id+'.'))!
-    edit(q=>{
-      const pair=[a,b]
-      if(!jumper&&pair.some(x=>x.type===plate)&&pair.some(x=>['led-red','resistor'].includes(x.type)))
-        q.insertions.push(a.type===plate?[first,id]:[id,first])
-      else q.wires.push({id:uid(),from:first,to:id,color})
-    })
+    const next=structuredClone(p)
+    const pair=[a,b]
+    if(!jumper&&pair.some(x=>x.type===plate)&&pair.some(x=>['led-red','resistor'].includes(x.type))){
+      const lead=a.type===plate?first:id
+      next.insertions.push([lead,a.type===plate?id:first])
+      const issue=placementIssue(next,lead.split('.')[0])
+      if(issue){tell('PIN_BODY · '+lead+' · '+issue);return}
+    }else next.wires.push({id:uid(),from:first,to:id,color})
+    commit(next)
   }
   async function load(input:File) {
     try {
@@ -457,7 +470,7 @@ function LabPage({initial,loadError,id,cover}:{cover?:string,initial:Lab,loadErr
       </div>
       <button title="Hoàn tác" disabled={!past.length} onClick={undo}><Undo2/></button>
       <button title="Làm lại" disabled={!future.length} onClick={redo}><Redo2/></button>
-      <button className="check" onClick={()=>tell(state.notes.join(' ')||'Không phát hiện lỗi trong phạm vi kiểm tra GPIO và LED.')}><CheckCheck/>Kiểm tra</button>
+      <button className="check" onClick={()=>tell([...state.notes,checkWires(p)].filter(Boolean).join(' ')||'Không phát hiện lỗi trong phạm vi kiểm tra GPIO và LED.')}><CheckCheck/>Kiểm tra</button>
       {controls}
     </header>
     <nav>{['Linh kiện','Bàn 3D','Kết nối','Code'].map(t=><button className={mobile===t?'active':''} key={t} onClick={()=>panel(t)}>{t}</button>)}</nav>

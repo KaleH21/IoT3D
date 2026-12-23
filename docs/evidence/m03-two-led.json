@@ -1,0 +1,5 @@
+{
+  "micropython": "0 ms  GPIO25 → 0  d1 OFF d2 OFF\n0 ms  GPIO26 → 0  d1 OFF d2 OFF\n0 ms  GPIO25 → 1  d1 ON d2 OFF\n0 ms  GPIO26 → 0  d1 ON d2 OFF\n500 ms  GPIO25 → 0  d1 OFF d2 OFF\n500 ms  GPIO26 → 1  d1 OFF d2 ON\n1000 ms  GPIO25 → 1  d1 ON d2 ON\n1000 ms  GPIO26 → 1  d1 ON d2 ON\n1500 ms  GPIO25 → 0  d1 OFF d2 ON\n1500 ms  GPIO26 → 0  d1 OFF d2 OFF\n2000 ms  GPIO25 → 1  d1 ON d2 OFF\n2000 ms  GPIO26 → 0  d1 ON d2 OFF",
+  "c": "0 ms  GPIO25 → 0  d1 OFF d2 OFF\n0 ms  GPIO26 → 0  d1 OFF d2 OFF\n0 ms  GPIO25 → 1  d1 ON d2 OFF\n0 ms  GPIO26 → 0  d1 ON d2 OFF\n500 ms  GPIO25 → 0  d1 OFF d2 OFF\n500 ms  GPIO26 → 1  d1 OFF d2 ON\n1000 ms  GPIO25 → 1  d1 ON d2 ON\n1000 ms  GPIO26 → 1  d1 ON d2 ON\n1500 ms  GPIO25 → 0  d1 OFF d2 ON\n1500 ms  GPIO26 → 0  d1 OFF d2 OFF",
+  "arduino": "0 ms  GPIO25 → 0  d1 OFF d2 OFF\n0 ms  GPIO26 → 0  d1 OFF d2 OFF\n0 ms  GPIO25 → 1  d1 ON d2 OFF\n0 ms  GPIO26 → 0  d1 ON d2 OFF\n500 ms  GPIO25 → 0  d1 OFF d2 OFF\n500 ms  GPIO26 → 1  d1 OFF d2 ON\n1000 ms  GPIO25 → 1  d1 ON d2 ON\n1000 ms  GPIO26 → 1  d1 ON d2 ON\n1500 ms  GPIO25 → 0  d1 OFF d2 ON\n1500 ms  GPIO26 → 0  d1 OFF d2 OFF"
+}

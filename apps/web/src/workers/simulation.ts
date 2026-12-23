@@ -1,4 +1,4 @@
-import wasm from '@micropython/micropython-webassembly-pyscript/micropython.wasm?url'
+import {wasmPath} from '../../../../packages/runtime/micropython/budget'
 import wrapper from '@micropython/micropython-webassembly-pyscript/micropython.mjs?url'
 import shim from '../../../../packages/runtime/micropython/board.py?raw'
 import { circuit } from '../../../../packages/circuit/digital'
@@ -37,6 +37,10 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
   const io = (action: string, pin: number, value: number) => {
     try {
       if (!Number.isInteger(pin) || !Number.isInteger(value)) throw Error('Tham số không hợp lệ')
+      if(action==='write'||action==='read'||action==='sleep'||action==='input'){
+        sim.setButtons(Atomics.load(lock,2))
+        if(sim.errors.length)throw Error(sim.errors[0])
+      }
       switch (action) {
         case 'available': return rx.available()
         case 'serial': return rx.read()
@@ -48,7 +52,6 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
           break
         case 'read':
           if(design.inputGpio!==undefined)sim.setInput(Atomics.load(lock,1))
-          sim.setButtons(Atomics.load(lock,2))
           return sim.read(pin)
         case 'input': sim.drive(pin,null); frame('GPIO'+pin+' IN'); break
         case 'write': sim.drive(pin,value); frame('GPIO'+pin+' → '+value); break
@@ -67,7 +70,7 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
       return
     }
     const { loadMicroPython } = await import(/* @vite-ignore */ wrapper)
-    const mp = await loadMicroPython({url:wasm,stdout:print,stderr:print,linebuffer:false,heapsize:1024*1024})
+    const mp = await loadMicroPython({url:'/'+wasmPath,stdout:print,stderr:print,linebuffer:false,heapsize:1024*1024})
     // This pinned port maps "js" to proxy slot zero. Fail closed on ABI change.
     const refs = (globalThis as typeof globalThis & { proxy_js_ref: unknown[] }).proxy_js_ref
     if (refs?.[0] !== globalThis) throw Error('Không thể tách quyền JS.')
