@@ -4,7 +4,9 @@
 
 ## Đã có trong bản thử
 
-- [Thử GPIO25](../docs/evidence/M03.md) bằng **Tra cứu → Hiệu chỉnh điểm chọn**. Nhập tên GPIO, nhãn hoặc ID. Enter chỉ chọn nếu còn đúng một kết quả. Thẻ chân hiển thị điểm nối trực tiếp, mức đầu ra mô phỏng nếu có và liên kết đến bảng J2 hoặc J3. Khi chưa có giá trị đầu ra, chưa kết luận được mức tín hiệu tại đầu vào.
+- 23/12/2026 · Duyệt kết quả bằng ↑ ↓ và Enter. Các chân đã khai báo đầu vào hiển thị HIGH, LOW, thả nổi hoặc chưa xác định theo bộ giải. Chưa khai báo và chưa có đầu ra vẫn hiện chưa có dữ liệu. Hai vùng U1 và J1 liên kết sơ đồ ngày 25/02/2020. [Bằng chứng](../docs/evidence/M01.md).
+
+- [Thử GPIO25](../docs/evidence/M03.md) bằng **Tra cứu → Hiệu chỉnh điểm chọn**. Nhập tên GPIO, nhãn hoặc ID. Enter trong ô tìm chỉ chọn nếu còn đúng một kết quả. Thẻ chân hiển thị điểm nối trực tiếp, mức mô phỏng nếu có và liên kết đến bảng J2 hoặc J3.
 
 - Bật **Tra cứu** để bấm chân mà không nối dây. Hộp thông tin hiển thị ID vật lý, nhãn và vai trò. Bấm **Esc** để trở lại lắp mạch. Có thể bấm trực tiếp mô-đun, cầu USB–UART, Micro-USB, EN và BOOT.
 - [Điểm neo](../packages/scene-3d/layout.ts) dùng hệ tọa độ cục bộ. [Thông tin hiện tại](../packages/scene-3d/inspect.ts) dùng năm vùng gần đúng, có thêm giải thích cho nhóm lỗ breadboard, cực LED và chân điện trở. Xem [kiểm thử Chrome](../tests/e2e/assembly.spec.ts).

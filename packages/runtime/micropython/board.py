@@ -145,13 +145,13 @@ def pulse_us(trigger, echo, timeout):
 class LabMQTT:
     @staticmethod
     def publish(topic, temperature):
-        if topic != 'greenhouse/temperature' or type(temperature) is not int:
-            raise ValueError('greenhouse/temperature')
-        _call('publish', 0, temperature)
+        if type(topic) is not str or type(temperature) is not int or not 0 <= temperature <= 65535:
+            raise ValueError('LabMQTT.publish(topic, 0..65535)')
+        _call('publish', topic, temperature)
 
     @staticmethod
     def read(topic):
-        if topic != 'greenhouse/temperature':
-            raise ValueError('greenhouse/temperature')
-        value = _call('receive', 0, 0)
+        if type(topic) is not str:
+            raise ValueError('LabMQTT.read(topic)')
+        value = _call('receive', topic, 0)
         return None if value < 0 else value

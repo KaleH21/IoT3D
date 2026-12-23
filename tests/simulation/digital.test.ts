@@ -16,6 +16,19 @@ import {createRequire} from 'node:module'
 
 const read=(name:string)=>readFileSync(new URL('../../examples/blink/'+name,import.meta.url),'utf8')
 const demo=()=>upgrade(JSON.parse(read('project.json')),read('main.py'))
+test('Tra cứu GPIO không đổi trạng thái mạch và giữ lỗi đọc chân thả nổi',()=>{
+  const sim=circuit(demo())
+  const before=sim.snapshot()
+  assert.equal(sim.inspectInput(26),'floating')
+  assert.throws(()=>sim.read(26),/thả nổi/)
+  assert.deepEqual(sim.snapshot(),before)
+  sim.drive(26,1)
+  assert.equal(sim.inspectInput(26),1)
+  sim.drive(26,null)
+  assert.equal(sim.inspectInput(26),'floating')
+  assert.equal(boardInfo([0,0,12])?.reference,'U1 · CP2102N-A02-GQFN28')
+  assert.equal(boardInfo([0,0,22])?.reference,'J1 · USB_CON8')
+})
 test('MicroPython áp dụng trần trang khi nạp và từ chối cấu trúc không khớp',async()=>{
   const require=createRequire(new URL('../../apps/web/package.json',import.meta.url))
   const original=readFileSync(require.resolve('@micropython/micropython-webassembly-pyscript/micropython.wasm'))

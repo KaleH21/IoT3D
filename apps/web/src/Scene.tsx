@@ -17,7 +17,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Box, Focus, Grid2X2, Minus, Plus,Info,X } from 'lucide-react'
 import {Contact,Shield} from './SurfaceDetails'
 import { board, plate, spec, isButton, isLeaded, virtualButton, type Lab, type Part } from '../../../packages/model/lab'
-import { anchors, local, pose, type Point } from '../../../packages/scene-3d/layout'
+import { anchors, local, pose, world, type Point } from '../../../packages/scene-3d/layout'
 import type { Snapshot } from '../../../packages/circuit/digital'
 
 type Props = {
@@ -405,7 +405,8 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
           <ComponentBody family={a.type} lod={lod}/>
           {a.type===board&&<Shield/>}
         </group>:<group onPointerDown={e=>press(e,{part:a})}>
-          {moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)||hardwareFor(a.type)&&!isLeaded(a.type)?<LogicButton lod={lod} part={a} map={map} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
+          {a.type==='lab-dht11'?<group position={a.positionMm} rotation-y={a.turn*Math.PI/2}><ComponentBody family="dht11" lod={lod}/></group>:
+          moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)||hardwareFor(a.type)&&!isLeaded(a.type)?<LogicButton lod={lod} part={a} map={map} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
             <Passive lod={lod} part={a} map={map} on={props.active.has(a.id)}/>}
         </group>}
         {pinGroups.get(a.id)}
@@ -414,13 +415,16 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
     {wires}
   </>
 }
-const OutputLevels=createContext<Snapshot['levels']>({})
+type PinState=Pick<Snapshot,'levels'|'inputs'>
+const PinLevels=createContext<PinState>({levels:{}})
 function PinOutput({gpio}:{gpio:number}){
-  const level=useContext(OutputLevels)[gpio]
+  const {levels,inputs}=useContext(PinLevels)
+  const input=inputs?.[gpio],level=levels[gpio]
+  if(input!==undefined)return <p>Đầu vào mô phỏng · <b>{input==='floating'?'Thả nổi':input==='unknown'?'Chưa xác định':input?'HIGH (1)':'LOW (0)'}</b></p>
   return <p>Đầu ra mô phỏng · <b>{level===1?'HIGH (1)':level===0?'LOW (0)':'Chưa có dữ liệu'}</b></p>
 }
 
-export default function Scene(props:Props & {levels:Snapshot['levels']}) {
+export default function Scene(props:Props & PinState) {
   // Monitor ticks recreate callbacks. Keep event handlers current without
   // reconciling the canvas until an input visible on the table changes.
   const latest=useRef(props)
@@ -438,9 +442,9 @@ export default function Scene(props:Props & {levels:Snapshot['levels']}) {
   const lit=JSON.stringify(props.lights.filter(light=>light.ma).map(light=>light.id))
   const active=useMemo(()=>new Set<string>(JSON.parse(lit)),[lit])
   const {design,selectedId,buttons,start,placement,wireId,projector}=props
-  return <OutputLevels.Provider value={props.levels}><Workbench {...actions} devices={devices} design={design} selectedId={selectedId} buttons={buttons}
+  return <PinLevels.Provider value={{levels:props.levels,inputs:props.inputs}}><Workbench {...actions} devices={devices} design={design} selectedId={selectedId} buttons={buttons}
     start={start} placement={placement} wireId={wireId} projector={projector} active={active}/>
-  </OutputLevels.Provider>
+  </PinLevels.Provider>
 }
 
 const Workbench=memo(function Workbench(props:ViewProps) {
@@ -471,6 +475,11 @@ const Workbench=memo(function Workbench(props:ViewProps) {
     const box=new T.Box3()
     for(const part of props.design.parts){
       if(id&&part.id!==id)continue
+      if(part.type==='lab-dht11'){
+        // Its four leads all lie on one edge, so they cannot frame the body.
+        for(const sign of [-1,1])box.expandByPoint(vector(world(part,[sign*6,sign<0?0:5.5,sign*11.75])))
+        continue
+      }
       for(const pin of spec(part).pins){
         const point=vector(map.get(part.id+'.'+pin.id)!)
         box.expandByPoint(point)
@@ -490,7 +499,8 @@ const Workbench=memo(function Workbench(props:ViewProps) {
     if(box.isEmpty())return
     const target=box.getCenter(new T.Vector3()).toArray()
     const {x,y,z}=box.getSize(new T.Vector3())
-    set({...view,factor:1,frame:{target,width:(x+z*.26+16)*1.18,height:(z+x*.26+y*.5+16)*1.28}})
+    const pad=id&&props.design.parts.some(part=>part.id===id&&part.type==='lab-dht11')?5:16
+    set({...view,factor:1,frame:{target,width:(x+z*.26+pad)*1.18,height:(z+x*.26+y*.5+pad)*1.28}})
   }
   const [hover,setHover]=useState('')
   const [inspect,lookup]=useState(false)
@@ -540,6 +550,7 @@ const Workbench=memo(function Workbench(props:ViewProps) {
       <button title="Đóng chi tiết" onClick={()=>show(undefined)}><X/></button><strong>{info.title}</strong><p>{info.text}</p>
       {info.terminal&&<p>Nối trực tiếp · {connectionsAt(props.design,info.terminal).join(', ')||'Chưa nối'}</p>}
       {info.gpio!==undefined&&<PinOutput gpio={info.gpio}/>}
+      {info.reference&&<p>{info.reference}<br/><a href="https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf" target="_blank" rel="noreferrer">Sơ đồ DevKitC V4 · 25/02/2020 ↗</a></p>}
       {info.source&&<a href={info.source} target="_blank" rel="noreferrer">Sơ đồ chân DevKitC V4 ↗</a>}
     </div>}
     <div className="zoom">

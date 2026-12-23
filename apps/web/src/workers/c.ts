@@ -1,4 +1,5 @@
 import {compile,setFlags} from '@ictrobot/c2wasm'
+import {wireHost} from '../../../../packages/runtime/c/wire'
 import header from '../../../../packages/runtime/c/iotlab.h?raw'
 import arduino from '../../../../packages/runtime/c/Arduino.h?raw'
 import {adaptSketch,sketchEntry} from '../../../../packages/runtime/c/sketch'
@@ -13,6 +14,7 @@ export async function runC(source:string, io:IO, print:(bytes:Uint8Array)=>void,
   const files = new Map([['main.c',sketch ? sketchEntry : utf8Strings(source)],['iotlab.h',header]])
   if (sketch) {
     files.set('Arduino.h',arduino)
+    files.set('Wire.h','#include "iotlab.h"\n')
     files.set('main.ino',utf8Strings(adaptSketch(source)))
   }
   const unit=compile(files)
@@ -28,6 +30,7 @@ export async function runC(source:string, io:IO, print:(bytes:Uint8Array)=>void,
     return n
   }
   const host={
+    ...wireHost(call),
     lab_adc:(pin:number)=>call('adc',pin),
     lab_dht:(pin:number)=>call('climate',pin),
     lab_display:(sda:number,scl:number,address:number,t:number,h:number)=>

@@ -10,7 +10,7 @@ import {BrowserRouter, Routes, Route, Navigate, Link, useParams, useNavigate} fr
 import Dexie from 'dexie'
 import { CircuitBoard, Undo2, Redo2, Play, Square, Pause, StepForward, RotateCw, Trash2, CheckCheck, Terminal, Code2, Power, Upload, Download, Plus, Lightbulb, Cable, Save, FilePlus2, BookOpen, X, Activity, ArrowRight, Cpu, Search, ChevronDown } from 'lucide-react'
 import { blankProject,board,plate,isPlate,isLeaded,spec,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
-import {blinkProject,dualAdcProject} from '../../../packages/learning-engine/projects'
+import {blinkProject,dualAdcProject,dht11Project} from '../../../packages/learning-engine/projects'
 import dualAdcSource from '../../../examples/dual-adc/main.py?raw'
 import {gateProject,timerProject,shiftProject,busProject} from '../../../packages/circuit/icSamples'
 import {dividerProject,shifterProject,dividerModuleProject,fuseProject,chargeProject,sensorProject,rectifierProject,transistorProject,isolationProject,batteryProject,buckProject,measurable,stateLabels} from '../../../packages/circuit/meter'
@@ -84,6 +84,7 @@ const projectSamples = [
   {id:'timer',title:'Nhấp nháy với NE555',kind:'circuit',description:'Xem chu kỳ trên máy hiện sóng rồi đổi điện trở.',design:timerProject},
   {id:'shift',title:'Đèn chạy với 74HC595',kind:'circuit',description:'ESP32 đẩy 8 bit qua ba dây để điều khiển bốn đèn.',design:shiftProject},
   {id:'bus',title:'I²C với ADS1115 và PCF8574',kind:'circuit',description:'Đọc điện áp chiết áp và bật đèn qua cùng một bus.',design:busProject},
+  {id:'dht11',title:'DHT11 và màn hình OLED',kind:'circuit',description:'Đọc nhiệt độ và độ ẩm qua GPIO27. Thử tháo điện trở kéo lên 1 kΩ.',design:dht11Project},
   {id:'pair',title:'Hai LED độc lập',kind:'circuit',description:'Điều khiển hai nhánh GPIO25 và GPIO26 bằng hàm show().',design:():Lab=>{
     const q=demo()
     q.title='Hai LED độc lập'
@@ -207,8 +208,8 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const [graph,showGraph]=useState(false)
   const [input,showInput]=useState(false)
   const language=languages[p.program.language]
-  const visibleStock=stock.filter(part=>(!group||part.group===group)&&(!support||part.level===support)&&
-    matchesPart(search,part.title+' '+part.id+' '+part.keywords))
+  const visibleStock=useMemo(()=>stock.filter(part=>(!group||part.group===group)&&(!support||part.level===support)&&
+    matchesPart(search,part.title+' '+part.id+' '+part.keywords)),[group,support,search])
   const pageSize=8
   const pageCount=Math.ceil(visibleStock.length/pageSize)
   const offset=(stockPage-1)*pageSize
@@ -256,9 +257,20 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const item=selected?.kind==='part'?p.parts.find(a=>a.id===selected.id):undefined
   const wire=selected?.kind==='wire'?p.wires.find(w=>w.id===selected.id):undefined
   const canRotate=!!item&&(isPlate(item.type)||item.type===board||!!p.kind&&!p.insertions.some(([lead])=>lead.startsWith(item.id+'.')))
-  const endpoints=p.parts.flatMap(a=>spec(a).pins.map(pin=>({id:a.id+'.'+pin.id,label:pin.label})))
+  // Monitor ticks leave the physical terminals unchanged.
+  const {pinOptions,pinLabels}=useMemo(()=>{
+    const pinLabels=new Map<string,string>()
+    const pinOptions=p.parts.map(a=><optgroup key={a.id} label={names[a.type]+' · '+a.id}>
+      {spec(a).pins.map(pin=>{
+        const id=a.id+'.'+pin.id
+        if(pin.label)pinLabels.set(id,pin.label)
+        return <option key={id} value={id}>{id} {pin.label}</option>
+      })}
+    </optgroup>)
+    return {pinOptions,pinLabels}
+  },[p.parts])
   const buttons=p.parts.filter(isButton)
-  const label=(id:string)=>endpoints.find(e=>e.id===id)?.label||id.split('.')[1]
+  const label=(id:string)=>pinLabels.get(id)||id.split('.')[1]
   const links=[...p.wires.map(({from,to})=>[from,to]),...p.insertions]
   useEffect(()=>{
     if(loadError) return
@@ -612,7 +624,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
             })).then(count=>{
               tell(count?'Đã lưu ảnh thu nhỏ trong Dự án.':'Bản lưu đã thay đổi hoặc bị xóa. Hãy nhân bản dự án.')
             },()=>tell('Không lưu được ảnh. Kiểm tra dung lượng trình duyệt.'))
-          }} design={p} selectedId={item?.id} placement={placement} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} levels={state.levels} devices={runner.frame?.devices} buttons={runner.buttons} pin={connect}
+          }} design={p} selectedId={item?.id} placement={placement} wireId={wire?.id} selectWire={selectWire} deselect={deselect} choose={select} start={start} lights={state.lights} levels={state.levels} inputs={state.inputs} devices={runner.frame?.devices} buttons={runner.buttons} pin={connect}
           projector={projector} move={(next,id)=>{
             const issue=placementIssue(next,id)
             if(issue)tell(issue)
@@ -712,8 +724,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
           <h3>{jumper?'Nối dây jumper':'Nối chân'}</h3>
           <select aria-label="Chọn chân" value="" onChange={e=>connect(e.target.value)}>
             <option disabled value="">{start?'Chọn chân thứ hai':'Chọn chân đầu tiên'}</option>
-            {p.parts.map(a=><optgroup key={a.id} label={names[a.type]+' · '+a.id}>{endpoints.filter(e=>e.id.startsWith(a.id+'.')).map(e=>
-              <option key={e.id} value={e.id}>{e.id} {e.label}</option>)}</optgroup>)}
+            {pinOptions}
           </select>
           {start&&<button className="active" onClick={()=>from('')}>{start} · Hủy <X/></button>}
           <div className="palette">{colors.map(c=><button key={c} aria-label={'Màu '+c} className={color===c?'picked':''} style={{backgroundColor:c}} onClick={()=>paint(c)}/>)}</div>

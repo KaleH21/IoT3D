@@ -22,4 +22,4 @@ Mỗi đợt dùng mẫu tự lắp và mẫu có sẵn với hai ngôn ngữ. C
 
 ## P2 · M05 trở đi
 
-Thêm hai bo, MQTT nội bộ và dashboard theo thời gian mô phỏng. Kiểm tra mất kết nối, thử lại, không lẫn topic giữa dự án. Sau đó nối dữ liệu cảm biến với [môi trường vật lý](../docs/world.md) để chạy xe tránh vật cản. Đồng bộ và chia sẻ cần phân quyền theo [platform](../docs/platform.md).
+Thêm hai bo, MQTT nội bộ và dashboard theo thời gian mô phỏng. Kiểm tra mất kết nối, thử lại, không lẫn topic giữa dự án. Sau đó nối dữ liệu cảm biến với [môi trường vật lý](../docs/world.md) để chạy xe tránh vật cản. Chia sẻ bằng [tệp dự án](../docs/platform.md).

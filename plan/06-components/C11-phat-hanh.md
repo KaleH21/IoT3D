@@ -10,12 +10,12 @@
 - [ ] Cập nhật vào vùng tạm. Kiểm tra gói đầy đủ trước khi chuyển phiên bản đang dùng. Khi lỗi, mở được bản gần nhất. Không xóa bản đang được dự án tham chiếu. Tệp nhập thiếu version chỉ được mở kiểm tra và khôi phục, không thay bằng mẫu gần giống.
 - [ ] Màn hình kho lọc theo nhóm, hãng, vỏ, giao thức, hỗ trợ và quyền sử dụng. Tìm tên tiếng Việt có/không dấu và mã. Thẻ chi tiết có ảnh thật từ scene, nút xem 360°, pinout, tình trạng kiểm chứng, mạch mẫu và cảnh báo giới hạn trước khi đặt.
 
-## 2. Dịch vụ và cộng đồng tùy chọn
+## 2. Chuyển gói và phục hồi cục bộ
 
-1. [ ] Hiện [apps/api](../../apps/api/README.md) là khung. Khi triển khai M07, thiết kế dữ liệu họ, biến thể, phiên bản bất biến, tệp, nguồn, giấy phép, người duyệt và hồ sơ kiểm chứng. Chỉ mục tìm kiếm tái tạo được từ dữ liệu đã duyệt.
-2. [ ] Tách API đọc chỉ mục phân trang và tải đúng phiên bản khỏi API tạo bản nháp, gửi duyệt, công bố và thu hồi. Kiểm tra quyền từng tài nguyên phía server. Ghi lại người sửa và lý do, kiểm tra revision khi ghi đồng thời. Giữ bản gốc khi nhân bản.
+1. [ ] Ghi biến thể, phiên bản, nguồn, giấy phép và hồ sơ kiểm chứng trong gói. Tạo lại chỉ mục tìm kiếm từ dữ liệu đã duyệt.
+2. [ ] Đọc và kiểm tra phiên bản trước khi nhập, tạo bản sao có ID riêng và giữ nguyên dữ liệu gốc.
 3. [ ] Luồng đóng góp đi qua bản nháp riêng, kiểm tra tự động, duyệt kỹ thuật, duyệt quyền rồi phát hành. Từ chối đường dẫn thoát thư mục, tệp vượt giới hạn, tài nguyên ngoài gói, script, hình học hỏng và tham chiếu lạ. Chuyển CAD trong môi trường cô lập. Không chạy code được gửi lên như plugin.
-4. [ ] Thử hai chủ sở hữu, thu hồi chia sẻ, đồng bộ xung đột, backup và phục hồi cả DB lẫn tệp. Lỗi dịch vụ không cản mở bài đã có. Áp dụng [kế hoạch nền tảng](../../docs/platform.md).
+4. [ ] Thử xung đột hai tab và nhập lại trong hồ sơ mới theo [kế hoạch nền tảng](../../docs/platform.md).
 
 ## 3. Đối chiếu phần cứng theo từng tính năng
 

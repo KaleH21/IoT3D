@@ -17,6 +17,7 @@ mkdirSync(output,{recursive:true})
 const metal='#d5d9db',ivory='#fffdf1',dark='#171c24',blue='#194aa6',gold='#efb853'
 const opposite=[-1,1]
 const labels={
+  dht11:['#089ec7','#114960','AOSONG   DHT11'],
   dht22:['#efece2','#676451','AOSONG AM2302','DHT22'],
   'hc-sr04':['#09648e','#fff','HC-SR04','Vcc Trig Echo Gnd'],
   sg90:['#14161e','#ffc34e','TOWER PRO','Micro Servo','9g   SG90'],
@@ -393,6 +394,40 @@ function make(family,lod,atlas){
         const blade=new T.ExtrudeGeometry(shape,{depth:.62,bevelEnabled:false,curveSegments:[10,6,3][lod]})
         blade.rotateX(-Math.PI/2+.52).rotateY(i*2*Math.PI/7)
         add(blade,brown,'rotor')
+      }
+      break
+    }
+    case 'dht11':{
+      // Front grille faces +Y. Centre the full 23.5 mm length, including leads.
+      const shell='#089ec7',rim='#0889af'
+      box(0,1.95,-4,11.95,2.6,15.45,shell,.28)
+      box(0,3.6,-4,11.6,.8,15.1,'#124456',.18)
+      box(0,4.75,2,12,1.5,3.5,shell,.18)
+      for(let i=0;i<6;i++){
+        const z=-10.75+2*i
+        box(0,4.75,z+0.75,12,1.5,.72,shell,.08)
+        for(const x of [-1.25,1.25])box(x,4.75,z-.25,1.15,1.5,1.32,shell,.06)
+        if(i===0||i===2||i===4){
+          for(const x of [-5,5])box(x,4.75,z-.25,2,1.5,1.32,shell,.08)
+        }
+        if(mid)for(const x of [-2.5,0,2.5])box(x,4.02,z-.25,.88,.06,.78,i<2?metal:'#315357')
+      }
+      for(const x of [-3.74,3.74])box(x,4.75,-5.75,.82,1.5,12,shell,.07)
+      for(const x of [-5.8,5.8])box(x,3.48,-4,.4,.72,15.25,rim,.08)
+      // Two narrow openings on the rear cover in the Aosong outline drawing.
+      for(const x of [-4.15,4.15])box(x,.33,-4,3.7,.66,15.5,shell,.16)
+      box(0,.33,-4,2.65,.66,15.5,shell,.12)
+      for(const z of [-10.35,2.35])box(0,.33,z,4.8,.66,2.8,shell,.1)
+      if(mid){
+        const mark=new T.PlaneGeometry(9.8,1.95)
+        const uv=mark.attributes.uv
+        for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
+        add(mark.rotateX(Math.PI/2).translate(0,-.01,-10.35),'white','ink')
+      }
+      for(const pin of moduleForDht.pins){
+        const [x,y,z]=local(moduleForDht.type,pin.id)
+        box(x,y,z-4,.49,.32,8,metal,.04,'headers')
+        if(mid)box(x,y,z-7.35,.76,.38,1.3,metal,.05,'headers')
       }
       break
     }
@@ -865,10 +900,11 @@ function make(family,lod,atlas){
   return finish(pivot,atlas)
 }
 
+const moduleForDht=training.find(m=>m.family==='dht11')
 const families=[...training.map(m=>m.family),...extra]
 const latest=Math.max(...['bake-models.mjs','pack-model.mjs','../../../packages/scene-3d/layout.ts',
   '../../../packages/catalog/omron-b3f-1000/mechanical.json',
-  '../../../packages/catalog/omron-b3f-1000/anchors.json','../../../packages/catalog/training.ts',
+  '../../../packages/catalog/omron-b3f-1000/anchors.json','../../../packages/catalog/training.ts','../../../packages/catalog/lab-dht11/part.json',
   '../../../packages/catalog/hardware.ts',...hardware.flatMap(({type})=>['part','anchors','mechanical']
     .filter(name=>name!=='anchors'||existsSync(new URL('../../../packages/catalog/'+type+'/anchors.json',import.meta.url))).map(name=>'../../../packages/catalog/'+type+'/'+name+'.json')),
   ...[esp,bread].map(type=>'../../../packages/catalog/'+type+'/part.json')]

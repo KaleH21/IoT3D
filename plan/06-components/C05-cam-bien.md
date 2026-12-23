@@ -18,6 +18,8 @@
 
 ## Lát cắt kỹ thuật
 
+23/12/2026 · [DHT11 bốn chân](../../docs/evidence/M05.md) có mẫu ESP32, điện trở kéo lên và OLED. Chưa đóng C05-1. Còn DS18B20, BME280, BMP280 và BH1750 cùng kiểm chứng phần cứng của từng biến thể.
+
 1. [ ] Tạo nguồn môi trường theo kịch bản có seed và đơn vị. Tách giá trị vật lý, độ trễ lấy mẫu, lượng tử hóa, nhiễu và dữ liệu đọc. Mỗi cảm biến ghi miền hợp lệ và cách báo quá hạn. Điểm đo nằm ở cửa thu theo hệ tọa độ cục bộ của module.
 2. [ ] Mở rộng `packages/protocols` theo nhu cầu từng mã, tái dùng C02 và IC C04 khi thích hợp. Có đường analog, mức số, xung, OneWire, I²C, SPI và khung riêng. Tách phép đọc chức năng khỏi khả năng mô phỏng từng cạnh. Kiểm tra đọc quá sớm, sai địa chỉ, mất dây, sai thứ tự byte và nguồn trở lại.
 3. [ ] Tạo mặt hiển thị dùng bộ nhớ của thiết bị. Dữ liệu chương trình ghi thay đổi vùng pixel, hướng quét và độ sáng trong phạm vi hỗ trợ. Kiểm tra bằng nội dung bộ nhớ và ảnh đọc được ở góc xiên. Đo số lần tải texture khi thay một vùng nhỏ.

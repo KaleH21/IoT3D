@@ -74,11 +74,16 @@ export function mixed(p:Lab){
     return v
   }
   const levels=new Map<number,0|1>()
-  function read(n:number):number{
+  // Inspection must not update the hysteresis state used by firmware reads.
+  function inspectInput(n:number){
     const v=safe(n)
-    if(v===undefined)throw Error('GPIO'+n+' đang thả nổi.')
-    const level=v>=logicHigh?1:v<=logicLow?0:levels.get(n)
-    if(level===undefined)throw Error('GPIO'+n+' ở '+(+v.toPrecision(3))+' V, giữa hai ngưỡng logic 0,825 và 2,475 V.')
+    if(v===undefined)return 'floating' as const
+    return v>=logicHigh?1:v<=logicLow?0:levels.get(n)??'unknown' as const
+  }
+  function read(n:number):number{
+    const level=inspectInput(n)
+    if(level==='floating')throw Error('GPIO'+n+' đang thả nổi.')
+    if(level==='unknown')throw Error('GPIO'+n+' ở '+(+safe(n)!.toPrecision(3))+' V, giữa hai ngưỡng logic 0,825 và 2,475 V.')
     levels.set(n,level)
     return level
   }
@@ -174,5 +179,5 @@ export function mixed(p:Lab){
       return {id,ma:ma>.01?ma:0}
     })}
   }
-  return {errors,read,drive,setInput,setButtons,snapshot,advance,volts:safe,i2c}
+  return {errors,read,inspectInput,drive,setInput,setButtons,snapshot,advance,volts:safe,i2c}
 }

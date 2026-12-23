@@ -27,8 +27,7 @@ export default defineConfig({
   server: {
     headers,
     port: 5180,
-    strictPort: true,
-    proxy: { '/api': 'http://127.0.0.1:5181' }
+    strictPort: true
   },
   preview: { headers },
   worker: { format: 'es' },

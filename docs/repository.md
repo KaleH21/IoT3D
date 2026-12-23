@@ -5,7 +5,7 @@ Các thư mục có README là ranh giới trách nhiệm. Tệp .gitkeep chỉ 
 | Khu vực | Trách nhiệm |
 | --- | --- |
 | [apps/web](../apps/web/README.md) | Ứng dụng React và Vite. Khởi tạo M00 trong thư mục hiện tại, giữ lại chỉ dẫn. |
-| [apps/api](../apps/api/README.md) | NestJS cho đồng bộ dữ liệu và quyền, từ M07. Không bắt app học phụ thuộc backend. |
+| [apps/api](../apps/api/README.md) | Thư mục dự phòng. M07 dùng IndexedDB và tệp JSON trên máy. |
 | [apps/compiler-service](../apps/compiler-service/README.md) | Biên dịch cô lập từ M08, tách đường build khỏi runtime mô phỏng. |
 | [packages/model](../packages/model/README.md) | Kiểu miền dùng chung, validator và migration từ v1. |
 | [packages/scene-3d](../packages/scene-3d/README.md) | Chỉ nhận dữ liệu hiển thị và phát thao tác. Không quyết định tín hiệu điện. |

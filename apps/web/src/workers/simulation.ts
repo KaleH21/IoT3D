@@ -1,4 +1,5 @@
 import {devices,unpack} from '../../../../packages/learning-engine/devices'
+import {validTopic} from '../../../../packages/protocols/greenhouse'
 import {stimulus} from '../../../../packages/learning-engine/grade'
 import {environmentIndex} from '../../../../packages/runtime/session'
 import {tactileButton,catalog,board,spec} from '../../../../packages/model/lab'
@@ -18,6 +19,7 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
   const lock = new Int32Array(gate)
   const rx=serialQueue(gate)
   const sim = circuit(design)
+  const inputs=new Set<number>()
   const hardware=devices(design)
   const btnPins=new Set<number>()
   if(trial?.lesson==='button'){
@@ -44,30 +46,41 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
     buffer+=parts[0]
     for(let i=1;i<parts.length;i++){flush();buffer=parts[i]}
   }
-  function frame(event: string, wait = 0, publication?:number) {
+  function frame(event: string, wait = 0, publication?:number,topic?:string) {
     if (++count > 50000) throw Error('Đã đạt 50.000 sự kiện. Hãy chạy lại.')
     Atomics.store(lock,0,0)
     const state=sim.snapshot()
-    send({kind:'frame',publication,us,wait,event,state,devices:hardware.observe(state.levels),readButton})
+    if(inputs.size){
+      state.inputs={}
+      for(const pin of inputs){
+        try{state.inputs[pin]=sim.inspectInput(pin)}
+        catch{state.inputs[pin]='unknown'}
+      }
+    }
+    send({kind:'frame',publication,topic,us,wait,event,state,devices:hardware.observe(state.levels),readButton})
     if(wait)readButton=false
     Atomics.wait(lock,0,0)
     us += wait*1000
   }
-  const io = (action: string, pin: number, value: number) => {
+  const io = (action: string, pin: number|string, value: number) => {
     try {
-      if (!Number.isInteger(pin) || !Number.isInteger(value)) throw Error('Tham số không hợp lệ')
+      if(action==='publish'||action==='receive'){
+        if(!validTopic(pin))throw Error('Topic tối đa 64 ký tự, dùng chữ không dấu, số, _ và - trong từng phần ngăn bằng /.')
+        if(action==='publish'){
+          if(data.node!=='A'||!Number.isInteger(value)||value<0||value>65535)throw Error('Cần bo A và số nguyên 0–65535.')
+          frame('publish',0,value,pin)
+          return null
+        }
+        if(data.node!=='B')throw Error('Cần bo B.')
+        frame('receive',0,undefined,pin)
+        return Atomics.load(lock,1)
+      }
+      if (typeof pin!=='number'||!Number.isInteger(pin) || !Number.isInteger(value)) throw Error('Tham số không hợp lệ')
       if(['write','read','sleep','input','adc','i2c'].includes(action)){
         sim.setButtons(trial?stimulus(trial,us/1000).buttons:Atomics.load(lock,2))
         if(sim.errors.length)throw Error(sim.errors[0])
       }
       switch (action) {
-        case 'publish':
-          if(data.node!=='A'||value<0||value>63)throw Error('Cần bo A và nhiệt độ 0–63 °C.')
-          frame('publish',0,value)
-          break
-        case 'receive':
-          if(data.node!=='B')throw Error('Cần bo B.')
-          return Atomics.load(lock,1)
         case 'available': return rx.available()
         case 'serial': return rx.read()
         case 'ticks': return us/1000
@@ -85,8 +98,8 @@ self.onmessage = async ({data}: MessageEvent<Start>) => {
           if(btnPins.has(pin))readButton=true
           if(design.inputGpio!==undefined)sim.setInput(Atomics.load(lock,1))
           return sim.read(pin)
-        case 'input': sim.drive(pin,null); frame('GPIO'+pin+' IN'); break
-        case 'write': sim.drive(pin,value); frame('GPIO'+pin+' → '+value); break
+        case 'input': sim.drive(pin,null); inputs.add(pin); frame('GPIO'+pin+' IN'); break
+        case 'write': sim.drive(pin,value); inputs.delete(pin); frame('GPIO'+pin+' → '+value); break
         case 'adc': {
           const v=[32,33,34,35,36,39].includes(pin)?sim.volts?.(pin):undefined
           if(v!==undefined)return Math.round(Math.max(0,Math.min(1,v/3.3))*4095)

@@ -1,13 +1,49 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {lessonIds,validate} from '../../packages/model/lab.ts'
-import {dualAdcProject,lessonProject} from '../../packages/learning-engine/projects.ts'
+import {dht11Project,dualAdcProject,lessonProject} from '../../packages/learning-engine/projects.ts'
 import {devices,defaults,pack,unpack} from '../../packages/learning-engine/devices.ts'
 import {evaluator,stimulus} from '../../packages/learning-engine/grade.ts'
 import {anchors} from '../../packages/scene-3d/layout.ts'
 import {training} from '../../packages/catalog/training.ts'
 import {placementIssue} from '../../packages/assembly-engine/place.ts'
 import {circuit} from '../../packages/circuit/digital.ts'
+
+test('DHT11 bốn chân · nguồn, dây, thời gian, môi trường và khởi động lại',()=>{
+  const p=dht11Project()
+  assert.deepEqual(validate(JSON.parse(JSON.stringify(p))),p)
+  for(const part of p.parts)assert.equal(placementIssue(p,part.id),undefined)
+  assert.deepEqual(circuit(p).errors,[])
+  const points=anchors(p)
+  for(const [i,id] of ['V','DATA','NC','G'].entries()){
+    const [x,y,z]=points.get('s1.'+id)!
+    assert.ok(Math.abs(x+14-(i-1.5)*2.54)<1e-6)
+    assert.equal(y,2.75)
+    assert.equal(z,-2.25)
+  }
+  const hw=devices(p)
+  const sample=(ms:number,humidity=60,temperature=25)=>hw.call('climate',27,0,ms,{...defaults,humidity,temperature})
+  assert.throws(()=>sample(999),/1000 ms/)
+  assert.equal(sample(1000),25060)
+  assert.throws(()=>sample(3000),/2000 ms/)
+  assert.equal(sample(3001,90,50),50090)
+  assert.throws(()=>sample(6000,19),/20–90/)
+  assert.throws(()=>sample(6000,91),/20–90/)
+  assert.equal(sample(6000,20,0),20)
+  assert.equal(devices(p).call('climate',27,0,1000,defaults),25060)
+  const read=()=>devices(p).call('climate',27,0,1000,defaults)
+  p.wires.push({id:'nc',from:'s1.NC',to:'b1.A4',color:'#123456'})
+  assert.throws(read,/NC/)
+  p.wires.pop()
+  for(const id of ['V','G','DATA']){
+    const index=p.wires.findIndex(w=>w.from==='s1.'+id)
+    const [w]=p.wires.splice(index,1)
+    assert.throws(read,id==='DATA'?/DATA/:/nguồn/)
+    p.wires.push(w)
+  }
+  p.insertions.pop()
+  assert.throws(read,/1 kΩ/)
+})
 
 test('Học viện · mẫu và bàn trống độc lập, không cho nhập ID bài lạ',()=>{
   for(const lesson of lessonIds){

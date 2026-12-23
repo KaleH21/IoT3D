@@ -13,8 +13,8 @@ Bản gốc đã có 38 chân ESP32, 170 lỗ, LED, điện trở, bộ gộp m�
 | Lắp mạch | Di chuyển và xoay bo, bảng cắm. Chọn hai chân, rút kết nối, đổi màu, đảo LED, thay Ω, hoàn tác | Điểm đặt và kích thước gần đúng. Dùng danh sách khi chân bị che. Chặn tự cắm trùng lỗ. Chưa kiểm tra va chạm toàn thân |
 | Code | CodeMirror, MicroPython 1.27.0 và C qua WASM, hàm GPIO, đồng hồ ảo, print và printf | Một bo, chạy main.py hoặc main.c. Chưa giả lập CPU, ngắt, DMA, mọi thư viện hoặc thời gian thực của ESP32 |
 | Điện | GPIO xuất → điện trở → LED đỏ → GND, nhiều nhánh độc lập, đọc mức số trên mạng, một nguồn thử 0/1 | Mức cao 3,3 V, điện áp LED lý tưởng 2 V, dòng mA bằng 1300/R. Không giải mạng analog hay đánh giá công suất, độ an toàn |
-| Lưu và mở | IndexedDB, đổi tên, nhân bản, xuất và nhập JSON v2 thành bản mới | Dữ liệu riêng theo origin. Chưa đồng bộ, chưa quản lý xung đột nhiều tab. Mở cùng ID trên máy khác chưa chia sẻ dữ liệu |
-| Phần cứng | Chạy bài không cần bo thật, khóa API hay backend | Chưa biên dịch Arduino/ESP-IDF, chưa nạp bo, chưa có Wi-Fi và MQTT |
+| Lưu và mở | IndexedDB, đổi tên, nhân bản, xuất và nhập JSON v2 thành bản mới | Dữ liệu riêng theo origin. Phát hiện xung đột nhiều tab. Chuyển máy bằng tệp JSON |
+| Phần cứng | Chạy bài không cần bo thật, khóa API hay backend | Chưa biên dịch Arduino/ESP-IDF, chưa nạp bo, chỉ có MQTT ảo trong dự án |
 
 ## Đường đi của một lần chạy
 
@@ -54,7 +54,7 @@ Trước khi nhận mã cộng đồng, cần dành riêng miền chạy không 
 | P0 · Độ tin cậy | Phục hồi sau lỗi ghi, bảo vệ bản cũ khi nhiều tab, thử mất WebGL, cô lập runtime trước khi chia sẻ | Tệp sai, quota đầy hoặc sự cố VM không làm mất thiết kế. Dừng và chạy lại được. Hoàn thành kiểm tra quyền nêu trên |
 | P1 · M04 | Nút nhấn và pull-up trước, sau đó ADC, PWM, LDR, DHT22, OLED I²C, cảm biến khoảng cách và servo | Đủ [5 bài](academy.md), 15 mục thực hành. Có mẫu, tự lắp, thử sai và chấm theo tín hiệu cho mỗi bài. Nguồn thử GPIO hiện tại chưa thay thế bài nút bấm |
 | P1 · M05 | Hai bo và MQTT ảo trong dự án, đồng hồ chung, đồ thị, kịch bản mất kết nối | Đổi cảm biến làm thay đổi bản tin và tải bên nhận. Hai dự án cùng topic không nhận nhầm |
-| P2 · M06–M07 | Vật lý và cảm biến cho xe, drone. Quản lý phiên bản, tài khoản tùy chọn, chia sẻ có thể thu hồi | [Thay vật cản](world.md) làm đổi phép đo và lệnh motor. [Phân quyền](platform.md) được kiểm tra trên máy chủ |
-| P2 · M08–M09 | Xuất mã, dịch vụ build cô lập, thử giả lập theo ngoại vi, kết nối bo thật theo lựa chọn. Hoàn tất CI, sao lưu, phục hồi và phát hành | Đánh giá riêng build thành công, chạy được firmware, tín hiệu vào/ra và nạp bo. Không suy ra kết quả từ nhau |
+| P2 · M06–M07 | Vật lý và cảm biến cho xe, drone. Quản lý bản sao và chia sẻ bằng tệp | [Thay vật cản](world.md) làm đổi phép đo và lệnh motor. [Khôi phục](platform.md) trong hồ sơ trình duyệt mới |
+| P2 · M08–M09 | Xuất mã, biên dịch cục bộ cô lập, thử giả lập theo ngoại vi, kết nối bo thật theo lựa chọn. Hoàn tất CI, sao lưu, phục hồi và phát hành | Đánh giá riêng build thành công, chạy được firmware, tín hiệu vào/ra và nạp bo. Không suy ra kết quả từ nhau |
 
 Kết luận cho bản học tập đầu tiên là hoàn thiện đường đi từ mạch đến tín hiệu, rồi mở rộng từng bài. Có thể triển khai các bài MicroPython đã hỗ trợ mà chưa cần dựng backend tài khoản, dịch vụ biên dịch hoặc tải hàng loạt mô hình 3D.

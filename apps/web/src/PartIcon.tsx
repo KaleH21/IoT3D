@@ -42,7 +42,11 @@ export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
         <stop stopColor="#ffafa5"/><stop offset=".27" stopColor="#ff3029"/><stop offset=".85" stopColor="#b4020e"/><stop offset="1" stopColor="#ed1b28"/>
       </radialGradient>
     </defs>
-    {hardwareFor(type)?<Outline part={hardwareFor(type)!}/>:moduleFor(type)?<g>
+    {type==='lab-dht11'?<g>
+      {[-1.5,-.5,.5,1.5].map(n=><path key={n} d={'M'+(40+n*6)+' 37v19'} stroke="#aab5be" strokeWidth="1.5"/>)}
+      <rect x="26" y="3" width="28" height="36" rx="2" fill="#079fc9"/>
+      {[-1,0,1].map(n=><path key={n} d={'M'+(40+n*6)+' 4v28'} stroke="#114f68" strokeWidth="3" strokeDasharray="3 2"/>)}
+    </g>:hardwareFor(type)?<Outline part={hardwareFor(type)!}/>:moduleFor(type)?<g>
       <rect x="12" y="10" width="56" height="37" rx="5" fill="#146861"/>
       <rect x="17" y="15" width="46" height="23" rx="3" fill="#123449"/>
       <text x="40" y="30" textAnchor="middle" fontSize="9" fontWeight="700" fill="#bdfbee">{type.slice(4,12).toUpperCase()}</text>

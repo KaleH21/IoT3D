@@ -15,6 +15,8 @@
 
 ## Hợp đồng liên lạc
 
+23/12/2026 · [C07-4](../../docs/evidence/M05.md) đã có nhiều chủ đề, mất gói theo seed, đọc theo thời gian mô phỏng, bộ lọc và tải nhật ký. Chưa mô phỏng độ trễ đường truyền, gói MQTT chuẩn hoặc module mạng vật lý.
+
 1. [ ] Tách bốn lớp trong trace gồm chân và bus của bo, lệnh module, kênh truyền ảo và nội dung ứng dụng. Ghi ID dự án, ID thiết bị, thời gian ảo, hướng, mã lỗi. Dùng cùng sự kiện khi hiển thị dashboard và chấm bài.
 2. [ ] Làm UART, SPI, I²C tương ứng từng module, sau đó mô hình khung và kênh. Tách RS485 với Modbus, bộ điều khiển CAN với phần thu phát. Ghi rõ khi chỉ hỗ trợ trao đổi gói, chưa mô phỏng sóng, anten hoặc chất lượng tín hiệu vật lý.
 3. [ ] Mở rộng [nhà kính](../../packages/protocols/greenhouse.ts) thành kịch bản hai thiết bị có địa chỉ và topic độc lập. Phân biệt biến đổi tại nguồn, lần gửi, lần nhận và trạng thái hiển thị cuối. Cho cấu hình trễ, rớt gói, gián đoạn, phục hồi theo seed.

@@ -44,7 +44,7 @@ export type Lab = {
   lesson?:LessonId
   kind?: ProjectKind
   assembly?: Assembly
-  greenhouse?: {A:string,B:string,temperature:number,seed:number}
+  greenhouse?: {A:string,B:string,temperature:number,humidity?:number,seed:number}
   bench?: Bench
   schemaVersion: 2
   title: string
@@ -109,8 +109,9 @@ export function validate(raw: unknown): Lab {
     'Chỉ hỗ trợ main.py (MicroPython), main.ino (Arduino) và main.c (C).')
   check(validSource(source))
   if(p.greenhouse!==undefined){
-    keys(p.greenhouse,'A B temperature seed')
-    const {A,B,temperature,seed}=p.greenhouse
+    keys(p.greenhouse,'A B temperature humidity seed')
+    const {A,B,temperature,humidity,seed}=p.greenhouse
+    check(humidity===undefined||(Number.isInteger(humidity)&&humidity>=0&&humidity<=100),'Độ ẩm phải là số nguyên từ 0 đến 100%.')
     check(validSource(A)&&validSource(B)&&Number.isInteger(temperature)&&temperature>=0&&temperature<=50&&
       Number.isInteger(seed)&&seed>=0&&seed<=65535,'Cấu hình nhà kính không hợp lệ.')
   }

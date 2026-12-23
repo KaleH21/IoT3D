@@ -19,4 +19,6 @@
 - [x] Tách vật thể tĩnh khỏi cập nhật GPIO và thời gian. Gộp hình học lặp, tái sử dụng vật liệu và tắt bóng khi thiết bị chậm. [Đo p95 trước và sau trên cảnh chuẩn và cảnh tải](../docs/evidence/M01.md).
 - [x] Tạo ảnh thu nhỏ từ cùng mô hình. Chưa dùng GLB bên ngoài. Nếu bổ sung, ghi nguồn, quyền phân phối, đơn vị, biến thể và tọa độ chân trong [assets](../assets/README.md).
 - [x] [Kiểm thử Chrome](../tests/e2e/calibration.spec.ts) khi mất hoặc thiếu WebGL, đổi kích thước, chạm liên tục mô phỏng, hết dung lượng và phục hồi dự án.
-- [ ] Thử cảm ứng trên thiết bị thật và đo mục tiêu p95 dưới 33,4 ms trên Iris Xe thật trước khi công bố theo [tiêu chí nghiệm thu](../docs/acceptance.md).
+- [x] Đo [p95 trên Iris Xe](../docs/evidence/m01-iris-xe.json) ở 1366×768 với Blink, cảnh tải và khi chạy chương trình. Sau tối ưu, ba lượt chạy chương trình đều dưới 33,4 ms.
+- [x] [Đo sau 20 lần đóng mở](../docs/evidence/M01.md) bằng Chrome. JS heap vẫn tăng nhẹ ở 5 lần cuối.
+- [ ] Thử cảm ứng trên thiết bị thật và theo dõi bộ nhớ lâu hơn theo [tiêu chí nghiệm thu](../docs/acceptance.md).

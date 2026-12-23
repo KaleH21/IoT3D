@@ -1,0 +1,15 @@
+{
+  "type": "lab-dht11",
+  "version": 1,
+  "family": "dht11",
+  "title": "DHT11 · Aosong 4 chân",
+  "source": "https://www.electronicoscaldas.com/datasheet/DHT11_Aosong.pdf",
+  "concept": "Mặt lưới hướng lên, chân bên dưới. Nối V tới 3V3, G tới GND. Kéo DATA lên 3V3 bằng 1 kΩ, để trống NC. Chờ 1 giây khi cấp nguồn, đọc cách nhau trên 2 giây. LabDHT mô phỏng theo mẫu nguyên, 0–50 °C và 20–90 %RH.",
+  "pins": [
+    {"id":"V","label":"1 · VDD"},
+    {"id":"DATA","label":"2 · DATA"},
+    {"id":"NC","label":"3 · Không nối"},
+    {"id":"G","label":"4 · GND"}
+  ],
+  "internalGroups": []
+}

@@ -13,11 +13,25 @@
 | M04 | Kho linh kiện và học viện MVP | [Mở prompt](prompts/phases/M04-academy.md) |
 | M05 | Môi trường và IoT | [Mở prompt](prompts/phases/M05-iot.md) |
 | M06 | Xe, drone và vật lý | [Mở prompt](prompts/phases/M06-world.md) |
-| M07 | Đồng bộ và cộng đồng | [Mở prompt](prompts/phases/M07-platform.md) |
+| M07 | Quản lý dự án cục bộ và chia sẻ bằng tệp | [Mở prompt](prompts/phases/M07-platform.md) |
 | M08 | Firmware và tùy chọn phần cứng | [Mở prompt](prompts/phases/M08-firmware.md) |
 | M09 | Nghiệm thu và đóng gói | [Mở prompt](prompts/phases/M09-release.md) |
 
 ## Lịch sử phiên
+
+### 23/12/2026 · C05-1 · DHT11 bốn chân
+
+Thử **DHT11 và màn hình OLED** trong Dự án mẫu. [Nguồn, ảnh và giới hạn](docs/evidence/M05.md). Đã ánh xạ 57/146 ID, C05 đang làm. Tiếp theo xác minh ảnh mặt sau đúng lô DHT11, kiểm tra khả năng cắm bốn chân trên breadboard và đối chiếu DS18B20 dạng TO-92 trước khi thêm mô phỏng 1-Wire. Giữ dự án chạy cục bộ.
+
+### 23/12/2026 · Giai đoạn 2 · Chạy trong trình duyệt
+
+M07 dùng IndexedDB và chuyển dự án bằng JSON. Đã bỏ proxy API. Các mục tài khoản, cơ sở dữ liệu máy chủ và đồng bộ đám mây nằm ngoài phạm vi. [Nhà kính](docs/evidence/M05.md) có nhiệt độ, độ ẩm và chủ đề tùy chọn. [Đối soát C09](docs/evidence/M04.md) bằng `pnpm catalog:check` cho 146 ID thuộc đúng một lô, 56 mục ánh xạ vào bàn điện. Các lô C05–C08 chưa nghiệm thu. Tiếp theo xác minh biến thể DHT11 của C05-1 trước khi thêm vào kho. Tiếp tục thu thập bản vẽ C04-1 và kiểm tra thiết bị thật của M01.
+
+### 23/12/2026 · Giai đoạn 1 · M01–M04
+
+Đã đo [Iris Xe](docs/evidence/M01.md), bổ sung duyệt chân bằng bàn phím, phân biệt đầu vào thả nổi và chưa đo, thêm [I²C cho C và Arduino](docs/c-monitor.md). M01–M03 đang làm. M04 chờ M03. C04-1 vẫn cần bản vẽ và ảnh đối chiếu thân bốn dụng cụ đo.
+
+Sau tối ưu, p95 khi chạy Blink là 17,09–17,67 ms. Đã đo sau 20 lần đóng mở. Kiểm tra lõi 123/123, lint, typecheck và build qua. 34 ca Chrome theo nhóm đã qua ít nhất một lần sau khi chạy lại, trong đó bài hai LED cần chạy riêng. Ba ca tách origin qua. Chưa chạy toàn bộ E2E. Tiếp theo thử cảm ứng thật, theo dõi JS heap sau 20 lượt, hoàn thiện giới hạn tiến trình trước khi nhận mã cộng đồng và đối chiếu vị trí đầu nối [C04-1](docs/evidence/C04.md).
 
 ### 23/12/2026 · C04 · IC, dụng cụ đo và ESP32 trên mạch tương tự
 

@@ -1,4 +1,59 @@
 import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
+
+test('Nhà kính cục bộ · độ ẩm, chủ đề riêng và mở lại không gọi API',async({page,context,baseURL})=>{
+  const requests:string[]=[],errors:string[]=[]
+  const origins=new Set([new URL(baseURL!).origin])
+  if(process.env.IOTLAB_ISOLATED==='1')origins.add('http://127.0.0.1:5191')
+  await context.route(/^https?:/,route=>{
+    const url=new URL(route.request().url())
+    if(!origins.has(url.origin)||/^\/api(?:\/|$)/.test(url.pathname)){
+      requests.push(url.href)
+      return route.abort()
+    }
+    return route.continue()
+  })
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+  await page.goto('/')
+  await page.getByText('Đèn LED nhấp nháy',{exact:true}).click()
+  await click('Nhà kính IoT')
+  const a=page.getByLabel('Mã bo A'),b=page.getByLabel('Mã bo B')
+  const humidity=page.getByLabel('Độ ẩm (%)')
+  await a.fill((await a.inputValue()).replace('greenhouse/humidity','lab/humidity'))
+  await b.fill((await b.inputValue()).replace('greenhouse/temperature','lab/humidity').replace('threshold = 30','threshold = 75'))
+  await humidity.fill('80')
+  await click('Cấp nguồn')
+  const fan=page.getByRole('status')
+  await expect(fan).toHaveText('Quạt đang quay',{timeout:15000})
+  await expect(page.getByRole('row').filter({hasText:'lab/humidity'}).first()).toContainText('80')
+  await expect(page.getByRole('cell',{name:'25 °C'}).first()).toBeVisible()
+  await humidity.fill('70')
+  await expect(fan).toHaveText('Quạt dừng')
+  await expect(page.getByText('Đã lưu',{exact:true})).toBeVisible()
+  await page.setViewportSize({width:1366,height:1200})
+  await page.screenshot({path:'docs/evidence/m05-local-topics.png'})
+  await page.setViewportSize({width:390,height:844})
+  expect(await page.locator('.room').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+  await page.setViewportSize({width:1366,height:768})
+  await click('Tắt nguồn')
+  await page.getByLabel('Lọc theo bo').selectOption('B')
+  const download=page.waitForEvent('download')
+  await click('Xuất nhật ký JSON')
+  const file=await download
+  expect(file.suggestedFilename()).toBe('mqtt.json')
+  const {events}=JSON.parse(readFileSync(await file.path(),'utf8'))
+  expect(events).toContainEqual(expect.objectContaining({name:'lab/humidity',value:80,result:'read'}))
+  expect(events.at(-1)).toMatchObject({name:'lab/humidity',value:70,result:'read'})
+  expect(events.every((e:{node:string})=>e.node==='B')).toBe(true)
+  await page.reload()
+  await click('Nhà kính IoT')
+  await expect(humidity).toHaveValue('70')
+  await expect(b).toHaveValue(/lab\/humidity/)
+  expect(requests).toEqual([])
+  expect(errors).toEqual([])
+})
 
 test('Hai ESP32, ngưỡng trong mã, hysteresis, ngắt broker, mất nguồn và lưu',async({page})=>{
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()

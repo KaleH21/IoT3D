@@ -140,7 +140,8 @@ export function Environment({design,env,change,values}:{design:Lab,env:Condition
     <strong>Môi trường ảo</strong>
     {has('ldr')&&slider('light',has('potentiometer')?'Ánh sáng':'Ánh sáng / núm',100,'%')}
     {has('potentiometer')&&slider('dial','Núm biến trở',100,'%')}
-    {has('dht22')&&<>{slider('temperature','Nhiệt độ',50,' °C')}{slider('humidity','Độ ẩm',100,'%')}</>}
+    {(has('dht22')||has('dht11'))&&<>{slider('temperature','Nhiệt độ',50,' °C')}{slider('humidity','Độ ẩm',100,'%')}</>}
+    {has('dht11')&&<small>DHT11 · 20–90 %RH · Đọc cách nhau trên 2 giây.</small>}
     {has('hc-sr04')&&slider('distance','Khoảng cách',200,' cm')}
     <output>{inputs.length>1?inputs.map(p=>
       <div key={p.id}>{p.type==='lab-ldr'?'LDR':'Biến trở'} · {p.id} · ADC {values?.byPart?.[p.id]?.adc??'—'}</div>

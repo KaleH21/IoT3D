@@ -4,7 +4,7 @@ import type { Lab } from '../model/lab.ts'
 import type { Snapshot } from '../circuit/digital.ts'
 
 export type Start = { node?:"A"|"B", trial?:Trial, design: Lab, gate: SharedArrayBuffer }
-export type Frame = { publication?:number, kind: 'frame', devices?:Instruments, readButton?:boolean, us: number, wait: number, state: Snapshot, event: string }
+export type Frame = { topic?:string, publication?:number, kind: 'frame', devices?:Instruments, readButton?:boolean, us: number, wait: number, state: Snapshot, event: string }
 export type Output = Frame | {kind:'serial',text:string,us:number} | {kind:'error',text:string} | {kind:'done',text:string}
 export type WorkerEvent = Output | {kind:'phase',phase:'compile'|'execute'}
 

@@ -4,7 +4,7 @@ import {board,isPlate,spec,tactileButton,virtualButton,type Part,type Lab} from 
 import esp from '../catalog/esp32-devkitc-v4-wroom32e/part.json' with {type:'json'}
 import type {Point} from './layout.ts'
 
-export type Detail={title:string,text:string,terminal?:string,gpio?:number,source?:string}
+export type Detail={title:string,text:string,terminal?:string,gpio?:number,source?:string,reference?:string}
 export function pinAliases(parts:Part[]){
   const names=new Map<string,string>()
   for(const part of parts)for(const pin of spec(part).pins){
@@ -44,8 +44,8 @@ export function pinInfo(part:Part,id:string):Detail {
 // Regions match the parametric educational model, not a measured hardware footprint.
 export function boardInfo([x,,z]:Point):Detail|undefined {
   if(Math.abs(x)<8&&z>=-20.35&&z<=-.65)return {title:'ESP32-WROOM-32E',text:'Mô-đun chứa chip ESP32, thực thi chương trình và điều khiển các chân GPIO.'}
-  if(Math.abs(x)<3&&Math.abs(z-12)<2.5)return {title:'Cầu USB–UART',text:'Chuyển dữ liệu giữa USB của máy tính và cổng nối tiếp của ESP32.'}
-  if(Math.abs(x)<=4&&z>=20.5)return {title:'Micro-USB',text:'Cổng cấp nguồn và trao đổi dữ liệu với máy tính.'}
+  if(Math.abs(x)<3&&Math.abs(z-12)<2.5)return {title:'Cầu USB–UART',reference:'U1 · CP2102N-A02-GQFN28',text:'Chuyển dữ liệu giữa USB của máy tính và cổng nối tiếp của ESP32.'}
+  if(Math.abs(x)<=4&&z>=20.5)return {title:'Micro-USB',reference:'J1 · USB_CON8',text:'Cổng cấp nguồn và trao đổi dữ liệu với máy tính.'}
   if(Math.abs(Math.abs(x)-7)<=2&&Math.abs(z-22)<=2)return x<0?
     {title:'EN',text:'Nút đặt lại ESP32.'}:{title:'BOOT',text:'Nút chọn chế độ nạp khi đặt lại bo.'}
 }

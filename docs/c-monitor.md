@@ -1,5 +1,38 @@
 # Viết sketch Arduino, C và xem Monitor
 
+## I²C trên bàn điện
+
+Mở **Dự án mẫu → I²C với ADS1115 và PCF8574**, chọn Arduino và dán sketch dưới đây. Khi chạy, đèn d1 sáng và Monitor hiện 254.
+
+```cpp
+#include <Wire.h>
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+  Wire.beginTransmission(0x20);
+  Wire.write(254);
+  if (Wire.endTransmission() == 0) {
+    Wire.requestFrom(0x20, 1);
+    if (Wire.available()) Serial.println(Wire.read());
+  }
+}
+void loop() { delay(500); }
+```
+
+Trong C, dùng `#include "iotlab.h"` và các hàm sau theo cùng thứ tự. Xem [hai chương trình kiểm thử](../tests/e2e/wire.spec.ts).
+
+| Arduino | C |
+| --- | --- |
+| Wire.begin(21, 22) | lab_i2c_begin(21, 22) |
+| Wire.beginTransmission(0x20) | lab_i2c_begin_tx(0x20) |
+| Wire.write(254) | lab_i2c_write(254) |
+| Wire.endTransmission() | lab_i2c_end_tx() |
+| Wire.requestFrom(0x20, 1) | lab_i2c_request(0x20, 1) |
+| Wire.available() | lab_i2c_available() |
+| Wire.read() | lab_i2c_read() |
+
+Lab mô phỏng một bộ điều khiển ở mức byte. `Wire.begin()` mặc định SDA 21 và SCL 22. Địa chỉ 0x08–0x77, tối đa 32 byte mỗi giao dịch. Ghi từng byte. Kết thúc ghi trả 0 khi có ACK hoặc 2 nếu không có thiết bị nhận địa chỉ. Yêu cầu đọc trả số byte nhận được, đọc khi rỗng trả −1. Mỗi giao dịch kết thúc bằng STOP. Chưa hỗ trợ repeated START, ngắt, tùy chỉnh tốc độ, dạng sóng và các overload khác của [Wire trên ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html).
+
 ## Sketch Arduino cho GPIO số
 
 Trong **Ngôn ngữ**, chọn **Arduino · GPIO cơ bản**. Lần đầu mở sẽ có [sketch nhấp nháy GPIO25](../examples/blink/main.ino) hoặc [sketch đọc GPIO34](../examples/gpio-input/main.ino) cho dự án tín hiệu ảo.

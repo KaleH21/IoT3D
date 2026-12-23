@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-23",
+  "tool": "tools/quality/scene-benchmark.mjs",
+  "environment": "Windows, Intel Iris Xe 0x9A49, ANGLE D3D11, Chrome 159.0.8154.108, Node 24.1.0, Vite dev",
+  "viewport": [1366, 768],
+  "quality": "auto",
+  "dpr": 1,
+  "shadows": true,
+  "idleFramesPerSecond": 0,
+  "warmupSeconds": 5,
+  "sampleSeconds": 30,
+  "thresholdMsExclusive": 33.4,
+  "runs": [
+    {"scene":"blink","p95Ms":[16.880,16.895,16.895],"frames":[1802,1802,1802],"calls":[25,25,25]},
+    {"scene":"stress","p95Ms":[16.885,16.890,16.885],"frames":[1802,1800,1801],"calls":[246,234,266]},
+    {"scene":"running","concurrentBuildAndTests":true,"p95Ms":[49.955,33.360,16.935],"frames":[1504,1556,1744],"calls":[25,25,25]},
+    {"scene":"running","concurrentBuildAndTests":false,"p95Ms":[49.895,49.830,33.495],"frames":[1542,1564,1582],"calls":[25,25,25]},
+    {"scene":"running","afterMemoization":true,"concurrentBuildAndTests":false,"p95Ms":[17.670,17.445,17.085],"frames":[1686,1697,1713],"calls":[25,25,25]}
+  ]
+}

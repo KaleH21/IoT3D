@@ -1,7 +1,3 @@
 # apps/api
 
-NestJS cho đồng bộ dữ liệu và quyền, từ M07. Không bắt app học phụ thuộc backend.
-
-Xem [chỉ dẫn gốc](../../AGENTS.md) và prompt của mốc liên quan trước khi triển khai.
-
-Thư mục dự kiến gồm `src/auth`, `src/users`, `src/projects`, `src/components`, `src/lessons`, `src/community`, `src/storage`, `prisma`.
+Thư mục dự phòng. Không cần khởi động API, tạo database hay cài dịch vụ phụ trợ. Xem [lưu và chuyển dự án cục bộ](../../docs/platform.md).

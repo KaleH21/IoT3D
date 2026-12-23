@@ -215,6 +215,13 @@ test('GLB ba mức cho từng mô-đun, vật liệu và chi tiết động khô
       }
       for(const node of doc.nodes)assert.deepEqual(node.scale,[.001,.001,.001])
       const names=doc.nodes.map((n:{name:string})=>n.name)
+      if(family==='dht11'){
+        const leads=doc.accessors[doc.meshes[doc.nodes[names.indexOf('headers')].mesh].primitives[0].attributes.POSITION]
+        assert.equal(leads.max[2],11.75)
+        assert.equal(leads.min[2],3.75)
+        assert.ok(Math.abs((leads.max[1]+leads.min[1])/2-2.75)<.001)
+        if(lod!==2)assert.ok(names.includes('ink'))
+      }
       if(family==='fan')assert.ok(names.includes('rotor'))
       if(family==='led-red')assert.ok(names.includes('lens')&&names.includes('indicator'))
       if(family==='resistor')assert.ok([0,1,2,3,4].every(i=>names.includes('band'+i)))

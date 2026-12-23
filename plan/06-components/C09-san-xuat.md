@@ -16,7 +16,7 @@
 | C07 | 10 | 116 | Nhà kính có gián đoạn liên lạc |
 | C08 | 30 | 146 | Xe, cơ cấu và drone |
 
-- [ ] So tập ID các bảng trong C02–C08 với [danh mục gốc](../../planning/catalog.json). Phát hiện ID trùng, thiếu, lạ và số lượng đổi. Mỗi mục có một lô chịu trách nhiệm, các lô khác tham chiếu lại. Tách 15 MVP và 131 mở rộng. Trạng thái `seed-data` và `planned` không đủ để xác nhận khả năng.
+- [x] Đối chiếu C02–C08 với [danh mục gốc](../../planning/catalog.json) bằng `pnpm catalog:check`. Phát hiện ID trùng, thiếu, lạ, sai lô MVP và đổi số lượng. [Kết quả](../../docs/evidence/M04.md) tách kiểm kê khỏi nghiệm thu.
 - [ ] Với ID chung như `nmos-logic`, ghi rõ mã thương mại đại diện và phiên bản đã thử. Một mẫu đạt không đại diện mọi sản phẩm cùng tên. Với mục bị chặn, ghi nguyên nhân, phép kiểm tra thiếu và việc có thể tiếp tục. Không dùng ID khác bù vào 146.
 - [ ] Xuất bảng 3D, lắp, chức năng, giao thức, phần cứng và phạm vi còn thiếu theo từng ID. Nêu mẫu số áp dụng cho từng cột. Broker dùng kiểm thử dịch vụ, dây dùng thao tác và BOM, cơ khí dùng khớp và vật lý. Mục vật lý phải qua C01 và kiểm thử chức năng tương ứng để khép lô.
 

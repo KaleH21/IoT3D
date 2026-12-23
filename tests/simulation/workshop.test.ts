@@ -151,6 +151,31 @@ test('Xe và drone chạy cùng chuỗi lệnh tại 30, 60 và 144 FPS',()=>{
   assert.equal(steps,18)
 })
 
+test('Chủ đề cục bộ tách dữ liệu, hết hạn riêng và không lưu gói sau khi mất mạng',()=>{
+  const bus=network(0)
+  bus.send(0,0)
+  bus.send(100,500,'greenhouse/humidity')
+  bus.send(65535,600,'room-2/adc_raw')
+  assert.equal(bus.read(1),0)
+  assert.equal(bus.read(4000),-1)
+  assert.equal(bus.read(4000,'greenhouse/humidity'),100)
+  assert.equal(bus.read(4500,'greenhouse/humidity'),-1)
+  assert.equal(bus.read(4500,'room-2/adc_raw'),65535)
+  assert.equal(bus.read(4500,'room-2/adc'),-1)
+  for(const key of ['','/a','a//b','x/#','x/+','x'.repeat(65)])assert.throws(()=>bus.send(1,5000,key))
+  for(const value of [-1,65536,1.5])assert.throws(()=>bus.send(value,5000))
+  for(let i=0;i<32;i++)assert.equal(bus.send(i,5000,'a/'+i),true)
+  assert.equal(bus.send(0,5000,'extra'),false)
+  assert.equal(bus.send(0,9000,'extra'),true)
+  bus.connect(false)
+  bus.connect(true)
+  assert.equal(bus.read(9000,'extra'),-1)
+  const p=boardProject('A',starter.A)
+  const old={A:starter.A,B:starter.B,temperature:25,seed:0}
+  assert.deepEqual(validate({...p,greenhouse:old}).greenhouse,old)
+  for(const humidity of [-1,101,1.5,null])assert.throws(()=>validate({...p,greenhouse:{...old,humidity}}))
+})
+
 test('Nhà kính tách VM, dự án, lịch và thời hạn mẫu',()=>{
   const a=boardProject('A',starter.A),b=boardProject('B',starter.B)
   assert.notEqual(a.program.boardId,b.program.boardId)

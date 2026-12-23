@@ -109,6 +109,7 @@ function volumes(part:Part,points:Map<string,Point>){
     const low=plugged?points.get(id+'.'+Object.keys(real.at)[0])![1]:0
     return [volume(x,z,low,plugged?low+h-real.plug!:h,w/2,d/2,Math.cos(angle),-Math.sin(angle))]
   }
+  if(type==='lab-dht11')return [volume(part.positionMm[0],part.positionMm[2],0,5.5,turn%2?11.75:6,turn%2?6:11.75)]
   if(moduleFor(type))return [volume(part.positionMm[0],part.positionMm[2],0,7,turn%2?8:10,turn%2?10:8)]
   if(type===tactileButton){
     const [x,,z]=part.positionMm

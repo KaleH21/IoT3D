@@ -8,6 +8,13 @@ import int gpio_get_level(int pin);
 import void delay_ms(int ms);
 import int serial_available(void);
 import int serial_read(void);
+import int lab_i2c_begin(int sda, int scl);
+import void lab_i2c_begin_tx(int address);
+import int lab_i2c_write(int value);
+import int lab_i2c_end_tx(void);
+import int lab_i2c_request(int address, int count);
+import int lab_i2c_available(void);
+import int lab_i2c_read(void);
 /* IoTLab functional adapters. DHT packs temperature * 1000 + RH. */
 import int lab_adc(int pin);
 import int lab_dht(int pin);

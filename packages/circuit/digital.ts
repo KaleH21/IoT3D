@@ -8,9 +8,11 @@ export type Snapshot = {
   lights: { id: string, ma: number, gpio?: number }[]
   notes: string[]
   levels: Record<number, number>
+  inputs?: Record<number, number|'floating'|'unknown'>
 }
 
 export type Engine = {
+  inspectInput:(n:number)=>number|'floating'|'unknown'
   readonly errors:string[], read:(n:number)=>number, drive:(n:number,v:number|null)=>void
   setInput:(v:number)=>void, setButtons:(mask:number)=>void, snapshot:()=>Snapshot
   // Present when named parts put the board on a real analogue network.
@@ -40,6 +42,7 @@ export function circuit(p: Lab): Engine {
     active.setButtons(next)
   }
   return {get errors(){return active.errors},setButtons,read:(n:number)=>active.read(n),
+    inspectInput:(n:number)=>active.inspectInput(n),
     drive:(n:number,v:number|null)=>active.drive(n,v),setInput:(v:number)=>active.setInput(v),
     snapshot:()=>active.snapshot()}
 }
@@ -50,7 +53,7 @@ function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,sig
   if(!esp){
     const message='Thêm ESP32 để chạy chương trình.'
     const missing=():never=>{throw Error(message)}
-    return {errors:[message],read:missing,drive:missing,setInput:missing,setButtons:missing,
+    return {errors:[message],read:missing,inspectInput:missing,drive:missing,setInput:missing,setButtons:missing,
       snapshot:():Snapshot=>({levels:{},lights:[],notes:[message]})}
   }
   const pins = spec(esp).pins.map(pin => ({...pin,key: esp.id+'.'+pin.id}))
@@ -117,7 +120,7 @@ function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,sig
     if (!pin) throw Error('GPIO'+n+' không có hoặc dành cho flash.')
     return pin
   }
-  function read(n: number) {
+  function inspectInput(n: number) {
     const pin = find(n)
     const drivers = io.filter(q => outputs.has(q.gpio!) && connected(pin.key,q.key))
     const levels = new Set(drivers.map(d => outputs.get(d.gpio!)!))
@@ -131,8 +134,13 @@ function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,sig
     if(!levels.size&&resistors.some(r=>['1','2'].some(end=>
       connected(pin.key,r.id+'.'+end)&&connected(esp!.id+'.J2-1',r.id+(end==='1'?'.2':'.1')))))
       levels.add(1)
-    if (!levels.size) throw Error('GPIO'+n+' đang thả nổi.')
+    if (!levels.size) return 'floating' as const
     return [...levels][0]
+  }
+  function read(n:number){
+    const result=inspectInput(n)
+    if(result==='floating')throw Error('GPIO'+n+' đang thả nổi.')
+    return result
   }
   function drive(n: number, value: number | null) {
     if (errors.length) throw Error(errors[0])
@@ -165,5 +173,5 @@ function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,sig
     })
     return {lights,notes,levels:Object.fromEntries(outputs)}
   }
-  return { errors, drive, read, snapshot, setInput, setButtons }
+  return { errors, drive, read, inspectInput, snapshot, setInput, setButtons }
 }

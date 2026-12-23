@@ -6,6 +6,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "dev": "pnpm --filter @iotlab/web dev",
+    "catalog:check": "node tools/quality/catalog-audit.mjs --summary",
     "isolated": "node tools/quality/isolated.mjs",
     "build": "pnpm --filter @iotlab/web build",
     "typecheck": "tsc -p apps/web",

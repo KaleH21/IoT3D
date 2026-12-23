@@ -15,6 +15,10 @@ export function createBus(){
   }
 }
 export const topic='greenhouse/temperature'
+export const humidityTopic='greenhouse/humidity'
+export function validTopic(name:unknown):name is string{
+  return typeof name==='string'&&name.length<=64&&/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(name)
+}
 export function greenhouse(){
   const bus=createBus()
   const history:string[]=[]

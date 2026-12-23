@@ -18,6 +18,9 @@
     ],
     "status": "doing",
     "trace": "docs/evidence/m01-four-turns.json",
+    "irisXe": "docs/evidence/m01-iris-xe.json",
+    "resourceTest": "tools/quality/scene-reopen.mjs",
+    "keyboardInspection": "docs/evidence/m01-keyboard-gnd.png",
     "pinView": "docs/evidence/m01-pins.png",
     "undersideTrace": "docs/evidence/m01-underside.json"
   },
@@ -38,6 +41,7 @@
     "plan": "plan/02-runtime.md",
     "evidence": "docs/evidence/M03.md",
     "gpioInspector": "docs/evidence/m03-gpio-inspect.png",
+    "wireTest": "tests/e2e/wire.spec.ts",
     "trace": "docs/evidence/m03-two-led.json",
     "title": "Chương trình điều khiển mạch",
     "prompt": "prompts/phases/M03-runtime.md",
@@ -63,7 +67,12 @@
       {"id":"C01","status":"doing","measurements":"docs/evidence/c01-b3f-geometry.json","views":"docs/evidence/c01-b3f.json"},
       {"id":"C02","status":"doing","example":"examples/dual-adc/project.json","test":"tools/quality/c02.mjs"},
       {"id":"C03","status":"doing","plan":"plan/06-components/C03-dien.md","solver":"packages/circuit/analog.ts","trace":"docs/evidence/c03-trace.json","evidence":"docs/evidence/C03.md","test":"tools/quality/c03.mjs","parts":["docs/evidence/C03-parts.md","docs/evidence/C03-parts-2.md","docs/evidence/C03-parts-3.md"]},
-      {"id":"C04","status":"doing","plan":"plan/06-components/C04-ic.md","evidence":"docs/evidence/C04.md","engine":"packages/circuit/mixed.ts","chips":"packages/circuit/chips.ts","test":"tests/simulation/ics.test.ts"}
+      {"id":"C04","status":"doing","plan":"plan/06-components/C04-ic.md","evidence":"docs/evidence/C04.md","engine":"packages/circuit/mixed.ts","chips":"packages/circuit/chips.ts","test":"tests/simulation/ics.test.ts"},
+      {"id":"C05","status":"doing","plan":"plan/06-components/C05-cam-bien.md","evidence":"docs/evidence/M05.md","test":"tests/e2e/dht11.spec.ts"},
+      {"id":"C06","status":"todo","plan":"plan/06-components/C06-bo-mach.md"},
+      {"id":"C07","status":"doing","plan":"plan/06-components/C07-ket-noi.md","test":"tests/e2e/greenhouse.spec.ts","evidence":"docs/evidence/M05.md"},
+      {"id":"C08","status":"todo","plan":"plan/06-components/C08-co-dien.md"},
+      {"id":"C09","status":"doing","plan":"plan/06-components/C09-san-xuat.md","test":"tools/quality/catalog-audit.mjs","evidence":"docs/evidence/M04.md"}
     ],
     "plan": "plan/06-components/README.md",
     "blockedBy": "M03",
@@ -88,6 +97,7 @@
     "status": "doing",
     "evidence": "docs/evidence/M05.md",
     "roomExportCheck": "tools/quality/room-export.mjs",
+    "localTopics": "docs/evidence/m05-local-topics.png",
     "runtime": "packages/protocols/room.ts",
     "photoCredits": "apps/web/src/photos/credits.json",
     "catalogBatch": "tools/quality/catalog-batch.mjs"
@@ -105,7 +115,7 @@
   },
   {
     "id": "M07",
-    "title": "Đồng bộ và cộng đồng",
+    "title": "Quản lý dự án cục bộ và chia sẻ bằng tệp",
     "prompt": "prompts/phases/M07-platform.md",
     "dependsOn": [
       "M06"

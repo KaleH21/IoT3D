@@ -12,6 +12,13 @@ Luôn đọc [prompt sản phẩm](PROMPT_IOTLAB_3D.md), [trạng thái](STATUS.
 6. Không commit bí mật, build output, dữ liệu người dùng, asset không có quyền hoặc tệp nhị phân giả. Không tự đẩy thay đổi lên remote hoặc triển khai công khai. Chạy kiểm thử nghiệp vụ, lint, typecheck, build và E2E khi đã có. Báo cáo trung thực lệnh nào chưa chạy.
 7. Trong báo cáo cho người dùng, mô tả việc có thể thử ngay, cách chạy và hạn chế có ảnh hưởng. Khi gần hết phiên, cập nhật hành động kế tiếp đủ cụ thể cho người tiếp tục.
 
+## Dọn tệp tạm
+
+- Ảnh chụp màn hình, ảnh so sánh, trace và video tạo ra để thử giao diện hoặc kiểm tra mô hình phải xóa ngay khi đã xem xong, tránh đầy ổ cứng. Ưu tiên lưu chúng trong thư mục tạm của phiên hoặc thư mục đã bị `.gitignore` như `output/playwright/`, `test-results/`.
+- Tệp `*.log` sinh ra khi chạy lệnh, dev server hoặc kiểm thử cũng xóa ngay khi không còn cần để chẩn đoán.
+- Chỉ giữ ảnh được dẫn chứng trong `docs/evidence/` theo quy trình mốc. Không xóa ảnh bằng chứng đã commit hoặc tệp người dùng tạo.
+- Trước khi báo hoàn thành, kiểm tra lại và dọn sạch ảnh, log tạm còn sót của chính phiên làm việc.
+
 ## Mô hình 3D của linh kiện
 
 Khi tạo linh kiện mới hoặc nâng cấp linh kiện hiện có, bắt buộc thực hiện các bước sau cho từng linh kiện.

@@ -8,5 +8,7 @@ import m6 from './lab-led-rgb/part.json' with {type:'json'}
 import m7 from './lab-buzzer-passive/part.json' with {type:'json'}
 import m8 from './lab-relay-module/part.json' with {type:'json'}
 
-export const training=[m0,m1,m2,m3,m4,m5,m6,m7,m8]
+import dht11 from './lab-dht11/part.json' with {type:'json'}
+
+export const training=[m0,m1,m2,m3,m4,m5,m6,m7,m8,dht11]
 export const moduleFor=(type:string)=>training.find(m=>m.type===type)

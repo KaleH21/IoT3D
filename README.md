@@ -19,9 +19,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Mở [http://localhost:5180](http://localhost:5180). Nếu cổng này đang bận, Vite sẽ báo lỗi. Vite chuyển yêu cầu `/api` tới `http://127.0.0.1:5181` và giữ nguyên đường dẫn. [Backend](apps/api/README.md) chưa được triển khai. Các bài thực hành cục bộ chạy độc lập.
+Mở [http://localhost:5180](http://localhost:5180). Nếu cổng này đang bận, Vite sẽ báo lỗi. Chỉ cần ứng dụng web. Dự án tự lưu trong IndexedDB của trình duyệt. Không cần tài khoản, API, máy chủ cơ sở dữ liệu hay broker MQTT. Trước khi đổi máy, đổi cổng hoặc xóa dữ liệu trang, hãy xuất JSON và [kiểm tra bản sao](docs/platform.md).
 
 Để thử nhanh, chọn **Dự án mẫu → Đèn LED nhấp nháy → Chạy mô phỏng**. Quan sát LED và Serial. Thay hai số 500 bằng 100 rồi chạy lại. Rút dây GND bằng dấu × và thử lại. Dùng **Hoàn tác** để nối lại.
+
+Mở **Đèn LED nhấp nháy → Nhà kính IoT → Cấp nguồn** để thử hai ESP32 cục bộ. Bo A gửi nhiệt độ và độ ẩm. Bo B mặc định đọc nhiệt độ. Xem [cách đổi chủ đề](docs/evidence/M05.md). Dùng `pnpm catalog:check` để kiểm kê 146 ID theo lô.
 
 Để thử **Hai LED độc lập** với môi trường thực thi riêng, chạy `pnpm build` rồi `pnpm isolated` và mở [http://localhost:5190](http://localhost:5190). Chọn mẫu, chạy và xem GPIO25 cùng GPIO26 trong **Đồ thị**. Có sẵn mã MicroPython, C và Arduino. Chế độ này có kho dự án riêng theo địa chỉ. Chỉ chạy mã tin cậy. Xem [cách hoạt động và giới hạn](docs/web-lab.md) và [nhập Serial](docs/c-monitor.md).
 
@@ -73,7 +75,7 @@ Lệnh đầu đã bao gồm các kiểm thử Node. Lệnh thứ hai chỉ ch�
 
 - [Kiến trúc](docs/architecture.md) và [phần nền đã có](docs/baseline.md).
 - [Cấu trúc mã](docs/repository.md), [hợp đồng dữ liệu](docs/data-contracts.md) và [thiết kế 3D](docs/design.md).
-- [Mô phỏng và code](docs/runtime.md), [robotics](docs/world.md), [backend và firmware](docs/platform.md).
+- [Mô phỏng và code](docs/runtime.md), [robotics](docs/world.md), [lưu cục bộ và firmware](docs/platform.md).
 - [Kho linh kiện](docs/catalog.md), [danh sách dự kiến](planning/catalog.json), [học viện](docs/academy.md) và [bài mẫu](content/vi/lessons/blink.md).
 - [Tiêu chí nghiệm thu](docs/acceptance.md), [lịch mốc](STATUS.md), [quyết định](docs/decisions/0001-local-first.md).
 

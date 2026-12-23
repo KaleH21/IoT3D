@@ -39,11 +39,11 @@ Lưu tệp dự án, mã nguồn và phiên bản linh kiện. Sau này bổ sun
 | Bài học đầu | CodeMirror 6, MicroPython WASM, Web Worker, TypeScript, Markdown | Đổi thời gian chờ hoặc rút dây làm kết quả đổi tương ứng. Vòng lặp không chặn giao diện |
 | Kho mở rộng | Quy ước JSON có phiên bản, kiểm tra schema, mô hình hành vi dùng lại | Bổ sung linh kiện thuộc loại đã hỗ trợ mà không sửa trình biên tập |
 | IoT | Mô phỏng cảm biến, GPIO, ADC, PWM, I²C, UART, SPI theo nhu cầu, MQTT nội bộ | Thay điều kiện môi trường làm đổi số đo, bản tin và thiết bị nhận |
-| Đồng bộ tùy chọn | NestJS, PostgreSQL, lưu trữ đối tượng | Cùng dự án mở được trên hai máy, xử lý sửa đồng thời |
+| Chuyển dự án | IndexedDB, xuất và nhập tệp JSON | Bản sao mở được trong hồ sơ mới, giữ bản gốc khi hai tab xung đột |
 | Robot | Rapier 3D, khớp, mô hình động cơ và cảm biến | Thay vị trí vật cản làm xe thay đổi đường đi bằng chính mã của học viên |
 | Nâng cao | ngspice cho mạch phù hợp, dịch vụ biên dịch riêng, thử QEMU theo từng ngoại vi, PX4 SITL cho bài chuyên về bay | Đối chiếu từng tính năng với dữ liệu tham chiếu và công bố phạm vi hỗ trợ |
 
-Nên giữ bản đầu chạy trong trình duyệt. Khi cần biên dịch Arduino C++ hoặc ESP-IDF, tách biên dịch khỏi dịch vụ tài khoản. Biên dịch ra firmware và chạy firmware là hai công đoạn khác nhau. Trước khi tích hợp QEMU cần chứng minh có thể đưa tín hiệu của ngoại vi cụ thể ra mạch ảo và nhận tín hiệu trở lại. Nếu chỉ cần xuất cho phần cứng, cho tải mã nguồn kèm danh sách linh kiện, sơ đồ nối dây và phiên bản thư viện.
+Nên giữ bản đầu chạy trong trình duyệt. Khi cần biên dịch Arduino C++ hoặc ESP-IDF, cô lập tiến trình biên dịch cục bộ. Biên dịch ra firmware và chạy firmware là hai công đoạn khác nhau. Trước khi tích hợp QEMU cần chứng minh có thể đưa tín hiệu của ngoại vi cụ thể ra mạch ảo và nhận tín hiệu trở lại. Nếu chỉ cần xuất cho phần cứng, cho tải mã nguồn kèm danh sách linh kiện, sơ đồ nối dây và phiên bản thư viện.
 
 ## 5. Quy trình thêm linh kiện
 

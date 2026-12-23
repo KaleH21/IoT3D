@@ -18,6 +18,27 @@ export function blinkProject(source:string){
   return upgrade(blink as Project,source)
 }
 
+export function dht11Project(){
+  const p=lessonProject('climate','DHT11 và màn hình OLED',`from machine import LabDHT, LabI2C, sleep_ms
+sensor = LabDHT(27)
+screen = LabI2C(21, 22)
+sleep_ms(1000)
+while True:
+    t, h = sensor.read()
+    screen.display(0x3c, t, h)
+    print("DHT11", t, h)
+    sleep_ms(2500)`)
+  delete p.lesson
+  const sensor=p.parts.find(a=>a.id==='s1')!
+  sensor.type='lab-dht11'
+  sensor.positionMm=[-14,0,-14]
+  p.parts.push({id:'r1',type:'resistor',version:1,turn:0,positionMm:[0,0,0],ohms:1000})
+  p.insertions.push(['r1.1','b1.D3'],['r1.2','b1.D7'])
+  p.wires.find(w=>w.from==='s1.DATA')!.to='b1.B7'
+  p.wires.push({id:'gpio27',from:'u1.J2-11',to:'b1.A7',color:'#326cac'})
+  return validate(p)
+}
+
 export function lessonProject(lesson:LessonId,title:string,source:string,empty=false):Lab{
   const p=empty?blankProject('circuit',title):blinkProject(source)
   p.title=title

@@ -1,4 +1,35 @@
 import test from 'node:test'
+import {wireHost} from '../../packages/runtime/c/wire.ts'
+import {adaptSketch} from '../../packages/runtime/c/sketch.ts'
+
+test('Wire và C dùng cùng bus, xử lý NACK, giới hạn bộ đệm và đặt lại',()=>{
+  const sim=circuit(busProject())
+  const bus=wireHost((_,pins,value)=>sim.i2c!(pins>>8,pins&255,value>>8,value&255))
+  assert.throws(()=>bus.lab_i2c_request(0x20,1),/begin/)
+  assert.throws(()=>bus.lab_i2c_begin(21,21),/GPIO/)
+  bus.lab_i2c_begin(21,22)
+  assert.throws(()=>bus.lab_i2c_begin_tx(128),/0x77/)
+  bus.lab_i2c_begin_tx(0x21)
+  assert.equal(bus.lab_i2c_end_tx(),2)
+  assert.equal(bus.lab_i2c_request(0x21,1),0)
+  bus.lab_i2c_begin_tx(0x20)
+  bus.lab_i2c_write(254)
+  assert.equal(bus.lab_i2c_end_tx(),0)
+  assert.equal(bus.lab_i2c_request(0x20,1),1)
+  assert.equal(bus.lab_i2c_read(),254)
+  assert.equal(bus.lab_i2c_read(),-1)
+  assert.throws(()=>bus.lab_i2c_request(0x20,33),/32/)
+  bus.lab_i2c_request(0x20,1)
+  bus.lab_i2c_begin_tx(0x20)
+  for(let i=0;i<32;i++)bus.lab_i2c_write(i)
+  assert.throws(()=>bus.lab_i2c_write(0),/32/)
+  bus.lab_i2c_begin(21,22)
+  assert.equal(bus.lab_i2c_available(),0)
+  assert.throws(()=>bus.lab_i2c_end_tx(),/giao dịch/)
+  assert.equal(adaptSketch('Wire.begin(); // Wire.read()'),'lab_i2c_begin (21,22); // Wire.read()')
+  assert.equal(adaptSketch('"Wire.write(4)"'),'"Wire.write(4)"')
+  assert.equal(adaptSketch('#include <Wire.h>'), '#include "Wire.h"')
+})
 import assert from 'node:assert/strict'
 import {circuit} from '../../packages/circuit/digital.ts'
 import {prepareMeter} from '../../packages/circuit/meter.ts'

@@ -1,9 +1,9 @@
-import {useEffect,useState} from 'react'
-import {useThree} from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
+import { X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import * as T from 'three'
-import {X} from 'lucide-react'
-import type {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {headerError,type Point} from '../../../packages/scene-3d/layout'
+import type { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { headerError, type Point } from '../../../packages/scene-3d/layout'
 
 export type Reading={id:string,at:Point,hit:string,status:string,reason?:'Trùng vị trí'|'Dây che'|'Thân che'}
 export function Probe({map,controls,report,view}:{map:Map<string,Point>,controls:React.RefObject<OrbitControls|null>,report:(rows:Reading[])=>void,view:{factor:number,pinsOnly?:boolean}}){
@@ -47,12 +47,25 @@ export function Calibration({rows,close,choose,aliases}:{rows:Reading[],close:()
   const query=filter.trim().toLowerCase()
   const matches=rows.filter(r=>(!reason||r.reason===reason)&&(!issues||r.status!=='Đúng')&&
     (r.id+' '+(aliases.get(r.id)??'')).toLowerCase().includes(query))
-  return <section className="calibration" aria-label="Hiệu chỉnh điểm chọn">
+  return <section className="calibration" aria-label="Hiệu chỉnh điểm chọn" onKeyDown={e=>{
+    if(e.nativeEvent.isComposing||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey)return
+    if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return
+    const target=e.target as HTMLElement
+    if(!target.matches('[data-point],input[aria-label="Tìm ID chân"]'))return
+    const buttons=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-point]'))
+    if(!buttons.length)return
+    e.preventDefault()
+    e.stopPropagation()
+    const index=buttons.findIndex(b=>b===target)
+    const next=e.key==='ArrowDown'?index+1:index<0?buttons.length-1:index-1
+    if(next<0||next>=buttons.length)e.currentTarget.querySelector<HTMLInputElement>('input')?.focus()
+    else buttons[next].focus()
+  }}>
     <strong>Hiệu chỉnh điểm chọn <button title="Đóng hiệu chỉnh" onClick={close}><X/></button></strong>
     <p>DevKitC V4 · Mặt trước, USB phía dưới<br/>Tâm PCB · X, Y, Z (mm) · Y hướng lên</p>
     <a href="https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf" target="_blank" rel="noreferrer">Sai lệch tối đa XZ theo bản vẽ</a>
     <div>J2 {headerError('J2').toFixed(2)} mm · J3 {headerError('J3').toFixed(2)} mm</div>
-    <p>Độ cao và thân linh kiện gần đúng. Tọa độ bên dưới tính theo bàn.</p>
+    <p>Độ cao và thân linh kiện gần đúng. Tọa độ theo bàn. Dùng ↑ ↓ để duyệt chân, Enter để chọn.</p>
     <b>{correct}/{rows.length} đúng · {rows.filter(r=>r.status==='Bị che').length} bị che</b>
     <input aria-label="Tìm ID chân" placeholder="Tìm J2-9, IO25, GPIO25…" value={filter} onChange={e=>setFilter(e.target.value)}
       onKeyDown={e=>{if(e.key==='Enter'&&matches.length===1&&!e.nativeEvent.isComposing)choose(matches[0].id)}}/>

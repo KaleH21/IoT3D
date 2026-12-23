@@ -25,4 +25,4 @@ Cảnh nhỏ dùng ví dụ blink. Cảnh tải gồm 1 bo, 2 bảng, 20 LED, 20
 
 ## Mức bằng chứng
 
-Kit ban đầu chỉ chạy phân tích kết nối, kiểm tra dữ liệu và cấu trúc. Các ca integration chưa được thực thi ở giai đoạn kit. M00 bổ sung lint, typecheck, build và khởi tạo E2E. M01 trở đi lưu ảnh ở các kích thước chính. M03 ghi trace từ runtime. M04 trở đi lưu kết quả chấm đúng/sai. M07–M09 kèm kiểm thử dịch vụ và biên bản phục hồi.
+Kit ban đầu chỉ chạy phân tích kết nối, kiểm tra dữ liệu và cấu trúc. Các ca integration chưa được thực thi ở giai đoạn kit. M00 bổ sung lint, typecheck, build và khởi tạo E2E. M01 trở đi lưu ảnh ở các kích thước chính. M03 ghi trace từ runtime. M04 trở đi lưu kết quả chấm đúng/sai. M07–M09 kèm kiểm thử lưu trên máy, nhập JSON trong hồ sơ mới và biên bản phục hồi.

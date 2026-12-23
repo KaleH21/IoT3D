@@ -43,7 +43,8 @@ export function devices(p:Lab){
   function device(family:string,port:string,gpio:number,drive=false){
     const pin=esp&&spec(esp).pins.find(x=>x.gpio===gpio&&(x.role==='io'||(!drive&&x.role==='input-only')))
     if(!pin)throw Error('GPIO'+gpio+' không hỗ trợ '+port+'.')
-    const candidates=modules.filter(m=>m.type==='lab-'+family&&linked(m,port,pin.id))
+    const candidates=modules.filter(m=>(family==='DHT'?m.type==='lab-dht11'||m.type==='lab-dht22':m.type==='lab-'+family)&&linked(m,port,pin.id))
+    if(family==='DHT'&&candidates.length>1)throw Error('Nhiều cảm biến DHT trên cùng GPIO. Hãy tách dây DATA.')
     if(candidates.length!==1)throw Error('Cần đúng một '+family+' nối '+port+' với GPIO'+gpio+'. Kiểm tra dây tín hiệu.')
     const m=candidates[0]
     if(!powered(m)&&!(family==='ldr'&&powered(m,true)))throw Error(m.id+' thiếu nguồn. Nối V tới 3V3 và G tới GND.')
@@ -63,8 +64,19 @@ export function devices(p:Lab){
         return save(m,'adc',Math.round(4095*percent/100))
       }
       case 'climate': {
-        const m=device('dht22','DATA',pin,true)
-        if(ms-(samples.get(m.id)??-Infinity)<2000)throw Error('DHT22 cần cách hai lần đọc ít nhất 2000 ms.')
+        const m=device('DHT','DATA',pin,true)
+        const elapsed=ms-(samples.get(m.id)??-Infinity)
+        if(m.type==='lab-dht11'){
+          if(p.wires.some(w=>[w.from,w.to].includes(m.id+'.NC')))throw Error('DHT11 cần để trống chân 3 (NC).')
+          const pull=p.parts.some(r=>r.type==='resistor'&&r.ohms===1000&&['1','2'].some(end=>
+            connected(m.id+'.DATA',r.id+'.'+end)&&connected(m.id+'.V',r.id+(end==='1'?'.2':'.1'))))
+          if(!pull)throw Error('Mẫu DHT11 này cần điện trở 1 kΩ giữa DATA và 3V3.')
+          if(ms<1000)throw Error('DHT11 cần chờ 1000 ms sau khi cấp nguồn.')
+          if(elapsed<=2000)throw Error('DHT11 cần cách hai lần đọc trên 2000 ms.')
+          if(!Number.isInteger(e.temperature)||e.temperature<0||e.temperature>50||
+            !Number.isInteger(e.humidity)||e.humidity<20||e.humidity>90)
+            throw Error('DHT11 hỗ trợ 0–50 °C và 20–90 %RH, bước 1.')
+        }else if(elapsed<2000)throw Error('DHT22 cần cách hai lần đọc ít nhất 2000 ms.')
         samples.set(m.id,ms)
         return save(m,'climate',e.temperature*1000+e.humidity)
       }

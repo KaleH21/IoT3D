@@ -18,7 +18,7 @@ Tham khảo trải nghiệm hướng dẫn của [Learn ESP32](https://learn-esp
 
 ## 03 · Hành trình người học và giao diện
 
-- Khách có thể bắt đầu ngay với “Tạo dự án”, “Thử mạch LED” hoặc “Học từ đầu”. Dự án gần đây có ảnh xem trước, đổi tên, nhân bản, xuất, nhập và xóa có thể hoàn tác. Cho phép dùng hoàn toàn cục bộ khi API không hoạt động.
+- Khách có thể bắt đầu ngay với “Tạo dự án”, “Thử mạch LED” hoặc “Học từ đầu”. Dự án gần đây có ảnh xem trước, đổi tên, nhân bản, xuất, nhập và xóa có thể hoàn tác. Tự lưu bằng IndexedDB. Chuyển máy bằng tệp JSON, không yêu cầu tài khoản, backend, API mạng hoặc cơ sở dữ liệu máy chủ.
 - Dùng các đường dẫn `/`, `/projects`, `/lab/:projectId`, `/components/:slug`, `/learn/:lessonId`, `/world/:projectId`, `/gallery` và `/settings`. Dùng chung dữ liệu giữa các màn hình. Không tạo các mục điều hướng dẫn tới nút chết. Chỉ hiện chức năng sẵn sàng.
 - Thiết kế sáng, thanh lịch, trắng và xanh ngọc. Tập trung diện tích cho mô hình. Trên cùng là tên, trạng thái lưu, hoàn tác, kiểm tra, chạy, tạm dừng, bước tiếp, dừng và đặt lại. Bên trái là kho linh kiện, giữa là bàn 3D, bên phải là lý thuyết, chân và thuộc tính. Phía dưới có bảng đổi chiều cao cho Code, Serial, đồ thị và lỗi. Lưu bố cục theo người dùng và cho phép toàn màn hình.
 - Mỗi linh kiện có chế độ khám phá 360°, nhìn trên/dưới, tách cụm khi có dữ liệu, nhãn tương tác và bài tìm chân. Chọn một chân làm nổi bật chân tương ứng trên mô hình và bảng, kể cả khi tìm bằng bàn phím. Tìm theo tên Việt có dấu, không dấu và mã kỹ thuật.
@@ -32,8 +32,8 @@ Dùng pnpm workspace, TypeScript strict và Vite. Khóa phiên bản tương th�
 | Thư mục | Trách nhiệm |
 | --- | --- |
 | `apps/web` | React, React Router, Tailwind, shadcn/ui, Zustand, CodeMirror 6, IndexedDB qua Dexie |
-| `apps/api` | NestJS, PostgreSQL, Prisma, phân quyền, đồng bộ, chia sẻ và lưu tài nguyên |
-| `apps/compiler-service` | Hàng đợi, biên dịch Arduino C++/ESP-IDF trong môi trường cô lập |
+| `apps/web` · dữ liệu | IndexedDB, kiểm tra xung đột nhiều tab, sao lưu và phục hồi bằng JSON |
+| `apps/compiler-service` | Tùy chọn biên dịch Arduino C++/ESP-IDF trong môi trường cô lập cục bộ |
 | `packages/model`, `packages/project-manager` | Kiểu dữ liệu, xác thực, phiên bản, lệnh chỉnh sửa, undo/redo và lưu trữ |
 | `packages/scene-3d`, `packages/assembly-engine`, `packages/wiring-engine` | Three.js, React Three Fiber, Drei, camera, chọn chân, bắt dính và dây |
 | `packages/catalog`, `packages/circuit`, `packages/protocols` | Định nghĩa linh kiện, mạng điện, kiểm tra và giao thức |
@@ -98,7 +98,7 @@ Hoàn thành theo thứ tự dưới đây. Chỉ gắn nhãn MVP khi M00–M04 
 | M04 | 15 mục thực hành, 5 dự án hoạt động, học viện tiếng Việt, chấm theo kết quả, tiến độ và xem lại lỗi |
 | M05 | Thêm giao thức, thông số môi trường, hai thiết bị, MQTT, dashboard IoT, quy trình mở rộng kho |
 | M06 | Thế giới Rapier, xe hai bánh tránh vật cản và dò line, drone thử giữ độ cao, reset và phát lại |
-| M07 | Tài khoản tùy chọn, quyền riêng tư, đồng bộ, lịch sử, thư viện cộng đồng, nhân bản, BOM và sơ đồ |
+| M07 | Quản lý dự án cục bộ, nhân bản, xung đột nhiều tab, sao lưu, nhập JSON, BOM và sơ đồ |
 | M08 | Xuất nguồn, build C++ cô lập, kiểm chứng khả năng mô phỏng firmware, tùy chọn kết nối bo thật |
 | M09 | Kiểm tra tích hợp toàn bộ, hiệu năng, khả năng tiếp cận, hướng dẫn chạy, sao lưu, phục hồi, triển khai và giới hạn |
 
@@ -114,7 +114,7 @@ Hoàn thành theo thứ tự dưới đây. Chỉ gắn nhãn MVP khi M00–M04 
 
 - Mục tiêu trên đồ họa tích hợp Intel Iris Xe ở 1366×768 là ít nhất 30 FPS khi tương tác trong cảnh chuẩn. Ghi thiết bị, trình duyệt, độ phân giải, số vật thể, p95 frame time và mức nhớ. Nếu không có máy đích, ghi chưa đo trên Iris Xe. Dùng instancing, LOD, lazy load, GLB tối ưu, giới hạn DPR, vẽ khi thay đổi, hủy tài nguyên khi đóng dự án. Đo trước và sau.
 - Viết unit test cho mô hình thuần, integration cho runtime–mạch, Playwright cho thao tác 3D, ảnh hồi quy cho bố cục và kiểm tra thủ công góc camera, chân, dây, tiếng Việt. Thử nhập sai schema, mất kết nối, reset giữa phiên, dừng vòng lặp và truy cập sai quyền. Không vô hiệu hóa test để qua CI.
-- Không tin code, tài sản, nội dung cộng đồng hoặc dự án nhập vào. Xác thực trước khi mở, không tự chạy code, giới hạn kích thước, từ chối đường dẫn thoát thư mục và nội dung thực thi ngoài danh sách. Không lưu khóa thật vào source hay dự án. Phân quyền trên server cho từng tài nguyên. Chế độ local không bắt buộc đăng nhập.
+- Không tin code, tài sản, nội dung cộng đồng hoặc dự án nhập vào. Xác thực trước khi mở, không tự chạy code, giới hạn kích thước, từ chối đường dẫn thoát thư mục và nội dung thực thi ngoài danh sách. Không lưu khóa thật vào source hay dự án. Không tự gửi tài nguyên hoặc mã lên mạng.
 - Khi kết thúc mỗi mốc cập nhật `STATUS.md`, danh sách phạm vi đã hỗ trợ, quyết định, hạn chế và lệnh chạy lại. Bằng chứng gồm log test thật và đường dẫn ảnh hoặc trace khi có UI. Kết thúc phiên bằng tóm tắt tiếng Việt nêu chức năng đã chạy được, cách mở, kết quả kiểm thử, phần chưa xác minh và hành động kế tiếp chính xác. Không gọi mốc bị chặn là hoàn thành.
 
 **Bắt đầu ngay** bằng cách kiểm tra repo, chạy kiểm thử nền, tìm mốc chưa đạt và triển khai phần có thể quan sát hoặc kiểm thử đầu tiên. Đừng dừng ở việc viết lại kế hoạch này.
