@@ -1,4 +1,5 @@
 import {training,moduleFor} from '../../../packages/catalog/training'
+import {hardware,hardwareFor,fullPlate} from '../../../packages/catalog/hardware'
 import {Environment,Lesson} from './Academy'
 import {defaults,pack,type Conditions} from '../../../packages/learning-engine/devices'
 import {makeLesson} from './lessons'
@@ -8,10 +9,10 @@ import {createRoot} from 'react-dom/client'
 import {BrowserRouter, Routes, Route, Navigate, Link, useParams, useNavigate} from 'react-router-dom'
 import Dexie from 'dexie'
 import { CircuitBoard, Undo2, Redo2, Play, Square, Pause, StepForward, RotateCw, Trash2, CheckCheck, Terminal, Code2, Power, Upload, Download, Plus, Lightbulb, Cable, Save, FilePlus2, BookOpen, X, Activity, ArrowRight, Cpu, Search, ChevronDown } from 'lucide-react'
-import { blankProject,board,plate,spec,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
+import { blankProject,board,plate,isPlate,isLeaded,spec,validate,isButton,tactileButton,virtualButton,type Lab,type Part } from '../../../packages/model/lab'
 import {blinkProject,dualAdcProject} from '../../../packages/learning-engine/projects'
 import dualAdcSource from '../../../examples/dual-adc/main.py?raw'
-import {dividerProject} from '../../../packages/circuit/meter'
+import {dividerProject,shifterProject,dividerModuleProject,fuseProject,chargeProject,sensorProject,rectifierProject,measurable,stateLabels} from '../../../packages/circuit/meter'
 import { circuit } from '../../../packages/circuit/digital'
 import python from '../../../examples/blink/main.py?raw'
 import pairPython from '../../../examples/two-led/main.py?raw'
@@ -53,7 +54,7 @@ const db=new Dexie('IoTLab3D')
 db.version(1).stores({projects:'id'})
 type Saved = {id:string,design:Lab,updated?:number,thumbnail?:string}
 const table=db.table<Saved>('projects')
-const names:Record<string,string>={...Object.fromEntries(training.map(m=>[m.type,m.title])),[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở',[tactileButton]:'Omron B3F-1000',[virtualButton]:'Nút nhấn ảo'}
+const names:Record<string,string>={...Object.fromEntries([...training,...hardware].map(m=>[m.type,m.title])),[board]:'ESP32',[plate]:'Breadboard','led-red':'LED đỏ',resistor:'Điện trở',[tactileButton]:'Omron B3F-1000',[virtualButton]:'Nút nhấn ảo'}
 const colors=['#ed8731','#21242e','#d83845','#00947a','#3f7acb','#9456ca']
 const uid=()=> 'p'+crypto.randomUUID().slice(0,8)
 const template=(source:string)=>source.replaceAll('\r\n','\n')
@@ -67,6 +68,12 @@ const projectSamples = [
   {id:'blink',title:'Đèn LED nhấp nháy',kind:'circuit',description:'Mạch LED GPIO25 đã lắp và mã MicroPython.',design:demo},
   {id:'dc',title:'Mạch phân áp DC',kind:'circuit',description:'Đo điện áp giữa hai điện trở. Thử tải RC, RL và diode lý tưởng.',design:()=>dividerProject()},
   {id:'parallel',title:'Hai nhánh song song',kind:'circuit',description:'Đổi điện trở từng nhánh và so tổng dòng với dòng nguồn.',design:()=>dividerProject(true)},
+  {id:'shifter',title:'Chuyển mức 3,3 V và 5 V',kind:'circuit',description:'Nhấn từng nút để kéo một phía xuống thấp và xem phía kia đổi theo.',design:shifterProject},
+  {id:'dfr',title:'Chia áp 1/5 với DFR0051',kind:'circuit',description:'Đổi điện áp vào từ 0 đến 24 V và đo ngõ Signal.',design:dividerModuleProject},
+  {id:'fuse',title:'Công tắc và cầu chì',kind:'circuit',description:'Gạt công tắc, đưa nam châm lại gần, giảm r1 để làm đứt cầu chì.',design:fuseProject},
+  {id:'charge',title:'Nạp và xả tụ hóa',kind:'circuit',description:'Xem tụ 330 µF nạp qua 1 kΩ, giữ s1 để xả.',design:chargeProject},
+  {id:'sensors',title:'Nhiệt độ, ánh sáng và biến trở',kind:'circuit',description:'Đổi nhiệt độ, độ rọi và vị trí xoay rồi đo từng cầu chia áp.',design:sensorProject},
+  {id:'bridge',title:'Cầu diode và ổn áp Zener',kind:'circuit',description:'Đổi chỗ hai cực nguồn và xem tải giữ nguyên chiều.',design:rectifierProject},
   {id:'pair',title:'Hai LED độc lập',kind:'circuit',description:'Điều khiển hai nhánh GPIO25 và GPIO26 bằng hàm show().',design:():Lab=>{
     const q=demo()
     q.title='Hai LED độc lập'
@@ -218,7 +225,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
   const esp=p.parts.find(a=>a.type===board)
   const item=selected?.kind==='part'?p.parts.find(a=>a.id===selected.id):undefined
   const wire=selected?.kind==='wire'?p.wires.find(w=>w.id===selected.id):undefined
-  const canRotate=!!item&&([plate,board].includes(item.type)||!!p.kind&&!p.insertions.some(([lead])=>lead.startsWith(item.id+'.')))
+  const canRotate=!!item&&(isPlate(item.type)||item.type===board||!!p.kind&&!p.insertions.some(([lead])=>lead.startsWith(item.id+'.')))
   const endpoints=p.parts.flatMap(a=>spec(a).pins.map(pin=>({id:a.id+'.'+pin.id,label:pin.label})))
   const buttons=p.parts.filter(isButton)
   const label=(id:string)=>endpoints.find(e=>e.id===id)?.label||id.split('.')[1]
@@ -306,8 +313,8 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     if(type===board&&esp&&!at){select(esp.id);return}
     const part=type===board&&esp?esp:makePart(type,uid(),ohms)
     const n=p.parts.filter(a=>a.type===type).length
-    const fallback:Point=type===plate?[20+40*n,0,0]:type===board?[-45,0,0]:
-      moduleFor(type)?[-14,0,p.parts.some(a=>moduleFor(a.type)||a.type==='led-red')?15:-16]:
+    const fallback:Point=type===fullPlate?[60+60*n,0,0]:type===plate?[20+40*n,0,0]:type===board?[-45,0,0]:
+      hardwareFor(type)?[4+18*n,0,32]:moduleFor(type)?[-14,0,p.parts.some(a=>moduleFor(a.type)||a.type==='led-red')?15:-16]:
       (type===tactileButton||type===virtualButton)?[4+12*n,0,32]:[-12,0,(type==='resistor'?1:-1)*(7+7*n)]
     let next=place(p,part,at??fallback,!!at)
     if(!at)for(let i=1;i<=48&&placementIssue(next,part.id);i++){
@@ -388,9 +395,9 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
     const b=p.parts.find(x=>first.startsWith(x.id+'.'))!
     const next=structuredClone(p)
     const pair=[a,b]
-    if(!jumper&&pair.some(x=>x.type===plate)&&pair.some(x=>['led-red','resistor'].includes(x.type))){
-      const lead=a.type===plate?first:id
-      next.insertions.push([lead,a.type===plate?id:first])
+    if(!jumper&&pair.some(x=>isPlate(x.type))&&pair.some(x=>isLeaded(x.type))){
+      const lead=isPlate(a.type)?first:id
+      next.insertions.push([lead,isPlate(a.type)?id:first])
       const issue=placementIssue(next,lead.split('.')[0])
       if(issue){tell('PIN_BODY · '+lead+' · '+issue);return}
     }else next.wires.push({id:uid(),from:first,to:id,color})
@@ -516,7 +523,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
         <button className="active" style={{width:'100%',marginBottom:10}} onClick={()=>{runner.stop();deselect();open(false);workshop(true)}}>Xưởng xe và drone</button>
         <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);benchMode(true)}}>Bàn thử tín hiệu</button>
         <button style={{width:'100%',marginBottom:8}} onClick={()=>{runner.stop();deselect();open(false);showRoom(true)}}>Nhà kính IoT</button>
-        {!esp&&!measuring&&p.parts.some(a=>a.type==='resistor')&&<button className="stockTool" onClick={openMeter}><Activity/>Đo mạch DC</button>}
+        {!esp&&!measuring&&measurable(p)&&<button className="stockTool" onClick={openMeter}><Activity/>Đo mạch DC</button>}
         <label className="search"><Search/><input aria-label="Tìm linh kiện" value={search} onChange={e=>query(e.target.value)} placeholder="Tìm linh kiện…"/></label>
         <div className="catalogFilters">
           <select aria-label="Nhóm linh kiện" value={group} onChange={e=>setGroup(e.target.value)}>
@@ -590,7 +597,7 @@ function LabPage({initial,loadError,id}:{initial:Lab,loadError:string,id:string}
           {buttons.map((button,index)=>{
             const pressed=!!(runner.buttons&(1<<index))
             return <button key={button.id} disabled={!busy} aria-pressed={pressed} onClick={()=>runner.setButtons(runner.buttons^(1<<index))}>
-              {pressed?'Nhả nút':'Nhấn nút'} {button.id}
+              {hardwareFor(button.type)?(pressed?'Bỏ: ':'')+stateLabels[button.type]:pressed?'Nhả nút':'Nhấn nút'} {button.id}
             </button>
           })}
         </div>}

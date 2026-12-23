@@ -1,0 +1,17 @@
+{
+  "type": "littelfuse-mdsm-10",
+  "version": 1,
+  "family": "reed-switch",
+  "title": "Công tắc từ MDSM-10",
+  "pins": [
+    {
+      "id": "1",
+      "label": "Chân 1"
+    },
+    {
+      "id": "2",
+      "label": "Chân 2"
+    }
+  ],
+  "internalGroups": []
+}

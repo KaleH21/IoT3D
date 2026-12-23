@@ -1,9 +1,10 @@
 import {moduleFor} from '../catalog/training.ts'
-import {board,plate,spec,tactileButton,type Lab,type Part} from '../model/lab.ts'
+import {hardwareFor} from '../catalog/hardware.ts'
+import {board,plate,isPlate,isLeaded,spec,tactileButton,type Lab,type Part} from '../model/lab.ts'
 import {anchors,world,local,type Point} from '../scene-3d/layout.ts'
 
 export function center(p:Lab,part:Part):Point {
-  if(moduleFor(part.type)||part.type===plate||part.type===board||part.type===tactileButton)return part.positionMm
+  if(moduleFor(part.type)||hardwareFor(part.type)&&!isLeaded(part.type)||part.type===plate||part.type===board||part.type===tactileButton)return part.positionMm
   const points=anchors(p)
   const [a,b]=spec(part).pins.map(pin=>points.get(part.id+'.'+pin.id)!)
   return [(a[0]+b[0])/2,0,(a[2]+b[2])/2]
@@ -11,17 +12,17 @@ export function center(p:Lab,part:Part):Point {
 
 // Try two contacts on the same strip, along the numbered rows. Never cross the trench.
 function snap(p:Lab,part:Part,position:Point) {
-  const gap=part.type==='resistor'?4:1
+  const gap=hardwareFor(part.type)?.leads?.gap??(part.type==='resistor'?4:1)
   const occupied=new Set([...p.insertions.flat(),...p.wires.flatMap(w=>[w.from,w.to])])
   const ends=spec(part).pins.map(pin=>part.id+'.'+pin.id)
   if(ends.some(end=>occupied.has(end)))return
   let best=1.82
   let pair:string[]|undefined
-  for(const base of p.parts.filter(a=>a.type===plate)){
+  for(const base of p.parts.filter(a=>isPlate(a.type))){
     for(const pin of spec(base).pins){
       const last=Number(pin.id.slice(1))+gap
-      if(last>17)continue
-      const a=local(plate,pin.id)
+      if(!(last<=(base.type===plate?17:63)))continue
+      const a=local(base.type,pin.id)
       const [x,,z]=world(base,[a[0],0,a[2]+1.27*gap])
       const distance=Math.hypot(x-position[0],z-position[2])
       const ids=[base.id+'.'+pin.id,base.id+'.'+pin.id[0]+last]
@@ -44,9 +45,9 @@ export function place(p:Lab,item:Part,at:Point,trySnap=true):Lab {
   parts.splice(index<0?parts.length:index,0,part)
   const next={...p,parts}
   if(item.type===board)next.program={...p.program,boardId:item.id}
-  if(item.type!==board&&item.type!==plate){
+  if(item.type!==board&&!isPlate(item.type)){
     next.insertions=p.insertions.filter(([end])=>!end.startsWith(part.id+'.'))
-    if(trySnap&&(part.type==='led-red'||part.type==='resistor'))snap(next,part,at)
+    if(trySnap&&isLeaded(part.type))snap(next,part,at)
   }
   return next
 }
@@ -63,6 +64,11 @@ function volumes(part:Part,points:Map<string,Point>){
     const [w,h]=type===plate?[18,24]:[13.97,29.02]
     return [volume(x,z,0,type===plate?5:6,turn%2?h:w,turn%2?w:h)]
   }
+  const real=hardwareFor(type)
+  if(real&&!real.leads){
+    const [w,d,h]=real.body
+    return [volume(part.positionMm[0],part.positionMm[2],0,h,(turn%2?d:w)/2,(turn%2?w:d)/2)]
+  }
   if(moduleFor(type))return [volume(part.positionMm[0],part.positionMm[2],0,7,turn%2?8:10,turn%2?10:8)]
   if(type===tactileButton){
     const [x,,z]=part.positionMm
@@ -74,6 +80,14 @@ function volumes(part:Part,points:Map<string,Point>){
   const c=length?dx/length:1,s=length?dz/length:0
   const led=type==='led-red'
   if(!led&&type!=='resistor')return [volume(x,z,0,4.6,5.8,3.5,c,s)]
+  if(real?.leads){
+    const {rise,root,attach}=real.leads,[w,d,h]=real.body
+    const low=Math.max(a[1],b[1])+rise
+    return [volume(x,z,low,low+h,w/2,d/2,c,s),...[a,b].map(([px,py,pz],i)=>{
+      const k=i?root:-root
+      return volume((px+x+c*k)/2,(pz+z+s*k)/2,py,low+attach,Math.abs(length/2-root)/2+.24,.24,c,s)
+    })]
+  }
   const y=Math.max(a[1],b[1])+4
   const body=led?volume(x,z,y,y+6.2,2.8,2.8):volume(x,z,y-1.4,y+1.4,4.1,1.4,c,s)
   const offset=led?1:3.6
@@ -134,7 +148,7 @@ export function placementIssue(p:Lab,id:string) {
     for(const b of boxes){
       if(a===b||attachments.some(pair=>pair.includes(a.part.id)&&pair.includes(b.part.id)))continue
       if(!a.shapes.some(u=>b.shapes.some(v=>overlaps(u,v))))continue
-      if(b.part.type===plate&&['led-red','resistor'].includes(a.part.type))
+      if(isPlate(b.part.type)&&isLeaded(a.part.type))
         return 'Cần hai lỗ trống cùng cột. Thả vào giữa hai lỗ hoặc đặt ngoài bảng để nối thủ công.'
       return 'Va chạm giữa '+a.part.id+' và '+b.part.id+'. Hãy chọn vị trí khác.'
     }
@@ -146,7 +160,7 @@ export function removePart(p:Lab,item:Part) {
   const next=structuredClone(p)
   if(p.meter&&[p.meter.positive,p.meter.ground,p.meter.probe].some(has))delete next.meter
   for(const a of next.parts){
-    if(item.type===plate && p.insertions.some(([lead,hole])=>has(hole)&&lead.startsWith(a.id+'.')))
+    if(isPlate(item.type) && p.insertions.some(([lead,hole])=>has(hole)&&lead.startsWith(a.id+'.')))
       a.positionMm=center(p,a)
   }
   next.parts=next.parts.filter(a=>a.id!==item.id)

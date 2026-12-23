@@ -1,5 +1,6 @@
 import {moduleFor} from '../catalog/training.ts'
-import {board,plate,spec,tactileButton,virtualButton,type Part,type Lab} from '../model/lab.ts'
+import {hardwareFor} from '../catalog/hardware.ts'
+import {board,isPlate,spec,tactileButton,virtualButton,type Part,type Lab} from '../model/lab.ts'
 import esp from '../catalog/esp32-devkitc-v4-wroom32e/part.json' with {type:'json'}
 import type {Point} from './layout.ts'
 
@@ -21,10 +22,12 @@ export function pinInfo(part:Part,id:string):Detail {
   const pin=spec(part).pins.find(x=>x.id===id)!
   const mod=moduleFor(part.type)
   if(mod)return {title:mod.title+' · '+id,text:pin.label+'. '+mod.concept}
-  if(part.type===plate){
+  if(isPlate(part.type)){
     const holes=spec(part).internalGroups.find(group=>group.includes(id))!
-    return {title:'Lỗ '+id,text:'Các lỗ thông nhau: '+holes.join(', ')+'.'}
+    return {title:'Lỗ '+id,text:'Các lỗ thông nhau: '+(holes.length>5?holes[0]+' đến '+holes.at(-1):holes.join(', '))+'.'}
   }
+  const real=hardwareFor(part.type)
+  if(real)return {title:part.id+'.'+id,text:pin.label+'. '+real.product+'.'}
   if(part.type===tactileButton)return {title:part.id+'.'+id,text:'Thông với chân '+({1:2,2:1,3:4,4:3}[Number(id) as 1|2|3|4])+'. Khi nhấn, cả bốn chân thông nhau.'}
   if(part.type===virtualButton)return {title:part.id+'.'+id,text:id==='OUT'?'Mức số do nút nhấn ảo điều khiển.':'Mốc logic. Nối về GND ESP32.'}
   if(part.type!==board)return {title:part.id+'.'+id,text:part.type==='resistor'?'Chân điện trở không phân cực.':

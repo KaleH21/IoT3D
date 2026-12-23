@@ -1,0 +1,34 @@
+{
+  "type": "joy-it-ky-018",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Joy-IT KY-018",
+  "variant": "LDR với điện trở 10 kΩ",
+  "datasheet": "https://sensorkit.joy-it.net/en/sensors/ky-018",
+  "body": [15, 27.6, 6],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://sensorkit.joy-it.net/files/files/sensors/KY-018/KY-018.png",
+    "https://sensorkit.joy-it.net/files/files/sensors/KY-018/KY-018.svg"
+  ],
+  "seriesOhms": 10000,
+  "ldr": {
+    "part": "GL5528",
+    "ohms10": 15000,
+    "gamma": 0.6,
+    "darkOhms": 1000000,
+    "source": "https://passionelectronique.fr/wp-content/uploads/datasheet-photoresistance-LDR-GL5528-CdS.pdf#page=2"
+  },
+  "ratings": {
+    "volts": 5
+  },
+  "ratingSource": "https://sensorkit.joy-it.net/en/sensors/ky-018",
+  "limits": [
+    "Joy-IT không ghi mã LDR, lab giả định GL5528 với 15 kΩ tại 10 lux",
+    "đường cong chỉ có căn cứ từ 10 đến 100 lux",
+    "tọa độ đo từ hình vẽ của hãng theo bước chân 2,54 mm",
+    "thời gian đáp ứng 20–30 ms chưa mô phỏng"
+  ]
+}

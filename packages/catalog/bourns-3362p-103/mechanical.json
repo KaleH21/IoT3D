@@ -1,0 +1,29 @@
+{
+  "type": "bourns-3362p-103",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Bourns 3362P-1-103LF",
+  "variant": "10 kΩ ±10%, một vòng, chỉnh từ trên",
+  "datasheet": "https://www.bourns.com/docs/Product-Datasheets/3362.pdf",
+  "page": 1,
+  "body": [6.6, 6.99, 10.34],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.bourns.com/docs/Product-Datasheets/3362.pdf#page=1",
+    "https://www.bourns.com/docs/Product-Datasheets/3362.pdf#page=2"
+  ],
+  "ohms": 10000,
+  "endOhms": 100,
+  "ratings": {
+    "watts": 0.5
+  },
+  "ratingSource": "https://www.bourns.com/docs/Product-Datasheets/3362.pdf#page=1",
+  "limits": [
+    "thân đứng trên đầu chân, chưa cắm vào breadboard",
+    "điện trở đầu mút lấy giới hạn 1%",
+    "nhiễu tiếp xúc con chạy chưa mô phỏng",
+    "khe chỉnh 3D không xoay theo vị trí"
+  ]
+}

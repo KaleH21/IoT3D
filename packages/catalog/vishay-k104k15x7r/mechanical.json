@@ -1,0 +1,33 @@
+{
+  "type": "vishay-k104k15x7r",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Vishay K104K15X7RF5TL2",
+  "variant": "100 nF ±10%, X7R, 50 V, chân thẳng 2,5 mm",
+  "datasheet": "https://www.vishay.com/docs/45171/kseries.pdf",
+  "page": 2,
+  "body": [4, 2.6, 4],
+  "leads": {
+    "gap": 1,
+    "rise": 1.6,
+    "root": 1.25,
+    "attach": 0
+  },
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.vishay.com/docs/45171/kseries.pdf#page=1",
+    "https://www.vishay.com/docs/45171/kseries.pdf#page=2"
+  ],
+  "farads": 1e-7,
+  "ratings": {
+    "volts": 50
+  },
+  "ratingSource": "https://www.vishay.com/docs/45171/kseries.pdf#page=1",
+  "limits": [
+    "kích thước lấy giá trị tối đa cỡ 15",
+    "điện dung giảm theo điện áp và nhiệt độ của X7R chưa mô phỏng",
+    "chữ in trên thân chưa dựng"
+  ]
+}

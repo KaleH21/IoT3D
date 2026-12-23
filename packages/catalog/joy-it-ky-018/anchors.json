@@ -1,0 +1,10 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://sensorkit.joy-it.net/files/files/sensors/KY-018/KY-018.svg",
+  "pins": {
+    "S": [-2.3, 3, 12.6],
+    "V": [0.25, 3, 12.6],
+    "GND": [2.79, 3, 12.6]
+  }
+}

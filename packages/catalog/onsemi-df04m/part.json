@@ -1,0 +1,25 @@
+{
+  "type": "onsemi-df04m",
+  "version": 1,
+  "family": "bridge-rectifier",
+  "title": "Cầu diode DF04M",
+  "pins": [
+    {
+      "id": "AC1",
+      "label": "~ · ngõ xoay chiều 1"
+    },
+    {
+      "id": "AC2",
+      "label": "~ · ngõ xoay chiều 2"
+    },
+    {
+      "id": "P",
+      "label": "+ · cực dương ra"
+    },
+    {
+      "id": "N",
+      "label": "− · cực âm ra"
+    }
+  ],
+  "internalGroups": []
+}

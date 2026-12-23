@@ -1,0 +1,12 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://github.com/adafruit/Adafruit-SMT-Breakout-PCBs/blob/master/microB.brd",
+  "pins": {
+    "GND": [-5.08, 1.05, 3.81],
+    "ID": [-2.54, 1.05, 3.81],
+    "DP": [0, 1.05, 3.81],
+    "DM": [2.54, 1.05, 3.81],
+    "5V": [5.08, 1.05, 3.81]
+  }
+}

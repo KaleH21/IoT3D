@@ -1,0 +1,38 @@
+{
+  "type": "onsemi-df04m",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "onsemi DF04M",
+  "variant": "Cầu một pha 400 V, 1,5 A, DIP-4",
+  "datasheet": "https://www.eg.bucknell.edu/~dkelley/eceg350/lab/Datasheet_DF06M.pdf",
+  "page": 5,
+  "body": [8.28, 7.9, 7],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.eg.bucknell.edu/~dkelley/eceg350/lab/Datasheet_DF06M.pdf#page=2",
+    "https://www.eg.bucknell.edu/~dkelley/eceg350/lab/Datasheet_DF06M.pdf#page=5"
+  ],
+  "points": [
+    [
+      0.1,
+      0.8
+    ],
+    [
+      1,
+      0.93
+    ]
+  ],
+  "leakOhms": 80000000,
+  "ratings": {
+    "amps": 1.5
+  },
+  "ratingSource": "https://www.eg.bucknell.edu/~dkelley/eceg350/lab/Datasheet_DF06M.pdf#page=2",
+  "limits": [
+    "đường thuận của mỗi diode nối hai điểm đọc từ đồ thị điển hình 25 °C, sai số đọc khoảng 0,02 V",
+    "miền dùng từ 0,1 đến 1 A mỗi diode",
+    "thân đứng trên đầu chân, chưa cắm qua rãnh breadboard",
+    "nguồn xoay chiều chưa có, thử bằng cách đổi cực"
+  ]
+}

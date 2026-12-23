@@ -1,0 +1,34 @@
+{
+  "type": "dfrobot-dfr0051",
+  "version": 1,
+  "family": "voltage-divider-module",
+  "title": "Chia áp DFR0051",
+  "pins": [
+    {
+      "id": "IN",
+      "label": "Input · ngõ vào dưới 25 V"
+    },
+    {
+      "id": "GND_IN",
+      "label": "GND của cọc vít"
+    },
+    {
+      "id": "S",
+      "label": "Signal · bằng 1/5 ngõ vào"
+    },
+    {
+      "id": "NC",
+      "label": "Chân giữa không nối theo sơ đồ V2.0"
+    },
+    {
+      "id": "GND",
+      "label": "GND của đầu PH2.0"
+    }
+  ],
+  "internalGroups": [
+    [
+      "GND_IN",
+      "GND"
+    ]
+  ]
+}

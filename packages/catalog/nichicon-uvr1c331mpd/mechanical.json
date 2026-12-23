@@ -1,0 +1,33 @@
+{
+  "type": "nichicon-uvr1c331mpd",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Nichicon UVR1C331MPD",
+  "variant": "330 µF ±20%, 16 V, 8 × 11,5 mm",
+  "datasheet": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uvr.pdf",
+  "page": 2,
+  "body": [8, 8, 11.5],
+  "leads": {
+    "gap": 2,
+    "rise": 1.5,
+    "root": 1.75,
+    "attach": 0
+  },
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uvr.pdf#page=1",
+    "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uvr.pdf#page=2"
+  ],
+  "farads": 0.00033,
+  "ratings": {
+    "volts": 16
+  },
+  "ratingSource": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uvr.pdf#page=2",
+  "limits": [
+    "dòng rò, ESR và dòng gợn chưa mô phỏng",
+    "chân 3,5 mm được uốn ra 5,08 mm để cắm",
+    "van an toàn trên nắp chưa dựng"
+  ]
+}

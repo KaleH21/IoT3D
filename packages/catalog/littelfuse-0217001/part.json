@@ -1,0 +1,17 @@
+{
+  "type": "littelfuse-0217001",
+  "version": 1,
+  "family": "fuse",
+  "title": "Cầu chì 1 A 5×20",
+  "pins": [
+    {
+      "id": "1",
+      "label": "Nắp 1"
+    },
+    {
+      "id": "2",
+      "label": "Nắp 2"
+    }
+  ],
+  "internalGroups": []
+}

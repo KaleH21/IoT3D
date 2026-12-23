@@ -1,0 +1,30 @@
+{
+  "type": "littelfuse-0217001",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Littelfuse 0217001.HXP",
+  "variant": "217 Series, 1 A, 250 V, tác động nhanh",
+  "datasheet": "https://www.farnell.com/datasheets/3097901.pdf",
+  "page": 4,
+  "body": [20, 5.2, 5.2],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.farnell.com/datasheets/3097901.pdf#page=1",
+    "https://www.littelfuse.com/products/fuses/cartridge-fuses/5x20mm-fuses/217/217001.aspx"
+  ],
+  "coldOhms": 0.0964,
+  "ratings": {
+    "volts": 250,
+    "amps": 1
+  },
+  "holds": 1.5,
+  "opens": 2.1,
+  "ratingSource": "https://www.farnell.com/datasheets/3097901.pdf#page=1",
+  "limits": [
+    "đế giữ chưa dựng, dây kẹp trực tiếp vào nắp",
+    "điện trở nóng, I²t và nhiệt độ môi trường chưa mô phỏng",
+    "đường kính ống thủy tinh và dây chảy lấy gần đúng"
+  ]
+}

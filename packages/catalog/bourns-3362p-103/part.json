@@ -1,0 +1,21 @@
+{
+  "type": "bourns-3362p-103",
+  "version": 1,
+  "family": "trimmer",
+  "title": "Chiết áp 3362P 10 kΩ",
+  "pins": [
+    {
+      "id": "1",
+      "label": "Chân 1 · đầu ngược chiều kim"
+    },
+    {
+      "id": "2",
+      "label": "Chân 2 · con chạy"
+    },
+    {
+      "id": "3",
+      "label": "Chân 3 · đầu thuận chiều kim"
+    }
+  ],
+  "internalGroups": []
+}

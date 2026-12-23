@@ -1,7 +1,8 @@
 import {levelFor} from '../packages/scene-3d/quality.ts'
 import {training} from '../packages/catalog/training.ts'
+import {hardware} from '../packages/catalog/hardware.ts'
 import {draft,checkBatch} from '../tools/quality/catalog-batch.mjs'
-import {validateCatalog,validatePart,validateMechanical,localAsset} from '../tools/asset-validator/index.mjs'
+import {validateCatalog,validateVariant,validatePart,validateMechanical,localAsset} from '../tools/asset-validator/index.mjs'
 import {libraryStock,matchesPart} from '../apps/web/src/catalog.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -168,8 +169,26 @@ test('GLB B3F · cả bốn chân khớp điểm nối ở mặt tựa và đầ
   for(const lod of [0,1,2])assert.equal((await measureButton(lod)).measured.length,8)
 })
 
+test('Tên linh kiện mới không chứa hoặc nằm trong tên khác của kho',()=>{
+  for(const {type,title} of hardware)for(const other of libraryStock){
+    if(other.id===type)continue
+    assert.ok(!title.includes(other.title)&&!other.title.includes(title),title+' / '+other.title)
+  }
+})
+
+test('Hồ sơ biến thể C03 đủ nguồn, giới hạn và chân nằm trong thân',()=>{
+  const id='sparkfun-bob-12009'
+  const [part,anchors,mechanical]=['part','anchors','mechanical'].map(name=>read('packages/catalog/'+id+'/'+name+'.json'))
+  // Independent of the anchor file: rows 10.16 mm apart, 2.54 mm pitch, as in the .brd.
+  assert.ok(Math.abs(anchors.pins.LV1[2]-anchors.pins.HV1[2]-10.16)<1e-9)
+  assert.ok(Math.abs(anchors.pins.LV2[0]-anchors.pins.LV1[0]-2.54)<1e-9)
+  assert.throws(()=>validateVariant(part,{...anchors,pins:{...anchors.pins,LV:[9,1,0]}},mechanical),/pins.LV/)
+  assert.throws(()=>validateVariant(part,anchors,{...mechanical,photos:mechanical.photos.slice(1)}),/photos/)
+  assert.throws(()=>validateVariant(part,anchors,{...mechanical,limits:[]}),/profile/)
+})
+
 test('GLB ba mức cho từng mô-đun, vật liệu và chi tiết động không bị mất',()=>{
-  const extra=['esp32-devkitc-v4-wroom32e','breadboard-mini','omron-b3f-1000','led-red','resistor','fan']
+  const extra=['esp32-devkitc-v4-wroom32e','breadboard-mini','omron-b3f-1000','led-red','resistor','fan',...hardware.map(m=>m.type)]
   for(const family of [...training.map(m=>m.family),...extra]){
     let previous=Infinity
     for(const lod of [0,1,2]){
@@ -206,6 +225,16 @@ test('GLB ba mức cho từng mô-đun, vật liệu và chi tiết động khô
         assert.ok(Math.abs(leads.max[0]-leads.min[0]-7.7)<.001)
         assert.ok(Math.abs(cap.max[1]-4.3)<.001)
         assert.ok(Math.abs(cap.max[0]-cap.min[0]-3.5)<.001)
+      }
+      const real=hardware.find(m=>m.type===family)
+      if(real){
+        const all=doc.nodes.map((n:{mesh:number})=>doc.accessors[doc.meshes[n.mesh].primitives[0].attributes.POSITION])
+        for(const [axis,size] of [[0,real.body[0]],[2,real.body[1]]] as const){
+          const span=Math.max(...all.map((a:{max:number[]})=>a.max[axis]))-Math.min(...all.map((a:{min:number[]})=>a.min[axis]))
+          assert.ok(Math.abs(span-size)<.45,family+' axis '+axis+' '+span+' vs '+size)
+        }
+        const top=Math.max(...all.map((a:{max:number[]})=>a.max[1])),floor=Math.min(...all.map((a:{min:number[]})=>a.min[1]))
+        assert.ok(Math.abs(top-real.body[2])<.12&&Math.abs(floor)<.08,family+' height '+floor+' '+top)
       }
       if(family.startsWith('esp32'))assert.ok(names.includes('headers')&&names.includes('ink'))
       if(family==='breadboard-mini')assert.ok(names.includes('ink'))

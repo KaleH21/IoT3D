@@ -58,6 +58,21 @@ export function validateMechanical(part,anchors,profile){
   }
 }
 
+// Named variants: a source, limits, two references, and terminals inside the body.
+export function validateVariant(part,anchors,profile){
+  const file=part.type+'/mechanical.json'
+  assert.equal(profile.type,part.type,file+' type')
+  assert.equal(profile.version,part.version,file+' version')
+  assert.equal(profile.unit,'mm',file+' unit')
+  assert.ok(profile.product&&profile.license&&profile.limits?.length,file+' profile')
+  assert.equal(new URL(profile.datasheet).protocol,'https:',file+' datasheet')
+  assert.ok(new Set(profile.photos).size>=2&&profile.photos.every(url=>new URL(url).protocol==='https:'),file+' photos')
+  assert.ok(profile.body?.length===3&&profile.body.every(v=>Number.isFinite(v)&&v>0),file+' body')
+  const [w,d,h]=profile.body
+  for(const [id,[x,y,z]] of Object.entries(anchors?.pins??{}))
+    assert.ok(Math.abs(x)<=w/2&&Math.abs(z)<=d/2&&y>=0&&y<=h,part.type+'/anchors.json pins.'+id)
+}
+
 export function validateCatalog(root=fileURLToPath(new URL('../../packages/catalog/',import.meta.url))){
   const checked=[]
   for(const dir of readdirSync(root,{withFileTypes:true})){
@@ -68,6 +83,7 @@ export function validateCatalog(root=fileURLToPath(new URL('../../packages/catal
     const anchors=existsSync(join(folder,'anchors.json'))?read('anchors.json'):undefined
     validatePart(dir.name,part,anchors)
     if(dir.name==='omron-b3f-1000')validateMechanical(part,anchors,read('mechanical.json'))
+    else if(existsSync(join(folder,'mechanical.json')))validateVariant(part,anchors,read('mechanical.json'))
     checked.push({type:dir.name,version:part.version,pins:part.pins.length,anchors:!!anchors})
   }
   assert.ok(checked.length,'Kho trống')

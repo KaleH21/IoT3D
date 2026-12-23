@@ -1,0 +1,28 @@
+{
+  "type": "littelfuse-mdsm-10",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Littelfuse MDSM-10",
+  "variant": "SPST-NO dán bề mặt, thân thủy tinh 10,16 mm",
+  "datasheet": "https://www.farnell.com/datasheets/2605209.pdf",
+  "page": 1,
+  "body": [15.62, 1.8, 2],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.farnell.com/datasheets/2605209.pdf#page=1",
+    "https://www.farnell.com/datasheets/3763164.pdf#page=1"
+  ],
+  "contactOhms": 0.12,
+  "ratings": {
+    "volts": 200,
+    "amps": 0.5,
+    "watts": 10
+  },
+  "ratingSource": "https://www.farnell.com/datasheets/2605209.pdf#page=1",
+  "limits": [
+    "từ trường, khoảng cách nam châm và ngưỡng 10–25 AT chưa mô phỏng",
+    "thời gian đóng nhả và dội chưa mô phỏng"
+  ]
+}

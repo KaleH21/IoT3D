@@ -1,8 +1,27 @@
 import {referencePhoto} from './photos'
 import {moduleFor} from '../../../packages/catalog/training'
+import {hardware,hardwareFor} from '../../../packages/catalog/hardware'
 import {board,plate,tactileButton,virtualButton} from '../../../packages/model/lab'
 import {bands} from '../../../packages/model/resistance'
 import {useId} from 'react'
+const tint:Record<string,string>={'usb-supply':'#164a9c','level-shifter':'#c4161d','voltage-divider-module':'#1d2025',
+  'breadboard-full':'#f4f0e6','switch-spdt':'#2a2c30','reed-switch':'#9fd3c4',fuse:'#dfeceb','capacitor-ceramic':'#2b2d33','capacitor-electrolytic':'#1d1e23',
+  inductor:'#26282e','thermistor-ntc':'#2c2f35','photoresistor-module':'#15171b',trimmer:'#1f63b5','diode-1n4148':'#d0622b',
+  'diode-1n4007':'#1b1c20',zener:'#33353b','bridge-rectifier':'#1d1e22'}
+// Plan view from the catalogued body and terminal coordinates.
+function Outline({part}:{part:typeof hardware[number]}){
+  const [w,d]=part.body,turned=d>w
+  const long=Math.max(turned?d:w,part.leads?part.leads.gap*2.54+2:0)
+  const scale=Math.min(66/long,44/(turned?w:d))
+  return <g transform={'translate(40 30) scale('+scale+')'+(turned?' rotate(90)':'')}>
+    {part.leads&&<path d={'M'+-part.leads.gap*1.27+' 0H'+part.leads.gap*1.27} stroke="#9aa3ab" strokeWidth={2/scale}/>}
+    <rect x={-w/2} y={-d/2} width={w} height={d} rx={Math.min(w,d)*.08} fill={tint[part.family]} stroke="#59646e" strokeWidth={1/scale}/>
+    {part.family==='breadboard-full'&&<path d={'M0 '+-d/2+'V'+d/2} stroke="#bdb7a9" strokeWidth={3}/>}
+    {(part.family==='zener'||part.family.startsWith('diode-'))&&<rect x={w/2-1.15} y={-d/2} width={.55} height={d} fill="#e3e6e9"/>}
+    {part.family==='fuse'&&[-1,1].map(s=><rect key={s} x={s*7.45-2.55} y={-2.6} width={5.1} height={5.2} fill="#b8c0c6"/>)}
+    {Object.entries(part.at).map(([id,[x,,z]])=><circle key={id} cx={x} cy={z} r={Math.min(1,2.2/scale)} fill="#e8ae48" stroke="#4a3a17" strokeWidth={.5/scale}/>)}
+  </g>
+}
 export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
   const id=useId()
   const photo=referencePhoto(type,ohms)
@@ -20,7 +39,7 @@ export function PartIcon({type,ohms=330}:{type:string,ohms?:number}) {
         <stop stopColor="#ffafa5"/><stop offset=".27" stopColor="#ff3029"/><stop offset=".85" stopColor="#b4020e"/><stop offset="1" stopColor="#ed1b28"/>
       </radialGradient>
     </defs>
-    {moduleFor(type)?<g>
+    {hardwareFor(type)?<Outline part={hardwareFor(type)!}/>:moduleFor(type)?<g>
       <rect x="12" y="10" width="56" height="37" rx="5" fill="#146861"/>
       <rect x="17" y="15" width="46" height="23" rx="3" fill="#123449"/>
       <text x="40" y="30" textAnchor="middle" fontSize="9" fontWeight="700" fill="#bdfbee">{type.slice(4,12).toUpperCase()}</text>

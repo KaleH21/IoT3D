@@ -62,5 +62,234 @@
       ]
     ],
     "version": 1
+  },
+  "adafruit-1833": {
+    "title": "Adafruit 1833 · USB Micro-B",
+    "concept": "Bo tách chân cổng USB Micro-B. Trong lab, cáp cắm sẵn cấp 5 V lý tưởng.",
+    "pins": "Nhìn từ mặt linh kiện, đầu USB phía xa, hàng chân từ trái là GND, ID, D+, D−, 5V. Nối GND về mốc 0 V chung.",
+    "tryIt": "Mở mẫu Chuyển mức 3,3 V và 5 V rồi chọn Rút cáp USB. Miền HV mất nguồn và phép đo báo SUPPLY. Dòng trên 0,5 A có cảnh báo.",
+    "sources": [
+      [
+        "Adafruit · tệp PCB",
+        "https://github.com/adafruit/Adafruit-SMT-Breakout-PCBs/blob/master/microB.brd"
+      ]
+    ],
+    "version": 1
+  },
+  "sparkfun-bob-12009": {
+    "title": "SparkFun BOB-12009 · Chuyển mức",
+    "concept": "Mỗi kênh có một MOSFET BSS138 và hai điện trở kéo lên 10 kΩ. Kéo một phía xuống thấp thì phía kia cũng xuống thấp.",
+    "pins": "LV nhận nguồn thấp, HV nhận nguồn cao, hai GND thông nhau. Bốn kênh LV1–HV1 đến LV4–HV4 dùng riêng. LV không được cao hơn HV.",
+    "tryIt": "Mở mẫu Chuyển mức 3,3 V và 5 V. Khi thả cả hai nút, LV1 ở 3,3 V và HV1 ở 5 V. Giữ s1 rồi đo lại HV1. Chưa mô phỏng tốc độ kênh.",
+    "sources": [
+      [
+        "SparkFun · tệp PCB",
+        "https://github.com/sparkfun/Logic_Level_Bidirectional/blob/master/Hardware/Logic_Level_Bidirectional.brd"
+      ],
+      [
+        "onsemi · BSS138",
+        "https://www.onsemi.com/pdf/datasheet/bss138-d.pdf#page=2"
+      ]
+    ],
+    "version": 1
+  },
+  "dfrobot-dfr0051": {
+    "title": "DFRobot DFR0051 · Chia áp 1/5",
+    "concept": "Hai điện trở 30 kΩ và 7,5 kΩ đưa điện áp vào xuống còn một phần năm.",
+    "pins": "Cọc vít nhận Input dưới 25 V và GND. Đầu PH2.0 có Signal, chân giữa để trống và GND.",
+    "tryIt": "Mở mẫu Chia áp 1/5 với DFR0051. Đặt 12 V, Signal là 2,4 V. ESP32 nhận tối đa 3,3 V nên ngõ vào không vượt 16,5 V khi nối tới GPIO.",
+    "sources": [
+      [
+        "DFRobot · sơ đồ V2.0",
+        "https://dfimg.dfrobot.com/wiki/17193/DFR0051_analog-voltage-divider-module_schematics_v1.0.pdf"
+      ],
+      [
+        "DFRobot · thông số",
+        "https://wiki.dfrobot.com/dfr0051/"
+      ]
+    ],
+    "version": 1
+  },
+  "busboard-bb830": {
+    "title": "BusBoard BB830 · 830 lỗ",
+    "concept": "Bảng cắm 63 hàng, hai bên có hai cặp thanh nguồn 50 lỗ.",
+    "pins": "A–E cùng số thông nhau, F–J là nhóm riêng. LP, LN là thanh cộng và trừ bên trái, RP, RN bên phải. Trên mã này mỗi thanh thông suốt cả chiều dài. Loại bảng khác có thể ngắt ở giữa.",
+    "tryIt": "Mở mẫu Công tắc và cầu chì. Cực nguồn kẹp ở RP1 nhưng tải lấy điện từ RP25. Dời cực dương sang LP1 để thấy mạch hở.",
+    "sources": [
+      [
+        "BusBoard · BB830 Rev 7",
+        "https://www.busboard.com/documents/datasheets/BPS-DAT-(BB830)-Datasheet.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "e-switch-eg1218": {
+    "title": "E-Switch EG1218 · Công tắc SPDT",
+    "concept": "Chân chung số 2 luôn nối với một trong hai chân bên cạnh.",
+    "pins": "Mặc định 2 nối 1. Gạt sang thì 2 nối 3. Bước chân 2,5 mm. Định mức 0,2 A ở 30 V DC.",
+    "tryIt": "Trong mẫu Công tắc và cầu chì, chọn Gạt sang chân 3 để cấp điện cho r1. Với ESP32, nối 1 vào GND, 3 vào 3V3 và 2 vào GPIO34 để đọc 0 hoặc 1.",
+    "sources": [
+      [
+        "E-Switch · EG, trang 187",
+        "https://sten-eswitch-13110800-production.s3.amazonaws.com/system/asset/product_line/data_sheet/119/EG.pdf#page=2"
+      ]
+    ],
+    "version": 1
+  },
+  "littelfuse-mdsm-10": {
+    "title": "Littelfuse MDSM-10 · Công tắc từ",
+    "concept": "Hai lá thép trong ống thủy tinh chạm nhau khi có nam châm lại gần.",
+    "pins": "Hai chân không phân cực, thường hở. Đóng cắt tối đa 0,5 A và 10 W, điện trở tiếp điểm tối đa 0,12 Ω.",
+    "tryIt": "Trong mẫu Công tắc và cầu chì, chọn Đưa nam châm lại gần để cấp điện cho r2. Lab chỉ có hai trạng thái, chưa tính khoảng cách nam châm.",
+    "sources": [
+      [
+        "Littelfuse · MDSM-10",
+        "https://www.farnell.com/datasheets/2605209.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "littelfuse-0217001": {
+    "title": "Littelfuse 0217001 · Cầu chì 1 A",
+    "concept": "Dây chảy đứt khi dòng quá lớn trong thời gian đủ dài.",
+    "pins": "Hai nắp kim loại không phân cực. Chịu 1,5 A ít nhất 60 phút. Ở 2,1 A đứt trong tối đa 30 phút, ở 10 A trong tối đa 0,02 giây.",
+    "tryIt": "Trong mẫu Công tắc và cầu chì, gạt s1 rồi đổi r1 xuống 2 Ω. Cầu chì đứt và nhánh r1 mất điện. Đổi r1 về 100 Ω rồi bỏ chọn Cầu chì đã đứt.",
+    "sources": [
+      [
+        "Littelfuse · 217 Series",
+        "https://www.farnell.com/datasheets/3097901.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "vishay-k104k15x7r": {
+    "title": "Vishay K104K15X7R · Tụ gốm 100 nF",
+    "concept": "Tụ gốm giữ điện tích nhỏ, thường đặt sát chân nguồn của chip để giữ điện áp ổn định.",
+    "pins": "Hai chân không phân cực, cách 2,5 mm, cắm vào hai lỗ liền nhau. Mã 104 là 10 × 10⁴ pF.",
+    "tryIt": "Nối nối tiếp với điện trở 1 kΩ rồi mở Đo mạch DC, đặt bước 1 µs. Hằng số thời gian là 0,1 ms. Đổi điện trở và so thời gian nạp.",
+    "sources": [
+      [
+        "Vishay · K Series",
+        "https://www.vishay.com/docs/45171/kseries.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "nichicon-uvr1c331mpd": {
+    "title": "Nichicon UVR · Tụ hóa 330 µF 16 V",
+    "concept": "Tụ hóa chứa nhiều điện tích hơn tụ gốm nhưng có cực tính.",
+    "pins": "Chân dài là cực dương. Vạch sáng trên vỏ ở phía cực âm. Không vượt 16 V. Đấu ngược tụ thật có thể làm tụ phồng hoặc nổ.",
+    "tryIt": "Mở mẫu Nạp và xả tụ hóa, bấm Chạy. Sau 0,33 giây tụ đạt khoảng 63% điện áp nguồn. Giữ s1 rồi đo lại để xem mức nạp thấp hơn.",
+    "sources": [
+      [
+        "Nichicon · UVR",
+        "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uvr.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "bourns-rlb0914-102kl": {
+    "title": "Bourns RLB0914 · Cuộn cảm 1 mH",
+    "concept": "Cuộn cảm chống lại thay đổi đột ngột của dòng điện.",
+    "pins": "Hai chân không phân cực, cách 5 mm. Dây quấn có điện trở tối đa 2,1 Ω. Dòng định mức 0,42 A.",
+    "tryIt": "Nối nối tiếp với điện trở 100 Ω, đặt bước 1 µs và đo điểm giữa. Dòng tăng dần với hằng số thời gian khoảng 10 µs.",
+    "sources": [
+      [
+        "Bourns · RLB",
+        "https://www.bourns.com/docs/Product-Datasheets/RLB.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "vishay-ntcle100e3103": {
+    "title": "Vishay NTCLE100E3 · Nhiệt trở 10 kΩ",
+    "concept": "Điện trở của NTC giảm khi nóng lên.",
+    "pins": "Hai chân không phân cực, cách 2,54 mm. Ở 25 °C là 10 kΩ, 0 °C khoảng 32,6 kΩ, 50 °C khoảng 3,6 kΩ.",
+    "tryIt": "Mở mẫu Nhiệt độ, ánh sáng và biến trở. Đổi nhiệt độ t1 từ 25 lên 50 °C, điện áp tại b1.A6 giảm từ 1,65 V xuống khoảng 0,87 V.",
+    "sources": [
+      [
+        "Vishay · NTCLE100E3",
+        "https://www.vishay.com/docs/29049/ntcle100.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "joy-it-ky-018": {
+    "title": "Joy-IT KY-018 · Cảm biến sáng",
+    "concept": "Quang trở có điện trở giảm khi ánh sáng mạnh lên, ghép sẵn với điện trở 10 kΩ.",
+    "pins": "S là tín hiệu, chân giữa là nguồn 3,3 đến 5 V, dấu − là GND. Trên module này S giảm khi sáng hơn. Bản của hãng khác có thể đảo chân.",
+    "tryIt": "Trong mẫu Nhiệt độ, ánh sáng và biến trở, chọn đầu đo m1.S. Đổi độ rọi từ 10 lên 100 lux. Lab giả định LDR là GL5528.",
+    "sources": [
+      [
+        "Joy-IT · KY-018",
+        "https://sensorkit.joy-it.net/en/sensors/ky-018"
+      ]
+    ],
+    "version": 1
+  },
+  "bourns-3362p-103": {
+    "title": "Bourns 3362P · Chiết áp 10 kΩ",
+    "concept": "Con chạy chia điện trở 10 kΩ thành hai phần theo góc xoay.",
+    "pins": "Nhìn từ trên, chân 1 bên trái, chân 3 bên phải, chân 2 là con chạy. Xoay thuận chiều kim đưa con chạy về chân 3.",
+    "tryIt": "Trong mẫu Nhiệt độ, ánh sáng và biến trở, chọn đầu đo v1.2 rồi đổi vị trí xoay. Ở 25% của 3,3 V được 0,825 V.",
+    "sources": [
+      [
+        "Bourns · 3362",
+        "https://www.bourns.com/docs/Product-Datasheets/3362.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "vishay-1n4148": {
+    "title": "Vishay 1N4148 · Diode tín hiệu",
+    "concept": "Diode nhỏ cho dòng đi từ A sang K, chặn chiều ngược lại.",
+    "pins": "Vạch đen ở phía cathode K. Dòng liên tục tối đa 150 mA.",
+    "tryIt": "Nối A qua điện trở 100 Ω tới cực dương, K về 0 V. Đo điện áp rơi khoảng 0,8 V. Đảo hai chân, dòng gần bằng 0.",
+    "sources": [
+      [
+        "Vishay · 1N4148",
+        "https://www.vishay.com/docs/81857/1n4148.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "vishay-1n4007": {
+    "title": "Vishay 1N4007 · Diode chỉnh lưu",
+    "concept": "Diode dùng cho mạch nguồn, chịu dòng tới 1 A.",
+    "pins": "Vạch sáng ở phía cathode K. Chân nối cách 10,16 mm trên bảng cắm.",
+    "tryIt": "Dùng để bảo vệ ngược cực nguồn. Đặt nối tiếp với tải, đổi chỗ hai cực nguồn và xem tải mất dòng.",
+    "sources": [
+      [
+        "Vishay · 1N4001 đến 1N4007",
+        "https://www.vishay.com/docs/88503/1n4001.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "vishay-1n4733a": {
+    "title": "Vishay 1N4733A · Zener 5,1 V",
+    "concept": "Zener đấu ngược giữ điện áp gần 5,1 V khi có đủ dòng.",
+    "pins": "Vạch sáng là K, nối về phía dương. Luôn có điện trở hạn dòng nối tiếp. Dòng tối đa 178 mA.",
+    "tryIt": "Mở mẫu Cầu diode và ổn áp Zener. Tăng nguồn từ 12 lên 24 V, điện áp r2 chỉ đổi khoảng 0,8 V. Giảm xuống 5 V thì Zener ngừng dẫn.",
+    "sources": [
+      [
+        "Vishay · 1N4728A đến 1N4761A",
+        "https://www.vishay.com/docs/85816/1n4728a.pdf"
+      ]
+    ],
+    "version": 1
+  },
+  "onsemi-df04m": {
+    "title": "onsemi DF04M · Cầu diode",
+    "concept": "Bốn diode luôn đưa dòng ra đúng chiều dù đầu vào đổi cực.",
+    "pins": "Hai chân ~ nhận nguồn. Chân + và − ra tải. Cạnh vát ở phía + và một chân ~. Mỗi lúc dòng qua hai diode, mất khoảng 1,6 V.",
+    "tryIt": "Mở mẫu Cầu diode và ổn áp Zener. Đổi chỗ Cực dương và Mốc 0 V rồi đo lại. Cột V của r2 trong bảng dòng không đổi dấu.",
+    "sources": [
+      [
+        "onsemi · DF005M đến DF10M",
+        "https://www.eg.bucknell.edu/~dkelley/eceg350/lab/Datasheet_DF06M.pdf"
+      ]
+    ],
+    "version": 1
   }
 }

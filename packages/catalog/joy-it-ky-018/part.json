@@ -1,0 +1,21 @@
+{
+  "type": "joy-it-ky-018",
+  "version": 1,
+  "family": "photoresistor-module",
+  "title": "Cảm biến sáng KY-018",
+  "pins": [
+    {
+      "id": "S",
+      "label": "S · Signal"
+    },
+    {
+      "id": "V",
+      "label": "+V · 3,3 đến 5 V"
+    },
+    {
+      "id": "GND",
+      "label": "− · GND"
+    }
+  ],
+  "internalGroups": []
+}

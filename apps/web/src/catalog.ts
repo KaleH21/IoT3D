@@ -1,4 +1,5 @@
 import {training} from '../../../packages/catalog/training.ts'
+import {hardware} from '../../../packages/catalog/hardware.ts'
 import {board,plate,tactileButton,virtualButton} from '../../../packages/model/lab.ts'
 import {loads,sensors} from '../../../packages/model/bench.ts'
 
@@ -12,6 +13,25 @@ export function matchesPart(search:string, text:string) {
   const name=normalizeName(text)
   return normalizeName(search).trim().split(/\s+/).every(word=>name.includes(word))
 }
+const hardwareStock:Record<string,{keywords:string,group:string}>={
+  'usb-supply':{keywords:'micro usb nguồn 5V VBUS breakout',group:'Nguồn'},
+  'level-shifter':{keywords:'logic level converter chuyển mức 3.3V 5V BSS138',group:'Nguồn'},
+  'voltage-divider-module':{keywords:'voltage divider phân áp đo điện áp 25V',group:'Nguồn'},
+  'breadboard-full':{keywords:'breadboard 830 lỗ test board thanh nguồn',group:'Đấu nối'},
+  'switch-spdt':{keywords:'slide switch công tắc gạt SPDT',group:'Cảm biến'},
+  'reed-switch':{keywords:'reed switch nam châm cửa từ',group:'Cảm biến'},
+  fuse:{keywords:'fuse 5x20 bảo vệ quá dòng',group:'Thụ động'},
+  'capacitor-ceramic':{keywords:'ceramic capacitor tụ điện 104 100nF',group:'Thụ động'},
+  'capacitor-electrolytic':{keywords:'electrolytic capacitor tụ điện phân cực 330uF',group:'Thụ động'},
+  inductor:{keywords:'inductor coil cuộn dây 1mH',group:'Thụ động'},
+  'thermistor-ntc':{keywords:'thermistor cảm biến nhiệt 10k',group:'Cảm biến'},
+  'photoresistor-module':{keywords:'LDR light sensor quang trở GL5528',group:'Cảm biến'},
+  trimmer:{keywords:'trimpot trimmer biến trở tinh chỉnh',group:'Thụ động'},
+  'diode-1n4148':{keywords:'diode tín hiệu DO-35',group:'Bán dẫn'},
+  'diode-1n4007':{keywords:'diode chỉnh lưu DO-41',group:'Bán dẫn'},
+  zener:{keywords:'zener diode ổn áp',group:'Bán dẫn'},
+  'bridge-rectifier':{keywords:'bridge rectifier cầu chỉnh lưu',group:'Bán dẫn'}
+}
 export const circuitStock = [
   {id:board,title:'ESP32',keywords:'DevKitC V4 WROOM-32E vi điều khiển board bo',group:'Điều khiển',level:'simulate'},
   {id:'usb-power',title:'Nguồn USB ảo',keywords:'USB VBUS nguồn pin',group:'Nguồn',level:'simulate'},
@@ -21,6 +41,8 @@ export const circuitStock = [
   {id:'led-red',title:'LED đỏ',keywords:'diode phát quang light emitting diode',group:'Đầu ra',level:'simulate'},
   {id:tactileButton,title:'Omron B3F-1000',keywords:'nút nhấn bốn chân 4 chân tactile push button',group:'Cảm biến',level:'simulate'},
   ...training.map(({type:id,title,family})=>({id,title,keywords:family+' học viện',group:'Học viện',level:'simulate' as const})),
+  ...hardware.map(({type:id,title,family,product})=>({id,title,group:hardwareStock[family].group,
+    keywords:hardwareStock[family].keywords+' '+product,level:'simulate' as const})),
   {id:virtualButton,title:'Nút nhấn ảo',keywords:'push button logic GPIO công tắc',group:'Cảm biến',level:'simulate'}
 ] as const
 const signalKeywords:Record<string,string> = {

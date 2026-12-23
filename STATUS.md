@@ -19,6 +19,18 @@
 
 ## Lịch sử phiên
 
+### 23/12/2026 · C03-3 và C03-4 · Tụ, cuộn cảm, cảm biến và diode
+
+[Phiếu, nguồn và đối chứng](docs/evidence/C03-parts-2.md). Thêm mười mã của Vishay, Nichicon, Bourns, Joy-IT và onsemi. Linh kiện hai chân cắm thẳng lên bảng mini và BB830. Ba mẫu mới là **Nạp và xả tụ hóa**, **Nhiệt độ, ánh sáng và biến trở**, **Cầu diode và ổn áp Zener**. Đạt 97/97 kiểm tra lõi và 85/85 E2E.
+
+Mức L3, chưa đo mẫu thật. Tiếp theo làm C03-5, bắt đầu với `nmos-logic` vì bộ giải đã có MOSFET. Transistor ba chân cần cách cắm ba lỗ trước.
+
+### 23/12/2026 · C03-1 và C03-2 · Bảy biến thể có mã
+
+[Phiếu, nguồn và ảnh](docs/evidence/C03-parts.md). Thêm Adafruit 1833, SparkFun BOB-12009, DFRobot DFR0051, BusBoard BB830, E-Switch EG1218, Littelfuse MDSM-10 và 0217001. Ba dự án mẫu mới là **Chuyển mức 3,3 V và 5 V**, **Chia áp 1/5 với DFR0051**, **Công tắc và cầu chì**. Đạt 91/91 kiểm tra lõi và 72/72 E2E.
+
+Mức L3, chưa đo mẫu thật. Tiếp theo làm C03-3, bắt đầu với `trimmer` và `capacitor-ceramic` vì lõi đã có điện trở và tụ. Cần thêm cách cắm module lên breadboard trước khi mở rộng số lượng.
+
 ### 23/12/2026 · C03 đang làm
 
 Mở **Mạch phân áp DC** hoặc **Hai nhánh song song** → **Đo mạch DC**. [Phiếu C03](docs/evidence/C03.md) ghi kết quả DC, RC, RL, tải diode minh họa, cách chạy và giới hạn. Đạt 82/82 kiểm tra nghiệp vụ và 63/63 E2E. Ba bước đầu của lõi đã qua trong miền mạch chuẩn. Chưa nghiệm thu 29 mục.

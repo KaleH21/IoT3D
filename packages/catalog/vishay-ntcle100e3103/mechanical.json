@@ -1,0 +1,40 @@
+{
+  "type": "vishay-ntcle100e3103",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Vishay NTCLE100E3103*B0",
+  "variant": "10 kΩ tại 25 °C, B25/85 = 3977 K",
+  "datasheet": "https://www.vishay.com/docs/29049/ntcle100.pdf",
+  "page": 2,
+  "body": [3.3, 3, 6],
+  "leads": {
+    "gap": 1,
+    "rise": 1,
+    "root": 1.27,
+    "attach": 0.6
+  },
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.vishay.com/docs/29049/ntcle100.pdf#page=1",
+    "https://www.vishay.com/docs/29049/ntcle100.pdf#page=2"
+  ],
+  "ohms25": 10000,
+  "curve": [
+    -14.6337,
+    4791.842,
+    -115334,
+    -3730535
+  ],
+  "curveSource": "https://www.vishay.com/docs/29049/ntcle100.pdf#page=5",
+  "ratings": {
+    "watts": 0.5
+  },
+  "ratingSource": "https://www.vishay.com/docs/29049/ntcle100.pdf#page=1",
+  "limits": [
+    "tự nóng khoảng 7 mW/K và quán tính nhiệt chưa mô phỏng",
+    "sai số R25 và B chưa áp dụng",
+    "màu chấm nhận dạng lấy gần đúng"
+  ]
+}

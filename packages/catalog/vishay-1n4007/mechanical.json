@@ -1,0 +1,43 @@
+{
+  "type": "vishay-1n4007",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "license": "Chỉ liên kết tham khảo",
+  "product": "Vishay 1N4007",
+  "variant": "Diode chỉnh lưu DO-41",
+  "datasheet": "https://www.vishay.com/docs/88503/1n4001.pdf",
+  "page": 4,
+  "body": [5.2, 2.7, 2.7],
+  "leads": {
+    "gap": 4,
+    "rise": 2,
+    "root": 2.6,
+    "attach": 1.35
+  },
+  "photos": [
+    "https://www.vishay.com/docs/88503/1n4001.pdf#page=1",
+    "https://www.vishay.com/docs/88503/1n4001.pdf#page=4"
+  ],
+  "points": [
+    [
+      0.1,
+      0.74
+    ],
+    [
+      1,
+      0.91
+    ]
+  ],
+  "leakOhms": 200000000,
+  "ratings": {
+    "amps": 1
+  },
+  "ratingSource": "https://www.vishay.com/docs/88503/1n4001.pdf#page=1",
+  "limits": [
+    "đường thuận nối hai điểm đọc từ đồ thị điển hình 25 °C, sai số đọc khoảng 0,02 V",
+    "miền dùng từ 0,1 đến 1 A",
+    "nhiệt độ và điện dung chưa mô phỏng"
+  ]
+}

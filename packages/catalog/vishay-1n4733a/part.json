@@ -1,0 +1,17 @@
+{
+  "type": "vishay-1n4733a",
+  "version": 1,
+  "family": "zener",
+  "title": "Zener 1N4733A 5,1 V",
+  "pins": [
+    {
+      "id": "A",
+      "label": "Anode · A"
+    },
+    {
+      "id": "K",
+      "label": "Cathode · K, phía có vạch"
+    }
+  ],
+  "internalGroups": []
+}

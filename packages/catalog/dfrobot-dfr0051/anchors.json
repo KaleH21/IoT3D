@@ -1,0 +1,12 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://dfimg.dfrobot.com/enshop/DFR0051_Back_03.jpg",
+  "pins": {
+    "IN": [-3.7, 12, 2.54],
+    "GND_IN": [-3.7, 12, -2.54],
+    "S": [6.45, 1.75, 2],
+    "NC": [6.45, 1.75, 0],
+    "GND": [6.45, 1.75, -2]
+  }
+}

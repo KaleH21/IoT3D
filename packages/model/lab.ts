@@ -1,4 +1,5 @@
 import {training} from '../catalog/training.ts'
+import {hardware,hardwareFor,settings,fullPlate,spdtSwitch,reedSwitch,glassFuse} from '../catalog/hardware.ts'
 import tactile from '../catalog/omron-b3f-1000/part.json' with {type:'json'}
 import esp from '../catalog/esp32-devkitc-v4-wroom32e/part.json' with { type: 'json' }
 import bread from '../catalog/breadboard-mini/part.json' with { type: 'json' }
@@ -12,12 +13,23 @@ import {validBench,type Bench} from './bench.ts'
 import {programEntries,type Language} from './language.ts'
 import {validMeter,type Meter} from './analog.ts'
 
-export const catalog: PartSpec[] = [esp, bread, resistor, led, button, tactile,...training]
+export const catalog: PartSpec[] = [esp, bread, resistor, led, button, tactile,...training,...hardware]
 export const board = esp.type
 export const plate = bread.type
 export const virtualButton = button.type
 export const tactileButton = tactile.type
-export const isButton = (part:Part)=>part.type===virtualButton||part.type===tactileButton
+// Parts whose two legs plug straight into a breadboard.
+export const isLeaded = (type?:string)=>type==='resistor'||type==='led-red'||!!type&&!!hardwareFor(type)?.leads
+export const isPlate = (type?:string)=>type===plate||type===fullPlate
+export const isButton = (part:Part)=>[virtualButton,tactileButton,spdtSwitch,reedSwitch].includes(part.type)
+// Terminals joined by a contact. "on" means pressed, slid to 3, magnet near or blown.
+export function contactPairs({id,type}:Part,on:boolean):[string,string][] {
+  const pair=type===tactileButton?on&&'1 3':type===spdtSwitch?(on?'2 3':'1 2'):
+    type===reedSwitch?on&&'1 2':type===glassFuse&&!on&&'1 2'
+  if(!pair)return []
+  const [a,b]=pair.split(' ')
+  return [[id+'.'+a,id+'.'+b]]
+}
 export const projectKinds = {circuit:'Mạch điện',car:'Xe hai bánh',drone:'Drone'} as const
 export type ProjectKind = keyof typeof projectKinds
 export type Part = Project['parts'][number] & { turn: number, positionMm: [number,number,number] }
@@ -108,7 +120,7 @@ export function validate(raw: unknown): Lab {
   check(Array.isArray(p.parts) && p.parts.length <= 24 &&
     Array.isArray(p.wires) && p.wires.length <= 80 && Array.isArray(p.insertions) && p.insertions.length <= 48)
   for (const a of p.parts) {
-    keys(a,'id type version positionMm turn ohms power')
+    keys(a,'id type version positionMm turn ohms power setting')
     check(validId(a.id) && [0,1,2,3].includes(a.turn))
     check(Array.isArray(a.positionMm) && a.positionMm.length === 3 && a.positionMm[1] === 0 &&
       a.positionMm.every(v => Number.isFinite(v) && Math.abs(v) <= 300))
@@ -117,6 +129,10 @@ export function validate(raw: unknown): Lab {
     if (a.type === board) check(a.power === 'virtual-usb' || a.power === 'off')
     if (a.type !== 'resistor') check(a.ohms === undefined)
     if (a.type !== board) check(a.power === undefined)
+    if (a.setting !== undefined) {
+      const range=Object.hasOwn(settings,a.type)&&settings[a.type]
+      check(range&&Number.isFinite(a.setting)&&a.setting>=range.min&&a.setting<=range.max,'Điều kiện của '+a.id+' ngoài miền cho phép.')
+    }
   }
   const boards = p.parts.filter(a => a.type === board)
   check((boards.length===1 && boards[0].id===p.program.boardId) ||
@@ -126,7 +142,7 @@ export function validate(raw: unknown): Lab {
   for (const pair of p.insertions) {
     check(Array.isArray(pair) && pair.length === 2 && pair.every(x => typeof x === 'string'))
     const [a,b] = pair.map(x => p.parts.find(part => part.id === x.split('.')[0])?.type)
-    check((a === 'resistor' || a === 'led-red') && b === plate,'Chỉ cắm chân LED hoặc điện trở vào bảng.')
+    check(isLeaded(a) && isPlate(b),'Chỉ cắm linh kiện hai chân vào bảng.')
   }
   const ids = new Set<string>()
   for (const w of p.wires) {

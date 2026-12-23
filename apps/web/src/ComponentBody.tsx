@@ -63,6 +63,8 @@ export function ComponentBody({family,lod,data,lit,ohms,pressed,spinning}:Props)
     if(!instance)return
     const button=instance.scene.getObjectByName('plunger')
     if(button)button.position.y=pressed?-.00025:0
+    const slider=instance.scene.getObjectByName('actuator')
+    if(slider)slider.position.x=pressed?.0025:0
     if(instance.scene.getObjectByName('band0'))paintBands(instance.scene,ohms??330)
     if(instance.horn)instance.horn.rotation.y=-(data?.angle??0)*Math.PI/180
     for(const mat of instance.materials){

@@ -1,0 +1,21 @@
+{
+  "type": "e-switch-eg1218",
+  "version": 1,
+  "family": "switch-spdt",
+  "title": "Công tắc gạt EG1218",
+  "pins": [
+    {
+      "id": "1",
+      "label": "Chân 1"
+    },
+    {
+      "id": "2",
+      "label": "Chân chung (COM)"
+    },
+    {
+      "id": "3",
+      "label": "Chân 3"
+    }
+  ],
+  "internalGroups": []
+}

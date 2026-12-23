@@ -1,0 +1,17 @@
+{
+  "type": "nichicon-uvr1c331mpd",
+  "version": 1,
+  "family": "capacitor-electrolytic",
+  "title": "Tụ hóa 330 µF 16 V",
+  "pins": [
+    {
+      "id": "1",
+      "label": "Cực dương · chân dài"
+    },
+    {
+      "id": "2",
+      "label": "Cực âm · phía có vạch sáng"
+    }
+  ],
+  "internalGroups": []
+}

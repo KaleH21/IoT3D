@@ -1,0 +1,17 @@
+{
+  "type": "vishay-k104k15x7r",
+  "version": 1,
+  "family": "capacitor-ceramic",
+  "title": "Tụ gốm 100 nF",
+  "pins": [
+    {
+      "id": "1",
+      "label": "Chân 1"
+    },
+    {
+      "id": "2",
+      "label": "Chân 2"
+    }
+  ],
+  "internalGroups": []
+}

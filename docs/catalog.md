@@ -11,6 +11,10 @@
 5. Tạo công cụ CLI cho scaffold, kiểm tra định nghĩa, xem sai lệch vị trí chân, nén GLB, tạo thumbnail và báo cáo độ phủ. Đăng ký hành vi qua danh sách cho phép. Không import file thực thi từ dự án người dùng.
 6. Mở rộng theo từng lô 10–20 loại, ưu tiên khả năng hoàn thành dự án. Theo dõi riêng số chi tiết xem được, đấu được, chạy được và đã đối chiếu. Không đếm giá trị điện trở hoặc màu dây như loại linh kiện mới.
 
+## C03 · Biến thể có mã hãng
+
+[Danh sách](../packages/catalog/hardware.ts) gồm 17 linh kiện dựng đúng tỷ lệ. Mỗi mã có part.json, anchors.json và mechanical.json ghi nguồn, giấy phép, định mức và giới hạn. BB830 tính tọa độ lỗ bằng công thức trong [layout.ts](../packages/scene-3d/layout.ts). Khi thêm mã mới cùng họ, bổ sung vào danh sách này, hình trong bake-models.mjs, lý thuyết trong notes.json và mô hình trong [meter.ts](../packages/circuit/meter.ts). Linh kiện hai chân khai báo leads trong mechanical.json để cắm lên bảng. Xem [phiếu 1](evidence/C03-parts.md) và [phiếu 2](evidence/C03-parts-2.md).
+
 ## M04 · Bộ chuyển đổi thực hành IoTLab v1
 
 [Chín định nghĩa](../packages/catalog/training.ts) do dự án tự thiết kế. Mỗi định nghĩa có ID riêng bắt đầu bằng lab-, version 1 và trường family đối chiếu với kế hoạch. Không sao chép bản vẽ hoặc phân phối tài sản từ hãng. Mô hình Three.js, ký hiệu và vị trí chân đều do dự án tự dựng. Trạng thái của cả chín là mô phỏng chức năng. Tên họ mô tả nội dung học, không chứng nhận tương thích với một mã hàng vật lý.

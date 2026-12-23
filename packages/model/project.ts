@@ -10,7 +10,7 @@ export type Project = {
   program: { language: string, entry: string }
   parts: {
     id: string, type: string, version: number, positionMm?: [number, number, number],
-    power?: string, ohms?: number
+    power?: string, ohms?: number, setting?: number
   }[]
   insertions: [string, string][]
   wires: { from: string, to: string, color: string }[]

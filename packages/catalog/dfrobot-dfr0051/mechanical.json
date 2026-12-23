@@ -1,0 +1,37 @@
+{
+  "type": "dfrobot-dfr0051",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "DFRobot DFR0051",
+  "variant": "Gravity Analog Voltage Divider V2",
+  "datasheet": "https://dfimg.dfrobot.com/wiki/17193/DFR0051_analog-voltage-divider-module_schematics_v1.0.pdf",
+  "body": [30, 22, 12],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://dfimg.dfrobot.com/enshop/DFR0051_Dim_02.jpg",
+    "https://dfimg.dfrobot.com/enshop/DFR0051_Back_03.jpg",
+    "https://dfimg.dfrobot.com/enshop/DFR0051/DFR0051_Main_01.jpg"
+  ],
+  "topOhms": 30000,
+  "bottomOhms": 7500,
+  "led": {
+    "ohms": 4700,
+    "drop": 2,
+    "dynamicOhms": 10
+  },
+  "ratings": {
+    "volts": 25
+  },
+  "ratingSource": "https://wiki.dfrobot.com/dfr0051/",
+  "conflicts": [
+    "Sơ đồ V2.0 ghi R3 = 470 Ω, bo V2 trong ảnh hãng khắc 472 (4,7 kΩ). Mô phỏng dùng giá trị trên bo."
+  ],
+  "limits": [
+    "tọa độ chân đo từ ảnh hãng theo cạnh 30 × 22 mm, sai số ước lượng 0,3 mm",
+    "thứ tự S và GND suy từ đường mạch trong ảnh",
+    "điện áp rơi LED 2 V là giả định",
+    "chiều cao đầu PH2.0 lấy gần đúng"
+  ]
+}

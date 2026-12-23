@@ -1,0 +1,11 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.eg.bucknell.edu/~dkelley/eceg350/lab/Datasheet_DF06M.pdf#page=5",
+  "pins": {
+    "AC1": [-2.55, 0, 3.81],
+    "AC2": [2.55, 0, 3.81],
+    "P": [2.55, 0, -3.81],
+    "N": [-2.55, 0, -3.81]
+  }
+}

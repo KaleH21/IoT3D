@@ -18,6 +18,10 @@
 | C03-6 | `battery-aa`, `battery-18650`, `battery-lipo` | Đầu cực, đầu nối, dây và thân túi theo kích thước mẫu | Thay mức nạp giả lập, mất nguồn và sai cực |
 | C03-7 | `lm2596`, `ldo-3v3`, `boost-converter` | Vỏ IC hoặc bo hoàn chỉnh, cuộn cảm, tụ và trimmer nếu có | Quét tải và đầu vào, báo ngoài miền đã kiểm chứng |
 
+**23/12/2026** · [C03-1 và C03-2](../../docs/evidence/C03-parts.md) đã chạy được trên bàn 3D và bảng đo ở mức L3. Chưa đo mẫu thật. BB830 có thanh nguồn liền mạch theo tài liệu hãng, nên phép thử đoạn ngắt cần một mã bảng khác. 
+
+[C03-3 và C03-4](../../docs/evidence/C03-parts-2.md) thêm mười biến thể ở mức L3 và cho linh kiện hai chân cắm thẳng lên bảng. Diode dùng mô hình tuyến tính từng đoạn có miền công bố, chưa có nguồn xoay chiều. Lô kế tiếp là C03-5.
+
 ## Các bước cho lõi điện
 
 [Phiếu virtual-dc và bằng chứng](../../docs/evidence/C03.md). Các mục đã đánh dấu chỉ áp dụng cho mạng lý tưởng giới hạn trong phiếu. Bước 4–6 mới có diode từng đoạn, sự kiện nguồn và tiếp điểm ở lõi, cùng số đo công suất.

@@ -1,4 +1,5 @@
 import {moduleFor} from '../catalog/training.ts'
+import {fullPlate,hardwareFor} from '../catalog/hardware.ts'
 import tactile from '../catalog/omron-b3f-1000/anchors.json' with {type:'json'}
 import { board, plate, spec, tactileButton, virtualButton, type Lab, type Part } from '../model/lab.ts'
 
@@ -12,6 +13,19 @@ export function local(type: string, pin: string): Point {
     const i = pin.charCodeAt(0)-65
     return [(i-4.5+(i<5?-1:1))*2.54, 5, (+pin.slice(1)-9)*2.54]
   }
+  if(type===fullPlate){
+    // Rev 7 p.2, numbers along +Z. Rail holes sit in ten groups of five from row 3.
+    const rail=/^([LR])([PN])(\d+)$/.exec(pin)
+    if(rail){
+      const i=+rail[3]-1
+      const row=3+6*Math.floor(i/5)+i%5
+      return [(rail[1]==='L'?(rail[2]==='P'?-9:-8):(rail[2]==='P'?8:9))*2.54,8.5,(row-32)*2.54]
+    }
+    const i=pin.charCodeAt(0)-65
+    return [(i-4.5+(i<5?-1:1))*2.54,8.5,(+pin.slice(1)-32)*2.54]
+  }
+  const real=hardwareFor(type)
+  if(real)return [...real.at[pin]]
   if(type===tactileButton)return [...tactile.pins[pin as keyof typeof tactile.pins]] as Point
   if (type === virtualButton) return [pin==='OUT'?-5:5,1,0]
   const side = ['1','A'].includes(pin) ? -1 : 1

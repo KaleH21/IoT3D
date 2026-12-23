@@ -1,6 +1,7 @@
 import {ComponentBody} from './ComponentBody'
 import {profiles,levelFor,type Quality,type DetailLevel} from '../../../packages/scene-3d/quality'
 import {moduleFor} from '../../../packages/catalog/training'
+import {hardwareFor} from '../../../packages/catalog/hardware'
 import type {Instruments} from '../../../packages/learning-engine/devices'
 import {wirePath,wireSegments} from './wirePath'
 import {Calibration,Probe,type Reading} from './Calibration'
@@ -15,7 +16,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Box, Focus, Grid2X2, Minus, Plus,Info,X } from 'lucide-react'
 import {Contact,Shield} from './SurfaceDetails'
-import { board, plate, spec, isButton, tactileButton, type Lab, type Part } from '../../../packages/model/lab'
+import { board, plate, spec, isButton, isLeaded, virtualButton, type Lab, type Part } from '../../../packages/model/lab'
 import { anchors, local, type Point } from '../../../packages/scene-3d/layout'
 import type { Snapshot } from '../../../packages/circuit/digital'
 
@@ -49,9 +50,10 @@ function trackLookup(shader:{uniforms:Record<string,T.IUniform>}){
 
 const Passive=memo(function Passive({part,map,on,lod}:{part:Part,map:Map<string,Point>,on:boolean,lod:DetailLevel}) {
   const led=part.type==='led-red'
-  const [a,b]=(led?['A','K']:['1','2']).map(k=>map.get(part.id+'.'+k)!)
+  const [a,b]=spec(part).pins.map(pin=>map.get(part.id+'.'+pin.id)!)
+  const {rise,root,attach}=hardwareFor(part.type)?.leads??{rise:4,root:led?1.27:3.15,attach:0}
   const mid=vector(a).lerp(vector(b),.5)
-  mid.y=Math.max(a[1],b[1])+4
+  mid.y=Math.max(a[1],b[1])+rise
   const top=mid.toArray()
   const d=vector(b).sub(vector(a)); d.y=0; d.normalize()
   // The leads follow the live insertion points, even when only one leg is plugged in.
@@ -60,7 +62,8 @@ const Passive=memo(function Passive({part,map,on,lod}:{part:Part,map:Map<string,
     const mesh=leads.current!
     const axis=new T.Vector3(0,1,0)
     for(const [i,start] of [a,b].entries()){
-      const end=mid.clone().addScaledVector(d,(i?1:-1)*(led?1.27:3.15))
+      const end=mid.clone().addScaledVector(d,(i?1:-1)*root)
+      end.y+=attach
       const delta=end.clone().sub(vector(start))
       const size=new T.Vector3(1,delta.length(),1)
       const rotation=new T.Quaternion().setFromUnitVectors(axis,delta.normalize())
@@ -68,7 +71,7 @@ const Passive=memo(function Passive({part,map,on,lod}:{part:Part,map:Map<string,
     }
     mesh.instanceMatrix.needsUpdate=true
     mesh.computeBoundingSphere()
-  },[a,b,mid,d,led])
+  },[a,b,mid,d,root,attach])
   return <group>
     <instancedMesh ref={leads} args={[undefined,undefined,2]} castShadow>
       <cylinderGeometry args={[.24,.24,1,[24,12,8][lod]]}/>
@@ -148,7 +151,7 @@ function TrainingModule({part,data,lod}:{part:Part,data?:Instruments,lod:DetailL
 }
 
 function LogicButton({part,pressed,lod}:{part:Part,pressed:boolean,lod:DetailLevel}) {
-  if(part.type===tactileButton)return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
+  if(part.type!==virtualButton)return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
     <ComponentBody family={part.type} lod={lod} pressed={pressed}/>
   </group>
   return <group position={part.positionMm} rotation-y={part.turn*Math.PI/2}>
@@ -401,7 +404,7 @@ function Table(props: ViewProps & {quality:Quality,controls:React.RefObject<Orbi
           <ComponentBody family={a.type} lod={lod}/>
           {a.type===board&&<Shield/>}
         </group>:<group onPointerDown={e=>press(e,{part:a})}>
-          {moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)?<LogicButton lod={lod} part={a} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
+          {moduleFor(a.type)?<TrainingModule lod={lod} part={a} data={props.devices?.byPart?.[a.id]}/>:isButton(a)||hardwareFor(a.type)&&!isLeaded(a.type)?<LogicButton lod={lod} part={a} pressed={!!(props.buttons&(1<<design.parts.filter(isButton).findIndex(part=>part.id===a.id)))}/>:
             <Passive lod={lod} part={a} map={map} on={props.active.has(a.id)}/>}
         </group>}
         {pinGroups.get(a.id)}
@@ -471,6 +474,12 @@ const Workbench=memo(function Workbench(props:ViewProps) {
         const point=vector(map.get(part.id+'.'+pin.id)!)
         box.expandByPoint(point)
         box.expandByPoint(point.clone().add(new T.Vector3(0,12,0)))
+      }
+      const real=hardwareFor(part.type)
+      if(real&&!real.leads){
+        const [w,d,h]=real.body,[x,,z]=part.positionMm
+        const size=part.turn%2?[d/2,w/2]:[w/2,d/2]
+        for(const s of [-1,1])box.expandByPoint(new T.Vector3(x+s*size[0],s<0?0:h,z+s*size[1]))
       }
     }
     if(!id)for(const wire of props.design.wires){

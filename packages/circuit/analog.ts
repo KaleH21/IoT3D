@@ -2,7 +2,9 @@
 type Terminals={id:string,a:string,b:string}
 export type Branch=Terminals & (
   |{kind:'R'|'C'|'L',value:number}
-  |{kind:'diode',drop:number,ohms:number,breakdown?:number}
+  |{kind:'diode',drop:number,ohms:number,breakdown?:number,breakdownOhms?:number,leak?:number}
+  // Drain a, source b. Conducts both ways while gate minus source exceeds the drop.
+  |{kind:'nmos',gate:string,drop:number,ohms:number}
 )
 export type Network={
   ground:string
@@ -71,15 +73,18 @@ export function analyze(net:Network,stepUs=0,previous?:Sample):Sample{
   for(const e of edges){
     if(!e.id||ids.has(e.id)||!e.a||!e.b)fail('TERMINAL','Thiếu đầu nối hoặc trùng ID '+e.id)
     ids.add(e.id);nodes.add(e.a);nodes.add(e.b)
-    if(e.kind==='diode'){
+    if(e.kind==='diode'||e.kind==='nmos'){
       if(!positive(e.ohms)||!Number.isFinite(e.drop)||e.drop<0||
-        (e.breakdown!==undefined&&!positive(e.breakdown)))fail('VALUE','Sai tham số diode '+e.id)
+        (e.kind==='diode'&&e.breakdown!==undefined&&!positive(e.breakdown))||
+        (e.kind==='diode'&&(e.breakdownOhms!==undefined&&!positive(e.breakdownOhms)||e.leak!==undefined&&!positive(e.leak))))fail('VALUE','Sai tham số '+e.id)
+      if(e.kind==='nmos'&&!e.gate)fail('TERMINAL','Thiếu cực điều khiển '+e.id)
     }else{
       if(!['R','L','C'].includes(e.kind))fail('MODEL','Chưa hỗ trợ '+e.id)
       if(!positive(e.value))fail('VALUE','Thiếu hoặc sai thông số '+e.id)
       if(e.kind!=='R'&&!dt)fail('STEP','C và L cần bước thời gian.')
     }
   }
+  for(const e of edges)if(e.kind==='nmos'&&!nodes.has(e.gate))fail('FLOATING','Không có mốc điện áp cho '+e.gate+'.')
   const reachable=new Set(fixed.keys())
   for(let i=0;i<nodes.size;i++){
     const before=reachable.size
@@ -92,15 +97,17 @@ export function analyze(net:Network,stepUs=0,previous?:Sample):Sample{
   const indices=new Map(unknown.map((node,i)=>[node,i]))
   // Piecewise linear diode modes: reverse breakdown, blocked, forward.
   // Start conducting to avoid a singular first guess on a series diode.
-  let modes=edges.map(e=>e.kind==='diode'?1:0) as number[]
+  let modes=edges.map(e=>e.kind==='diode'||e.kind==='nmos'?1:0) as number[]
   for(let iteration=0;iteration<32;iteration++){
     const matrix=Array.from({length:n},()=>Array<number>(n+1).fill(0))
     const stamps=edges.map((e,i)=>{
       let g=0,bias=0
       if(e.kind==='diode'){
-        g=modes[i]===0?0:1/e.ohms
-        bias=g*(modes[i]<0?e.breakdown!: -e.drop)
-      }else if(e.kind==='C'){
+        // A blocked junction carries only its stated leakage, if one is given.
+        g=modes[i]===0?(e.leak?1/e.leak:0):1/(modes[i]<0?e.breakdownOhms??e.ohms:e.ohms)
+        bias=modes[i]===0?0:g*(modes[i]<0?e.breakdown!: -e.drop)
+      }else if(e.kind==='nmos')g=modes[i]?1/e.ohms:0
+      else if(e.kind==='C'){
         g=e.value/dt
         bias=previous?-g*(previous.volts[e.a]-previous.volts[e.b]):0
       }else if(e.kind==='L'){
@@ -123,7 +130,7 @@ export function analyze(net:Network,stepUs=0,previous?:Sample):Sample{
     const voltage=new Map(fixed)
     unknown.forEach((node,i)=>voltage.set(node,x[i]))
     const delta=edges.map(e=>voltage.get(e.a)!-voltage.get(e.b)!)
-    const next=edges.map((e,i)=>e.kind!=='diode'?0:delta[i]>e.drop?1:delta[i]<-(e.breakdown??Infinity)?-1:0)
+    const next=edges.map((e,i)=>e.kind==='nmos'?Number(voltage.get(e.gate)!-voltage.get(e.b)!>e.drop):e.kind!=='diode'?0:delta[i]>e.drop?1:delta[i]<-(e.breakdown??Infinity)?-1:0)
     if(next.some((mode,i)=>mode!==modes[i])){modes=next;continue}
     const sums=new Map([...nodes].map(id=>[id,0]))
     const currents=edges.map((e,i)=>{

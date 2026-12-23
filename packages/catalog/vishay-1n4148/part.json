@@ -1,0 +1,17 @@
+{
+  "type": "vishay-1n4148",
+  "version": 1,
+  "family": "diode-1n4148",
+  "title": "Diode 1N4148",
+  "pins": [
+    {
+      "id": "A",
+      "label": "Anode · A"
+    },
+    {
+      "id": "K",
+      "label": "Cathode · K, phía có vạch"
+    }
+  ],
+  "internalGroups": []
+}

@@ -1,0 +1,9 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.farnell.com/datasheets/2605209.pdf#page=1",
+  "pins": {
+    "1": [-7.02, 0.25, 0],
+    "2": [7.02, 0.25, 0]
+  }
+}

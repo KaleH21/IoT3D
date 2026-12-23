@@ -5,11 +5,13 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {batch} from './pack-model.mjs'
 import {training} from '../../../packages/catalog/training.ts'
+import {hardware,hardwareFor,usbSupply,levelShifter,dividerModule,fullPlate,spdtSwitch,reedSwitch,glassFuse,
+  polarCapacitor,coil,thermistor,lightModule,trimPot,zenerDiode,bridgeRectifier} from '../../../packages/catalog/hardware.ts'
 import button from '../../../packages/catalog/omron-b3f-1000/mechanical.json' with {type:'json'}
 
 import {local} from '../../../packages/scene-3d/layout.ts'
 import {board as esp,plate as bread,tactileButton,spec} from '../../../packages/model/lab.ts'
-const extra=[esp,bread,tactileButton,'led-red','resistor','fan']
+const extra=[esp,bread,tactileButton,'led-red','resistor','fan',...hardware.map(m=>m.type)]
 const output=new URL('../src/models/',import.meta.url)
 mkdirSync(output,{recursive:true})
 const metal='#d5d9db',ivory='#fffdf1',dark='#171c24',blue='#194aa6',gold='#efb853'
@@ -103,6 +105,75 @@ function surface({pcb,pins,pixels}){
     return canvas.toDataURL().split(',')[1]
 }
 
+// Silkscreen drawn from the board files and datasheet figures, in mm from the centre.
+const silk={
+  [usbSupply]:{size:[20.32,10.16],corner:2.54,bg:'#123f8c',ink:'#f4f6fa',
+    holes:[[-7.62,-2.54,1.25],[7.62,-2.54,1.25]],
+    texts:[['GND',-5.08,2.159,1],['ID',-2.54,2.159,1],['D+',0,2.159,1],['D-',2.54,2.159,1],['5V',5.08,2.159,1],
+      ['Micro',-8,2.03,1.2,-90],['USB',-9.27,.89,1.2,-90]]},
+  [levelShifter]:{size:[15.24,12.7],corner:0,bg:'#c4161d',ink:'#fff',holes:[],
+    texts:['LV1','LV2','LV','GND','LV3','LV4'].map((t,i)=>[t,-6.35+2.54*i,3.6,.85])
+      .concat(['HV1','HV2','HV','GND','HV3','HV4'].map((t,i)=>[t,-6.35+2.54*i,-3.6,.85]))},
+  [dividerModule]:{analog:true,size:[30,22],corner:3,bg:'#14161a',ink:'#fff',holes:[[-11.3,-7.5,1.6],[-11.3,7.5,1.6]],
+    texts:[['Input<25V',2.6,-8.2,1.6],['GND',-8.6,-2.4,1.2,90],['Input',-8.6,2.7,1.2,90],
+      ['V2',12,7,1.5],['Analog Voltage Divider',3.2,9,1.65]]},
+  // Hole and header positions scaled from the vendor's drawing by its 2.54 mm pins.
+  [lightModule]:{rim:'#b4b6b2',size:[15,20],corner:0,bg:'#101215',ink:'#fff',
+    holes:[[-3.7,-5.7,.9],[4.3,-5.7,.9],[-5,-2.4,1.25],[5.4,-2.4,1.25],[-3.8,.7,1.15],[4.4,.7,1.15],[-3.6,5.8,.9],[4,5.8,.9]],
+    texts:[['KY-018',-6.4,2.1,1.7,-90],['S',-4.6,8.2,1.9],['−',5.3,8.2,1.9]]}
+}
+function boardArt({rim='#d8b260',size:[w,h],corner,bg,ink,holes,texts,pads,pixels,analog}){
+  const canvas=document.createElement('canvas')
+  canvas.width=pixels;canvas.height=Math.round(pixels*h/w)
+  const c=canvas.getContext('2d')
+  c.scale(canvas.width/w,canvas.height/h);c.translate(w/2,h/2)
+  c.beginPath();c.roundRect(-w/2,-h/2,w,h,corner);c.fillStyle=bg;c.fill()
+  c.fillStyle=rim
+  for(const [x,z,r] of holes){c.beginPath();c.arc(x,z,r+.85,0,7);c.fill()}
+  c.fillStyle='#d9d5c4'
+  for(const [x,z] of pads){c.beginPath();c.arc(x,z,.9,0,7);c.fill()}
+  c.globalCompositeOperation='destination-out'
+  for(const [x,z,r] of holes){c.beginPath();c.arc(x,z,r,0,7);c.fill()}
+  c.globalCompositeOperation='source-over'
+  c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle'
+  for(const [text,x,z,mm,turn=0] of texts){
+    c.save();c.translate(x,z);c.rotate(turn*Math.PI/180);c.font='bold '+mm+'px Arial';c.fillText(text,0,0);c.restore()
+  }
+  if(analog){
+    // Gravity analogue mark, apex towards the terminal, and the input warning.
+    c.fillRect(9.8,-9.5,2.8,3)
+    c.save();c.translate(11.2,-8);c.rotate(-Math.PI/2);c.fillStyle=bg;c.font='bold 2.5px Arial';c.fillText('A',0,.1);c.restore()
+    c.strokeStyle=ink;c.lineWidth=.3;c.beginPath();c.moveTo(-4.6,-9.6);c.lineTo(-6.3,-6.7);c.lineTo(-2.9,-6.7);c.closePath();c.stroke()
+    c.font='bold 1.9px Arial';c.fillText('!',-4.6,-7.8)
+  }
+  return canvas.toDataURL().split(',')[1]
+}
+function plateArt({w,h,holes,pixels}){
+  const canvas=document.createElement('canvas')
+  canvas.height=pixels;canvas.width=Math.round(pixels*w/h)
+  const c=canvas.getContext('2d')
+  c.scale(canvas.width/w,canvas.height/h);c.translate(w/2,h/2)
+  c.fillStyle='#fbf9f3';c.fillRect(-w/2,-h/2,w,h)
+  c.fillStyle='#d2cec4';c.fillRect(-1.5,-h/2,3,h)
+  for(const s of [-1,1]){c.fillStyle='#c9c5bb';c.fillRect(s*18.2-.15,-h/2,.3,h)}
+  // Rev 7 p.2: red beside each plus rail, black beside each minus rail.
+  for(const [x,color,mark] of [[-24.5,'#e2131a','+'],[-18.95,'#16181b','−'],[18.95,'#e2131a','+'],[24.5,'#16181b','−']]){
+    c.fillStyle=color;c.fillRect(x-.3,-74.5,.6,149)
+    c.textAlign='center';c.textBaseline='middle';c.font='bold 4px Arial'
+    for(const z of [-77.5,77.5])c.fillText(mark,x,z)
+  }
+  c.font='bold 1.7px Arial'
+  for(const [id,x,z] of holes){
+    c.fillStyle='#8c877c';c.fillRect(x-.75,z-.75,1.5,1.5)
+    c.fillStyle='#1d1e20';c.fillRect(x-.52,z-.52,1.04,1.04)
+    c.fillStyle='#30343a'
+    const n=/^([AJ])(\d+)$/.exec(id)
+    if(n&&(n[2]==='1'||n[2]%5===0))c.fillText(n[2],x+(n[1]==='A'?-2.2:2.2),z)
+    if(/^[A-J]1$/.test(id))c.fillText(id[0],x,z-2.3)
+  }
+  return canvas.toDataURL().split(',')[1]
+}
+
 function make(family,lod,atlas){
   const {add,finish}=batch()
   const fine=lod===0,mid=lod<2,n=[32,16,10][lod]
@@ -118,7 +189,7 @@ function make(family,lod,atlas){
     add(new T.TorusGeometry(r,t,fine?6:4,n).rotateX(-Math.PI/2).translate(x,y,z),c,'metal')
   }
   function print(x,y,z,w,h,front=false){
-    if(!mid&&family!==esp&&family!==bread)return
+    if(!mid&&family!==esp&&family!==bread&&!hardwareFor(family))return
     const geo=new T.PlaneGeometry(w,h)
     const uv=geo.attributes.uv
     for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
@@ -134,6 +205,27 @@ function make(family,lod,atlas){
     }
     add(new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:fine?6:3})
       .rotateX(-Math.PI/2).translate(0,y,0),c,group)
+  }
+  // PCB blank with its rounded outline and mounting holes, copper face on top.
+  function pcb(type,thick,edge){
+    const {size:[w,d],corner:r,holes,rim}=silk[type]
+    const outline=[]
+    for(const [sx,sz,start] of [[1,-1,-90],[1,1,0],[-1,1,90],[-1,-1,180]]){
+      const steps=r?(fine?6:mid?3:1):0
+      for(let i=0;i<=steps;i++){
+        const a=(start+(steps?90*i/steps:0))*Math.PI/180
+        outline.push([sx*(w/2-r)+r*Math.cos(a),sz*(d/2-r)+r*Math.sin(a)])
+      }
+    }
+    plate(outline,holes,thick,edge)
+    print(0,thick+.012,0,w,d)
+    for(const [x,z,q] of holes)if(mid)ring(x,thick,z,q+.35,.1,rim??gold)
+  }
+  // Two-terminal chip component with solder ends.
+  function chip(x,y,z,w,h,d,c,along='x'){
+    const X=along==='x'
+    box(x,y+h/2,z,X?w*.62:d,h,X?d:w*.62,c)
+    if(mid)for(const s of opposite)box(x+(X?s*w*.4:0),y+h/2,z+(X?0:s*w*.4),X?w*.2:d,h*.95,X?d:w*.2,metal)
   }
   function board(w,d,dx,dz,c){
     const holes=opposite.flatMap(a=>opposite.map(b=>[a*dx,b*dz,.9]))
@@ -386,6 +478,223 @@ function make(family,lod,atlas){
       }
       break
     }
+    case usbSupply:{
+      const t=1.02
+      pcb(family,t,'#0e3270')
+      // Outline from the 4UCONN_20329 package. Its 2.5 mm height is approximate.
+      box(0,t+1.25,-2.61,7.5,2.5,4.9,metal,.5)
+      box(0,t+1.3,-5.13,6.9,1.75,.16,dark)
+      box(0,t+1.55,-5.2,4.4,.45,.14,'#d9d5c8')
+      if(mid)for(const s of opposite){
+        box(s*4.05,t+.3,-2.66,.9,.6,1.6,metal)
+        box(s*1.7,t+2.52,-1.7,.75,.06,1.5,dark)
+      }
+      for(const [x,y,z] of Object.values(hardwareFor(family).at)){
+        for(const face of [y-.01,-.01])disk(x,face,z,.88,.05,gold,'headers')
+        for(const face of [y+.02,-.03])disk(x,face,z,.5,.05,dark,'headers')
+      }
+      break
+    }
+    case levelShifter:{
+      const t=1.6
+      pcb(family,t,'#8f1015')
+      for(const [x,y,z] of Object.values(hardwareFor(family).at)){
+        for(const face of [y-.01,-.01])disk(x,face,z,.94,.05,metal,'headers')
+        for(const face of [y+.02,-.03])disk(x,face,z,.51,.05,dark,'headers')
+      }
+      for(const x of [-5.66,-1.8,1.98,5.74]){
+        box(x,t+.6,-.08,2.9,1,1.3,'#1c1d20',.12)
+        for(const [dx,dz] of [[-.95,1.05],[.95,1.05],[0,-1.2]])box(x+dx,t+.12,dz-.08,.42,.22,.75,metal)
+        for(const z of [2.62,-2.62])chip(x,t,z,1.6,.45,.8,'#1a1b1e')
+      }
+      break
+    }
+    case dividerModule:{
+      const t=1.6
+      pcb(family,t,'#24262b')
+      // Screw terminal, wire entry towards -X, sloped shoulder.
+      const profile=[[-8,t],[-8,t+5.6],[-6.3,t+10.3],[-.2,t+10.3],[.8,t+6],[.8,t]]
+      const side=new T.Shape(profile.map(([x,y])=>new T.Vector2(x,y)))
+      add(new T.ExtrudeGeometry(side,{depth:11,bevelEnabled:false}).translate(0,0,-5.5),'#5cab54')
+      for(const z of [-2.54,2.54]){
+        disk(-3.7,-.02,z,1,.08,metal)
+        disk(-3.7,t+10.3,z,1.95,.1,'#2e5f2a')
+        disk(-3.7,t+10.33,z,1.75,.14,metal)
+        if(mid)for(const turn of [0,Math.PI/2])
+          add(new T.BoxGeometry(2.7,.05,.5).rotateY(turn+.6).translate(-3.7,t+10.41,z),'#55585c')
+        box(-8.01,t+2.7,z,.1,3.4,3.4,'#23431f')
+      }
+      // Horizontal PH2.0 housing, opening towards +X.
+      box(11.7,t+2.4,0,6.8,4.8,10,ivory,.3)
+      box(15.05,t+2.7,0,.2,3.4,7.6,'#b9b5a8')
+      for(const s of opposite){box(8,t+1.6,s*4.5,2.4,3.2,1,ivory,.1);box(12.4,t+4.82,s*2.6,3,.06,.8,'#c2beb0')}
+      for(const z of [-2,0,2]){box(7,t+.15,z,2.6,.28,.55,metal);box(8.2,t+1,z,.4,1.8,.5,metal)}
+      chip(2.8,t,-3.8,2,.5,1.25,'#1c1c1f');chip(2.8,t,-.5,2,.5,1.25,'#1c1c1f');chip(2.8,t,2.8,2,.5,1.25,'#1c1c1f')
+      box(3,t+.45,6.2,2.2,.9,1.25,'#e9f1e4')
+      if(mid)for(const s of opposite)box(3+s*1.45,t+.3,6.2,.8,.6,1.25,metal)
+      break
+    }
+    case fullPlate:{
+      const [w,d,h]=hardwareFor(family).body
+      box(0,h/2-.01,0,w,h-.02,d,'#eeebe1',.6)
+      print(0,h+.005,0,w-.4,d-.4)
+      // The centre trench is open at both short ends.
+      if(mid)for(const s of opposite)box(0,h-1.6,s*d/2,3,3.2,.08,'#bdb8ac')
+      if(fine)for(const {id} of hardwareFor(family).pins){
+        const [x,,z]=local(family,id)
+        box(x,h+.02,z+.3,.72,.03,.12,'#ac9567')
+      }
+      break
+    }
+    case spdtSwitch:{
+      // Catalogue p.187: 11.6 x 4.0 x 5.4 body on 4.7 mm terminals.
+      const foot=4.7
+      box(0,foot+2.7,0,11.6,5.4,4,'#1d1e20',.2)
+      box(0,foot+5.42,0,6.4,.05,2.3,'#0b0c0d')
+      box(-1.25,foot+6.4,0,2,2,2,'#2f3135',.1,'actuator')
+      if(mid)for(let i=-1;i<2;i++)box(-1.25+i*.55,foot+7.42,0,.2,.06,1.9,'#45484d',0,'actuator')
+      if(mid)for(const s of opposite)box(s*5.82,foot+2.6,0,.06,3,2.4,'#2b2c2f')
+      box(0,foot-.02,0,11,.1,3.4,'#8a5a34')
+      for(const x of [-2.5,0,2.5]){
+        box(x,foot/2+.3,0,.6,foot-.6,.5,metal,0,'headers')
+        add(new T.ConeGeometry(.35,.6,fine?8:4).rotateX(Math.PI).translate(x,.3,0),metal,'headers')
+      }
+      break
+    }
+    case reedSwitch:{
+      const y=1.1,r=.9
+      const glass=[[-5.08,.2],[-4.8,.6],[-4.3,r],[4.3,r],[4.8,.6],[5.08,.2]]
+      add(new T.LatheGeometry(glass.map(([x,q])=>new T.Vector2(q,x)),[32,16,12][lod]).rotateZ(-Math.PI/2).translate(0,y,0),'#8ccbb9','lens')
+      // Overlapping blades with an open gap. The contact state is not drawn.
+      box(-2,y-.13,0,5.4,.12,.75,metal)
+      box(2,y+.13,0,5.4,.12,.75,metal)
+      for(const s of opposite){
+        box(s*5.6,y,0,1.3,.22,.5,metal)
+        box(s*6.22,y/2+.05,0,.2,y,.6,metal)
+        box(s*7.02,.1,0,1.58,.2,1,metal,.05)
+        if(mid)disk(s*7.02,.21,0,.3,.02,'#aeb5ba')
+      }
+      break
+    }
+    case glassFuse:{
+      const y=2.6
+      const tube=(r,length,x,c,group)=>add(new T.CylinderGeometry(r,r,length,[32,16,12][lod]).rotateZ(Math.PI/2).translate(x,y,0),c,group??'metal')
+      for(const s of opposite){
+        tube(2.6,5.1,s*7.45,metal)
+        if(mid)tube(2.35,.12,s*10.0,'#aab0b4')
+      }
+      tube(2.3,10,0,'#dfeceb','lens')
+      tube(.09,10.4,0,'#8f8a80','metal')
+      if(mid)tube(2.62,.25,-5.3,'#b8bec2')
+      break
+    }
+    case 'vishay-k104k15x7r':{
+      // Dipped epoxy: a rounded bead over the seating plane, size code 15.
+      const bead=new T.SphereGeometry(1,n,[20,10,6][lod])
+      const at=bead.attributes.position
+      for(let i=0;i<at.count;i++){
+        const f=q=>Math.sign(q)*Math.abs(q)**.72
+        at.setXYZ(i,2*f(at.getX(i)),2+2*f(at.getY(i)),1.3*at.getZ(i))
+      }
+      bead.computeVertexNormals()
+      add(bead,'#23242a')
+      break
+    }
+    case polarCapacitor:{
+      const tall=11.5
+      disk(0,tall/2+.1,0,4,tall-.5,'#17181c')
+      disk(0,tall-.12,0,3.55,.24,'#c3c8cc')
+      if(mid)for(const turn of [0,Math.PI/2])add(new T.BoxGeometry(5.2,.04,.18).rotateY(turn).translate(0,tall-.02,0),'#7c8287','metal')
+      ring(0,tall-.25,0,3.72,.26,'#1f2025')
+      disk(0,.12,0,3.6,.24,'#2b2622')
+      // The light stripe faces the negative lead, +X.
+      add(new T.CylinderGeometry(4.02,4.02,tall-1,[12,6,3][lod],1,true,Math.PI/2-.42,.84).translate(0,tall/2+.1,0),'#cfd3d8')
+      if(mid)for(const y of [3,5.7,8.4])box(4.03,y,0,.05,1.3,.42,'#24262b')
+      break
+    }
+    case coil:{
+      disk(0,6,0,4.35,11.6,'#16171b')
+      disk(0,11.9,0,3.9,.2,'#5b5f66')
+      ring(0,11.75,0,4.05,.25,'#202227')
+      disk(0,.1,0,3.9,.2,'#5b5f66')
+      if(fine)for(const y of [2.4,9.6])ring(0,y,0,4.33,.06,'#2a2c32')
+      break
+    }
+    case thermistor:{
+      const bead=new T.SphereGeometry(1,n,[18,10,6][lod]).scale(1.65,2.3,1.5).translate(0,3.7,0)
+      add(bead,'#2c2f35')
+      add(new T.CylinderGeometry(.72,1.5,1.7,n).scale(1,1,.8).translate(0,.85,0),'#2c2f35')
+      add(new T.SphereGeometry(.62,Math.max(8,n/2),6).translate(0,5.4,0),'#2f6fd0')
+      break
+    }
+    case 'vishay-1n4148':case 'vishay-1n4007':case zenerDiode:{
+      const [length,wide]=hardwareFor(family).body,r=wide/2,signal=family==='vishay-1n4148'
+      const count=[32,16,12][lod],e=signal?.35:.12
+      const outline=[[-length/2,signal?r*.55:r-.1],[-length/2+e,r],[length/2-e,r],[length/2,signal?r*.55:r-.1]]
+      for(const s of opposite)outline[s<0?'unshift':'push']([s*length/2,.02])
+      add(new T.LatheGeometry(outline.map(([x,q])=>new T.Vector2(q,x)),count).rotateZ(-Math.PI/2).translate(0,r,0),signal?'#d0622b':'#1b1c20',signal?'lens':'plastic')
+      // Cathode band towards the second lead, +X.
+      const wide2=signal?.62:.55
+      add(new T.CylinderGeometry(r+.012,r+.012,wide2,count,1,true).rotateZ(Math.PI/2).translate(length/2-(signal?.75:.85),r,0),signal?'#141416':'#c9ccd0')
+      if(signal){
+        for(const s of opposite)add(new T.CylinderGeometry(.42,.42,1.25,count).rotateZ(Math.PI/2).translate(s*.85,r,0),metal,'metal')
+        box(0,r,0,.4,.5,.5,'#3a3d44')
+      }else if(mid)add(new T.TorusGeometry(r-.05,.05,4,count).rotateY(Math.PI/2).translate(-length/2+.12,r,0),'#26282d')
+      break
+    }
+    case bridgeRectifier:{
+      // MKT-N04D: 8.28 x 6.35 x 2.75 body on 4.25 mm leads. Chamfer on the plus side.
+      const y=4.25,h=2.75
+      const side=new T.Shape([[-4.14,y],[4.14,y],[4.14,y+h-1],[3.2,y+h],[-4.14,y+h]].map(([a,b])=>new T.Vector2(a,b)))
+      add(new T.ExtrudeGeometry(side,{depth:6.35,bevelEnabled:false}).translate(0,0,-3.175),'#1d1e22')
+      for(const x of [-2.55,2.55])for(const s of opposite){
+        box(x,y+1.45,s*3.5,1,.28,.9,metal,0,'headers')
+        box(x,y+.45,s*3.81,1,2.1,.28,metal,0,'headers')
+        box(x,1.75,s*3.81,.52,3.5,.28,metal,0,'headers')
+      }
+      const mark=(x,z,w,d)=>box(x,y+h+.012,z,w,.03,d,'#e8eaec')
+      mark(-2.55,-2,1,.22);mark(2.35,-2,1,.22);mark(2.35,-2,.22,1)
+      for(const x of [-2.55,2.35]){mark(x-.3,1.95,.5,.2);mark(x+.3,2.1,.5,.2)}
+      if(mid)for(const s of opposite)box(0,y+1.45,s*3.18,8.1,.06,.03,'#33353b')
+      if(fine)for(const x of [-2.55,2.55])for(const s of opposite)disk(x,.05,s*3.81,.2,.1,metal,'headers',8)
+      break
+    }
+    case trimPot:{
+      // 6.60 x 4.88 x 6.99 body on 5.46 mm pins. Rotor centre 3.84 mm from the front.
+      const y=5.46,blue='#1f63b5'
+      box(0,y+2.44,.35,6.6,4.88,6.29,blue,.15)
+      box(0,y+2.1,-3.1,5.2,4.2,.79,blue)
+      for(const x of [-2.2,0,2.2])if(mid)box(x,y+2.2,3.48,.55,3.6,.03,'#184f92')
+      disk(0,y+4.86,-.345,2.45,.06,'#12386a')
+      disk(0,y+4.87,-.345,1.95,.08,'#e9ecef')
+      for(const turn of [0,Math.PI/2])add(new T.BoxGeometry(2.77,.05,.64).rotateY(turn+.5).translate(0,y+4.9,-.345),'#5d646c')
+      box(-2.5,y+4.875,2.9,.5,.01,.5,'#dfe7f2')
+      for(const [x,,z] of Object.values(hardwareFor(family).at)){
+        disk(x,y/2,z,.23,y,metal,'headers',[12,8,6][lod])
+      }
+      break
+    }
+    case lightModule:{
+      const t=1.6
+      pcb(family,t,'#1b1d20')
+      box(.25,t+1.25,8.15,7.62,2.5,2.4,dark)
+      for(const [x,,z] of Object.values(hardwareFor(family).at)){
+        box(x,t+1.4,8.15,.64,3,.64,metal,0,'headers')
+        box(x,3,(8.15+z+1.2)/2,.64,.64,z+1.2-8.15,metal,0,'headers')
+      }
+      chip(.25,t,4.6,2,.5,1.25,'#1c1c1f')
+      // LDR folded over the board edge, GL5528 outline.
+      const face=new T.CylinderGeometry(2.55,2.55,2.1,[32,16,12][lod]).scale(1,1,.86).rotateX(-Math.PI/2).translate(.25,3.8,-12.6)
+      add(face,'#b4573a')
+      add(new T.CylinderGeometry(2.3,2.3,.05,[32,16,12][lod]).scale(1,1,.84).rotateX(-Math.PI/2).translate(.25,3.8,-13.68),'#f0dcc0')
+      if(mid)for(let i=-2;i<=2;i++)add(new T.BoxGeometry(2.6,.24,.05).translate(.25,3.8+i*.62,-13.72),'#8a2a1c')
+      for(const x of [-1.7,2.2]){
+        const wire=new T.CatmullRomCurve3([[x,t,.8],[x,t+1.1,-.6],[x,3.5,-6],[x*.77+.05,3.8,-11.6]].map(q=>new T.Vector3(...q)))
+        add(new T.TubeGeometry(wire,[14,7,4][lod],.25,[8,5,4][lod]),metal,'metal')
+        disk(x,t+.05,.8,.85,.12,metal)
+      }
+      break
+    }
     default:throw Error(family)
   }
   return finish(pivot,atlas)
@@ -395,6 +704,8 @@ const families=[...training.map(m=>m.family),...extra]
 const latest=Math.max(...['bake-models.mjs','pack-model.mjs','../../../packages/scene-3d/layout.ts',
   '../../../packages/catalog/omron-b3f-1000/mechanical.json',
   '../../../packages/catalog/omron-b3f-1000/anchors.json','../../../packages/catalog/training.ts',
+  '../../../packages/catalog/hardware.ts',...hardware.flatMap(({type})=>['part','anchors','mechanical']
+    .filter(name=>name!=='anchors'||existsSync(new URL('../../../packages/catalog/'+type+'/anchors.json',import.meta.url))).map(name=>'../../../packages/catalog/'+type+'/'+name+'.json')),
   ...[esp,bread].map(type=>'../../../packages/catalog/'+type+'/part.json')]
   .map(path=>statSync(new URL(path,import.meta.url)).mtimeMs))
 if(process.argv.includes('--ensure')&&families.every(f=>[0,1,2].every(i=>{
@@ -415,6 +726,14 @@ try{
         const pins=spec({type:family,version:1}).pins.map(({id,label})=>({id,label,at:local(family,id)}))
         const png=await page.evaluate(surface,{pcb:family===esp,pins,pixels:[1024,512,256][lod]})
         atlas.push(Buffer.from(png,'base64'))
+      }
+      if(silk[family]){
+        const pads=Object.values(hardwareFor(family).at).filter(([,y])=>y<1.7).map(([x,,z])=>[x,z])
+        atlas.push(Buffer.from(await page.evaluate(boardArt,{...silk[family],pads,pixels:[1024,512,256][lod]}),'base64'))
+      }
+      if(family===fullPlate){
+        const {body:[w,,],pins}=hardwareFor(family),holes=pins.map(({id})=>{const [x,,z]=local(family,id);return [id,x,z]})
+        atlas.push(Buffer.from(await page.evaluate(plateArt,{w:w-.4,h:hardwareFor(family).body[1]-.4,holes,pixels:[2048,1024,512][lod]}),'base64'))
       }
       const glb=make(family,lod,atlas)
       writeFileSync(new URL(family+'-'+lod+'.glb',output),glb)

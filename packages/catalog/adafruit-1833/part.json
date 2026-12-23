@@ -1,0 +1,29 @@
+{
+  "type": "adafruit-1833",
+  "version": 1,
+  "family": "usb-supply",
+  "title": "Nguồn USB Micro-B",
+  "pins": [
+    {
+      "id": "GND",
+      "label": "GND · mốc 0 V"
+    },
+    {
+      "id": "ID",
+      "label": "ID · chưa dùng trong lab"
+    },
+    {
+      "id": "DP",
+      "label": "D+ · chưa mô phỏng dữ liệu"
+    },
+    {
+      "id": "DM",
+      "label": "D− · chưa mô phỏng dữ liệu"
+    },
+    {
+      "id": "5V",
+      "label": "VBUS · 5 V danh định"
+    }
+  ],
+  "internalGroups": []
+}

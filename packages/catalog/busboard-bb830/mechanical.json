@@ -1,0 +1,27 @@
+{
+  "type": "busboard-bb830",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "BusBoard BB830",
+  "variant": "830 lỗ, Rev 7",
+  "datasheet": "https://www.busboard.com/documents/datasheets/BPS-DAT-(BB830)-Datasheet.pdf",
+  "page": 2,
+  "body": [54.6, 165.1, 8.5],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.busboard.com/documents/datasheets/BPS-DAT-(BB830)-Datasheet.pdf#page=1",
+    "https://www.busboard.com/documents/datasheets/BPS-DAT-(BB830)-Datasheet.pdf#page=2"
+  ],
+  "ratings": {
+    "volts": 36,
+    "amps": 2
+  },
+  "ratingSource": "https://www.busboard.com/documents/datasheets/BPS-DAT-(BB830)-Datasheet.pdf#page=1",
+  "limits": [
+    "chiều cao 8,5 mm lấy gần đúng",
+    "thanh nguồn liền mạch theo hình tiếp điểm trang 2, các khoảng trống chỉ là không có lỗ",
+    "lẫy ghép cạnh chưa dựng"
+  ]
+}

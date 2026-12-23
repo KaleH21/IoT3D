@@ -1,0 +1,10 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://sten-eswitch-13110800-production.s3.amazonaws.com/system/asset/product_line/data_sheet/119/EG.pdf#page=2",
+  "pins": {
+    "1": [-2.5, 0, 0],
+    "2": [0, 0, 0],
+    "3": [2.5, 0, 0]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "type": "sparkfun-bob-12009",
+  "version": 1,
+  "family": "level-shifter",
+  "title": "Chuyển mức BOB-12009",
+  "pins": [
+    {
+      "id": "LV1",
+      "label": "LV1 · kênh 1"
+    },
+    {
+      "id": "LV2",
+      "label": "LV2 · kênh 2"
+    },
+    {
+      "id": "LV",
+      "label": "LV · nguồn miền thấp"
+    },
+    {
+      "id": "GND_L",
+      "label": "GND phía LV"
+    },
+    {
+      "id": "LV3",
+      "label": "LV3 · kênh 3"
+    },
+    {
+      "id": "LV4",
+      "label": "LV4 · kênh 4"
+    },
+    {
+      "id": "HV1",
+      "label": "HV1 · kênh 1"
+    },
+    {
+      "id": "HV2",
+      "label": "HV2 · kênh 2"
+    },
+    {
+      "id": "HV",
+      "label": "HV · nguồn miền cao"
+    },
+    {
+      "id": "GND_H",
+      "label": "GND phía HV"
+    },
+    {
+      "id": "HV3",
+      "label": "HV3 · kênh 3"
+    },
+    {
+      "id": "HV4",
+      "label": "HV4 · kênh 4"
+    }
+  ],
+  "internalGroups": [
+    [
+      "GND_L",
+      "GND_H"
+    ]
+  ]
+}

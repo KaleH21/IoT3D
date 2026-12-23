@@ -1,0 +1,10 @@
+{
+  "view": "top",
+  "unit": "mm",
+  "source": "https://www.bourns.com/docs/Product-Datasheets/3362.pdf#page=1",
+  "pins": {
+    "1": [-2.54, 0, -0.035],
+    "2": [0, 0, -2.575],
+    "3": [2.54, 0, -0.035]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "bourns-rlb0914-102kl",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Bourns RLB0914-102KL",
+  "variant": "1000 µH ±10%, 2,1 Ω, Ø8,7 × 12 mm",
+  "datasheet": "https://www.bourns.com/docs/Product-Datasheets/RLB.pdf",
+  "page": 1,
+  "body": [8.7, 8.7, 12],
+  "leads": {
+    "gap": 2,
+    "rise": 1.5,
+    "root": 2.5,
+    "attach": 0
+  },
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://www.bourns.com/docs/Product-Datasheets/RLB.pdf#page=1",
+    "https://www.bourns.com/docs/Product-Datasheets/RLB.pdf#page=6"
+  ],
+  "henries": 0.001,
+  "ohms": 2.1,
+  "ratings": {
+    "amps": 0.42,
+    "saturation": 0.65
+  },
+  "ratingSource": "https://www.bourns.com/docs/Product-Datasheets/RLB.pdf#page=6",
+  "limits": [
+    "điện trở dây lấy giá trị tối đa 2,1 Ω",
+    "bão hòa lõi, tổn hao và điện dung ký sinh chưa mô phỏng"
+  ]
+}

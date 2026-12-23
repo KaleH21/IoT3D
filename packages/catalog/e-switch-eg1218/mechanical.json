@@ -1,0 +1,28 @@
+{
+  "type": "e-switch-eg1218",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "E-Switch EG1218",
+  "variant": "SPDT ON-ON, chân thẳng",
+  "datasheet": "https://sten-eswitch-13110800-production.s3.amazonaws.com/system/asset/product_line/data_sheet/119/EG.pdf",
+  "page": 2,
+  "body": [11.6, 4, 12.1],
+  "license": "Chỉ liên kết tham khảo",
+  "photos": [
+    "https://sten-eswitch-13110800-production.s3.amazonaws.com/system/asset/product_line/data_sheet/119/EG.pdf#page=2",
+    "https://www.digikey.com/en/products/detail/e-switch/EG1218/101726"
+  ],
+  "contactOhms": 0.02,
+  "ratings": {
+    "volts": 30,
+    "amps": 0.2
+  },
+  "ratingSource": "https://www.digikey.com/en/products/detail/e-switch/EG1218/101726",
+  "limits": [
+    "chiều gạt nối chân 1 hoặc 3 theo quy ước của lab, chưa đo mẫu thật",
+    "trạng thái giữa hành trình và dội tiếp điểm chưa mô phỏng",
+    "thân đứng trên đầu chân, chưa cắm vào breadboard"
+  ]
+}

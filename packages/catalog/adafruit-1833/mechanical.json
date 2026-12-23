@@ -1,0 +1,26 @@
+{
+  "type": "adafruit-1833",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "Adafruit 1833",
+  "variant": "USB Micro-B Breakout Board",
+  "datasheet": "https://github.com/adafruit/Adafruit-SMT-Breakout-PCBs/blob/master/microB.brd",
+  "body": [20.32, 10.16, 3.52],
+  "license": "CC BY-SA 3.0",
+  "photos": [
+    "https://cdn-shop.adafruit.com/970x728/1833-04.jpg",
+    "https://cdn-shop.adafruit.com/970x728/1833-06.jpg"
+  ],
+  "ratings": {
+    "volts": 5,
+    "amps": 0.5
+  },
+  "ratingSource": "USB 2.0, cổng đã cấu hình công suất cao",
+  "limits": [
+    "chiều cao đầu USB 2,5 mm lấy gần đúng",
+    "USB và dữ liệu D+/D− chưa mô phỏng",
+    "PCB dày 1,02 mm theo nhà phân phối"
+  ]
+}

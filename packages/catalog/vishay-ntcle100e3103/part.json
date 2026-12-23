@@ -1,0 +1,17 @@
+{
+  "type": "vishay-ntcle100e3103",
+  "version": 1,
+  "family": "thermistor-ntc",
+  "title": "Nhiệt trở NTC 10 kΩ",
+  "pins": [
+    {
+      "id": "1",
+      "label": "Chân 1"
+    },
+    {
+      "id": "2",
+      "label": "Chân 2"
+    }
+  ],
+  "internalGroups": []
+}

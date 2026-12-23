@@ -1,5 +1,6 @@
 import { buildConnectivity } from './connectivity.ts'
-import { board, catalog, spec, isButton, tactileButton, virtualButton, type Lab } from '../model/lab.ts'
+import { board, catalog, spec, isButton, isPlate, contactPairs, virtualButton, type Lab } from '../model/lab.ts'
+import {glassFuse,hardwareFor} from '../catalog/hardware.ts'
 
 export type Snapshot = {
   lights: { id: string, ma: number, gpio?: number }[]
@@ -12,15 +13,15 @@ export function circuit(p: Lab) {
   const outputs=new Map<number,number>()
   const signal={input:0}
   let mask=0
-  let active=network(p,[],outputs,signal)
+  // Join contact groups for the held switches. Keep the project immutable.
+  const contacts=(held:number)=>[...switches.flatMap((part,i)=>contactPairs(part,!!(held&(1<<i)))),
+    ...p.parts.filter(part=>part.type===glassFuse).flatMap(part=>contactPairs(part,false))]
+  let active=network(p,contacts(0),outputs,signal)
   function setButtons(next:number){
     const changed=mask^next
     if(!changed)return
-    if(switches.some((part,i)=>part.type===tactileButton&&(changed&(1<<i)))){
-      // Join the two contact groups only while held. Keep the project immutable.
-      const contacts:[string,string][]=switches.filter((part,i)=>part.type===tactileButton&&(next&(1<<i)))
-        .map(({id})=>[id+'.1',id+'.3'])
-      const updated=network(p,contacts,outputs,signal)
+    if(switches.some((part,i)=>part.type!==virtualButton&&(changed&(1<<i)))){
+      const updated=network(p,contacts(next),outputs,signal)
       updated.setButtons(next)
       if(!updated.errors.length)for(const pin of outputs.keys())updated.read(pin)
       active=updated
@@ -142,6 +143,10 @@ function network(p:Lab,contacts:[string,string][],outputs:Map<number,number>,sig
   }
   function snapshot(): Snapshot {
     const notes = [...errors]
+    for(const part of p.parts){
+      if(hardwareFor(part.type)&&!isPlate(part.type)&&!isButton(part)&&part.type!==glassFuse)
+        notes.push(part.id+' chưa mô phỏng cùng ESP32. Tách mạch này sang dự án không có bo rồi dùng Đo mạch DC.')
+    }
     for(const button of buttons){
       if(!button.grounded)notes.push(button.id+'.GND chưa nối về GND của ESP32.')
     }

@@ -1,0 +1,51 @@
+{
+  "type": "vishay-1n4733a",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "license": "Chỉ liên kết tham khảo",
+  "product": "Vishay 1N4733A",
+  "variant": "5,1 V tại 49 mA, DO-41",
+  "datasheet": "https://www.vishay.com/docs/85816/1n4728a.pdf",
+  "page": 3,
+  "body": [4.1, 2.6, 2.6],
+  "leads": {
+    "gap": 4,
+    "rise": 2,
+    "root": 2.05,
+    "attach": 1.3
+  },
+  "photos": [
+    "https://www.vishay.com/docs/85816/1n4728a.pdf#page=1",
+    "https://www.vishay.com/docs/85816/1n4728a.pdf#page=3"
+  ],
+  "points": [
+    [
+      0.001,
+      0.7025
+    ],
+    [
+      0.2,
+      1.2
+    ]
+  ],
+  "leakOhms": 100000,
+  "zener": {
+    "volts": 5.1,
+    "amps": 0.049,
+    "ohms": 7,
+    "knee": 0.005
+  },
+  "ratings": {
+    "amps": 0.178,
+    "watts": 1.3
+  },
+  "ratingSource": "https://www.vishay.com/docs/85816/1n4728a.pdf#page=2",
+  "limits": [
+    "vùng đánh thủng là đường thẳng 7 Ω qua 5,1 V tại 49 mA",
+    "dưới 5 mA điện áp thật thấp hơn mô hình",
+    "chiều thuận nối ước lượng 0,7 V với giới hạn 1,2 V tại 200 mA",
+    "nhiệt độ và sai số 5% chưa mô phỏng"
+  ]
+}

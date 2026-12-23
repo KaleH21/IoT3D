@@ -1,0 +1,29 @@
+{
+  "type": "sparkfun-bob-12009",
+  "version": 1,
+  "unit": "mm",
+  "accessed": "2026-12-23",
+  "photoUse": "reference-only",
+  "product": "SparkFun BOB-12009",
+  "variant": "Logic Level Converter Bi-Directional, 4 kênh BSS138",
+  "datasheet": "https://github.com/sparkfun/Logic_Level_Bidirectional/blob/master/Hardware/Logic_Level_Bidirectional.brd",
+  "body": [15.24, 12.7, 2.75],
+  "license": "CC BY-SA 3.0",
+  "photos": [
+    "https://cdn.sparkfun.com/assets/parts/8/5/2/2/12009-06.jpg",
+    "https://www.sparkfun.com/sparkfun-logic-level-converter-bi-directional.html"
+  ],
+  "pullUpOhms": 10000,
+  "mosfet": {
+    "part": "BSS138",
+    "threshold": 1.3,
+    "ohms": 6,
+    "bodyDrop": 0.8,
+    "source": "https://www.onsemi.com/pdf/datasheet/bss138-d.pdf#page=2"
+  },
+  "limits": [
+    "PCB dày 1,6 mm lấy gần đúng",
+    "điện dung, thời gian lên và tốc độ kênh chưa mô phỏng",
+    "lỗ chưa hàn chân cắm"
+  ]
+}

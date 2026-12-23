@@ -1,0 +1,17 @@
+{
+  "type": "bourns-rlb0914-102kl",
+  "version": 1,
+  "family": "inductor",
+  "title": "Cuộn cảm 1 mH",
+  "pins": [
+    {
+      "id": "1",
+      "label": "Chân 1"
+    },
+    {
+      "id": "2",
+      "label": "Chân 2"
+    }
+  ],
+  "internalGroups": []
+}
