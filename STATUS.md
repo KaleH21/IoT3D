@@ -19,6 +19,10 @@
 
 ## Lịch sử phiên
 
+### 24/12/2026 · Review GLB độc lập
+
+Trang [review](apps/web/review.html) mở mô hình IoTLab và [danh mục Innerscene](apps/web/innerscene.json). Đã loại GLB cảnh báo tải hàng loạt. Chưa có GLB gốc Innerscene. Bước tiếp theo là kiểm tra [nhập file](docs/innerscene.md) với bản gốc được cấp. Không thay đổi mốc mô phỏng.
+
 ### 23/12/2026 · M04.1 · Kiểm tra GLB và WebGL 2 khi build
 
 Đã ghi quy tắc vào [AGENTS.md](AGENTS.md). Chạy `pnpm models:check` để kiểm tra riêng hoặc `pnpm build` để kiểm tra trước khi đóng gói. [Kết quả trên Iris Xe](docs/evidence/M04.md) gồm 57 mô hình, 171 GLB và 513 lượt vẽ. M04.1 vẫn đang làm vì ngoại hình, chân và hành vi phải được đối chiếu theo từng biến thể.

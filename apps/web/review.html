@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thư viện Innerscene · IoTLab 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#152a32;font:14px system-ui;background:#f3f6f7}
+header,footer,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{height:64px;padding:0 24px;background:#fff;border-bottom:1px solid #d7e4e6}
+strong,a{color:#006b61}strong{font-size:19px}header span{border-left:1px solid #cadbdd;padding-left:14px}
+main{display:grid;grid-template-columns:320px 1fr;height:calc(100dvh - 64px)}
+aside{background:white;display:flex;flex-direction:column;gap:10px;padding:18px;min-height:0}
+input,select,button,footer a{font:inherit;padding:10px 12px;background:white;border:1px solid #cadbdd;border-radius:8px;color:inherit;cursor:pointer;text-decoration:none}
+input{cursor:text}button:hover,footer a:hover{background:#ecf8f7}
+#list{overflow:auto}#list button{display:block;text-align:left;width:100%;margin-bottom:5px;border-color:transparent;line-height:1.45}
+#list button[aria-pressed=true]{background:#d6f4ef;color:#00574f}
+small,#count,#info{display:block;color:#48616b}small{margin-top:4px}
+section{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:0;padding:24px}
+h1{font-size:clamp(18px,2vw,26px);margin:4px 0 8px}
+#stage{position:relative;min-height:0;background:radial-gradient(#cddcde .85px,transparent 1px) center/20px 20px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+nav{justify-content:center;margin:10px 0 18px}
+footer{border-top:1px solid #cadbdd;padding-top:14px}
+#save{background:#006b61;color:white;margin-left:auto}
+@media(max-width:760px){main{display:flex;flex-direction:column-reverse;height:auto}section{padding:14px;min-height:65dvh}aside{height:55dvh}header{padding:0 12px}nav,footer{gap:5px}footer span{width:100%}}
+</style>
+<header><strong>IoTLab 3D</strong><span>Thư viện GLB</span></header>
+<main>
+<aside>
+<select id="library" aria-label="Thư viện"><option value="local">IoTLab · Có sẵn</option><option value="external">Innerscene · Danh mục CC0</option></select>
+<input type="search" id="query" aria-label="Tìm mô hình" placeholder="Tìm ESP32, LoRa, USB…">
+<select id="group" aria-label="Nhóm linh kiện"><option value="">Tất cả nhóm</option></select>
+<div id="count"></div><div id="list"></div>
+</aside>
+<section>
+<div><small id="origin"></small>
+<h1 id="title">Thư viện linh kiện</h1><div id="info" role="status"></div></div>
+<div id="stage"><canvas aria-label="Mô hình 3D"></canvas>
+<div id="missing" hidden style="position:relative;background:white;padding:20px;margin:24px auto;max-width:420px">
+<p>Chọn “Nguồn ↗” để xem hoặc tải riêng GLB. Chọn file gốc bên dưới để đối chiếu mã SHA-256 và xem tại đây.</p>
+<input id="file" type="file" accept=".glb" style="width:100%" aria-label="Chọn GLB Innerscene">
+<p>File chỉ mở trong phiên này.</p></div></div>
+<div><nav><button>Phối cảnh</button><button>Mặt trên</button><button>Mặt dưới</button><button>Mặt bên</button></nav>
+<footer><span>Kéo để xoay · Cuộn để thu phóng</span><a id="save" download>Tải GLB</a><a id="source" target="_blank" rel="noopener">Nguồn ↗</a></footer></div>
+</section>
+</main>
+<script type="module" src="./review.js"></script>
+</html>

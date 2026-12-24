@@ -1,0 +1,345 @@
+[
+  {
+    "id": "push-push-nano-sim-connector-on-a-pcb-052dd2c3",
+    "title": "Push-push nano SIM connector on a PCB",
+    "category": "connectors",
+    "fileHash": "1b64dcb394cf9c78ad6aefefb686431c5ed5240e4af5fc48963cc1e2f2c5c973",
+    "size": 172756
+  },
+  {
+    "id": "esp32-lora-dev-board-with-stubby-868-915-mhz-antenna-d6c2f53c",
+    "title": "ESP32 LoRa dev board with stubby 868/915 MHz antenna",
+    "category": "boards",
+    "fileHash": "fbe70d9d782319656384a91cf092d3b9795f63e8a9af8392cdd0140e4921c390",
+    "size": 1442912
+  },
+  {
+    "id": "esp32-lora-dev-board-with-oled-u-fl-lead-to-sma-2eafb290",
+    "title": "ESP32 LoRa dev board with OLED, u.FL lead to SMA",
+    "category": "boards",
+    "fileHash": "40632805dcc815ba04ca205120d92b456ac15950870f65f0aec4474b129eecd6",
+    "size": 1657172
+  },
+  {
+    "id": "bare-two-layer-pcb-50-x-50-mm-with-green-solder-mask-f175a743",
+    "title": "Bare two-layer PCB 50 x 50 mm with green solder mask",
+    "category": "pcb",
+    "fileHash": "6f42e2f7c16b7b62148325261f3e94c75e421fb253b3d580d236d222265c8a77",
+    "size": 562184
+  },
+  {
+    "id": "usb-to-uart-adapter-bare-pcb-with-6-pin-header-5d2736c2",
+    "title": "USB-to-UART adapter, bare PCB with 6-pin header",
+    "category": "connectors",
+    "fileHash": "c93caf0112072409b7ea003b250203639869355960c7151578d43de250aa27d5",
+    "size": 323500
+  },
+  {
+    "id": "2-8-inch-tft-display-module-240-x-320-with-touch-and-sd-sock-c6b46aff",
+    "title": "2.8 inch TFT display module 240 x 320 with touch and SD socket",
+    "category": "displays",
+    "fileHash": "fd87db30d224cd657d787f990c549756fa77734fc53e0ad6a80f3dd00a4da3a1",
+    "size": 521700
+  },
+  {
+    "id": "2-4-inch-tft-display-module-240-x-320-with-touch-spi-269f874e",
+    "title": "2.4 inch TFT display module 240 x 320 with touch, SPI",
+    "category": "displays",
+    "fileHash": "cf167b99c69e921bb5e48058a2a4b6ad3c804723ebee9dd07dde0716970ca0b1",
+    "size": 516080
+  },
+  {
+    "id": "1-8-inch-tft-display-module-128-x-160-spi-with-microsd-socke-dc1444de",
+    "title": "1.8 inch TFT display module 128 x 160, SPI, with microSD socket",
+    "category": "displays",
+    "fileHash": "06b9884e302fbe1f02a7747d9792801345860e6a88b88fc37480500ddca87014",
+    "size": 471120
+  },
+  {
+    "id": "1-44-inch-tft-display-module-128-x-128-spi-e009cca9",
+    "title": "1.44 inch TFT display module 128 x 128, SPI",
+    "category": "displays",
+    "fileHash": "ed831439b8d5f738b2091d69cf2c81c54b03661bd3ca66a780fdf040b5d757ab",
+    "size": 469632
+  },
+  {
+    "id": "1-28-inch-round-tft-display-module-240-x-240-spi-76efefea",
+    "title": "1.28 inch round TFT display module 240 x 240, SPI",
+    "category": "displays",
+    "fileHash": "c679fa8717a54b5093cfe4a8c8cd5c7b8512b7c00c2478fa080f667fc3eb3472",
+    "size": 470780
+  },
+  {
+    "id": "40-pin-gpio-t-breakout-board-for-breadboards-ca4ddcee",
+    "title": "40-pin GPIO T-breakout board for breadboards",
+    "category": "prototyping",
+    "fileHash": "d6af37eeabe5b20239d1183b00bb898a911642d947ed70ea566dee3ff4cd7777",
+    "size": 265444
+  },
+  {
+    "id": "wi-fi-and-bluetooth-module-esp32-s3-25-5-x-18-mm-pcb-antenna-d8df883f",
+    "title": "Wi-Fi and Bluetooth module, ESP32-S3, 25.5 x 18 mm, PCB antenna, 40 castellated pads",
+    "category": "boards",
+    "fileHash": "d1c84ddc4e97d1573976ca7732262fa11802dc02041396866df971eb4d107dfb",
+    "size": 354400
+  },
+  {
+    "id": "microcontroller-board-rp2040-51-x-21-mm-40-castellated-pin-h-115ed384",
+    "title": "Microcontroller board, RP2040, 51 x 21 mm, 40 castellated pin holes",
+    "category": "boards",
+    "fileHash": "25a88275000d7496ba5998121c651e6105e726081b1482f0ed3800a82687d966",
+    "size": 854996
+  },
+  {
+    "id": "wi-fi-module-esp8266-24-x-16-mm-pcb-antenna-22-half-hole-pad-be66cb13",
+    "title": "Wi-Fi module, ESP8266, 24 x 16 mm, PCB antenna, 22 half-hole pads",
+    "category": "boards",
+    "fileHash": "7f892e30ad8e58913a5330a3828b4af9f8e626fefe886b9469570485d31c9e3e",
+    "size": 263944
+  },
+  {
+    "id": "wi-fi-and-bluetooth-module-esp32-s3-19-2-x-18-mm-u-fl-antenn-1de03ce0",
+    "title": "Wi-Fi and Bluetooth module, ESP32-S3, 19.2 x 18 mm, U.FL antenna connector",
+    "category": "boards",
+    "fileHash": "d804d85c9882d168ffc4807724f957e9e16907baa14095dc19d36982b808be4c",
+    "size": 304008
+  },
+  {
+    "id": "wi-fi-and-bluetooth-module-esp32-19-2-x-18-mm-u-fl-antenna-c-03987297",
+    "title": "Wi-Fi and Bluetooth module, ESP32, 19.2 x 18 mm, U.FL antenna connector",
+    "category": "boards",
+    "fileHash": "cae1f4d6d5c784704e7bfae583201f9da5f93dae7ba9ef91a578af2839de3805",
+    "size": 296132
+  },
+  {
+    "id": "wi-fi-and-bluetooth-module-esp32-25-5-x-18-mm-pcb-antenna-38-e9a35adc",
+    "title": "Wi-Fi and Bluetooth module, ESP32, 25.5 x 18 mm, PCB antenna, 38 castellated pads",
+    "category": "boards",
+    "fileHash": "c2e1aea95adc84c530de8ff38b6d6415d53179186d8c0f1c1d761e71fe60e92f",
+    "size": 346524
+  },
+  {
+    "id": "microcontroller-board-atmega32u4-33-x-17-8-mm-24-pin-holes-4084a4e1",
+    "title": "Microcontroller board, ATmega32U4, 33 x 17.8 mm, 24 pin holes",
+    "category": "boards",
+    "fileHash": "7fbbe34416ab36b632e3b022d5bbf07c499039bf302a2fb44e50c0a0005ca13a",
+    "size": 458932
+  },
+  {
+    "id": "d-sub-de-9-plug-male-right-angle-pcb-8-08-mm-with-hex-screw--5b039d28",
+    "title": "D-sub DE-9 plug (male), right-angle PCB, 8.08 mm, with hex screw locks",
+    "category": "connectors",
+    "fileHash": "d0109df6e564357e3b02537cc49df447452e695a0b49364ad9c0772533d9c562",
+    "size": 245736
+  },
+  {
+    "id": "trimmer-potentiometer-multiturn-9-5-mm-top-adjust-tht-cf0b4bd4",
+    "title": "Trimmer potentiometer, multiturn, 9.5 mm, top adjust, THT",
+    "category": "resistors",
+    "fileHash": "b45fe06d2f73d7a401d9c019d30468f44bf1596aa8197754dd602e5e11f47a0a",
+    "size": 140712
+  },
+  {
+    "id": "trimmer-potentiometer-6-mm-square-single-turn-top-adjust-tht-173a38db",
+    "title": "Trimmer potentiometer, 6 mm square, single turn, top adjust, THT",
+    "category": "resistors",
+    "fileHash": "83ef3b8f2ac7ae690bae5d824990134ecd99e8c2ee4115061ec94b123f09d2e3",
+    "size": 142108
+  },
+  {
+    "id": "trimmer-potentiometer-6-mm-square-single-turn-side-adjust-th-f7bb1edb",
+    "title": "Trimmer potentiometer, 6 mm square, single turn, side adjust, THT",
+    "category": "resistors",
+    "fileHash": "72eb5c294966a64ec5d9691ffe5f22919cd340a67211156b5151b9a43893f996",
+    "size": 142108
+  },
+  {
+    "id": "trimmer-potentiometer-3-mm-smd-open-frame-b05951df",
+    "title": "Trimmer potentiometer, 3 mm SMD, open frame",
+    "category": "resistors",
+    "fileHash": "6cbf05226b0251414c90bfabc59f77a3203e567b6e62f800c51366b6048d6df8",
+    "size": 137940
+  },
+  {
+    "id": "film-box-capacitor-7-2-x-5-x-10-mm-5-mm-lead-spacing-0b3cd5fe",
+    "title": "Film box capacitor 7.2 x 5 x 10 mm, 5 mm lead spacing",
+    "category": "capacitors",
+    "fileHash": "fc809683055e26ec95225e23292005049910256b68bcbbc5cc7a1e414eb2dbaf",
+    "size": 195872
+  },
+  {
+    "id": "film-box-capacitor-7-2-x-4-5-x-9-5-mm-5-mm-lead-spacing-1e215bbc",
+    "title": "Film box capacitor 7.2 x 4.5 x 9.5 mm, 5 mm lead spacing",
+    "category": "capacitors",
+    "fileHash": "979f3169b1a7a843d2189c43d6913124ae4757904421905daca194ddcdae93dc",
+    "size": 195748
+  },
+  {
+    "id": "film-box-capacitor-7-2-x-3-5-x-8-5-mm-5-mm-lead-spacing-f104b78e",
+    "title": "Film box capacitor 7.2 x 3.5 x 8.5 mm, 5 mm lead spacing",
+    "category": "capacitors",
+    "fileHash": "13022810f049dedca1f8e196cc2fae8f3fb94f5d494f7cd6ab65f6a584b14d27",
+    "size": 195620
+  },
+  {
+    "id": "film-box-capacitor-7-2-x-3-x-7-5-mm-5-mm-lead-spacing-81355883",
+    "title": "Film box capacitor 7.2 x 3 x 7.5 mm, 5 mm lead spacing",
+    "category": "capacitors",
+    "fileHash": "52993edddc233e2026c22e1ee1c1a6bb08c7e8be1bc9fc95a988a37238ba3552",
+    "size": 195620
+  },
+  {
+    "id": "msop-8-ep-package-3-x-3-mm-0-65-mm-pitch-072854f6",
+    "title": "MSOP-8 EP package, 3 x 3 mm, 0.65 mm pitch",
+    "category": "ic-packages",
+    "fileHash": "aff1ec98476036387b4dd33251832da3589ad19255978879b701553e86bbbdc3",
+    "size": 99492
+  },
+  {
+    "id": "msop-10-ep-package-3-x-3-mm-0-5-mm-pitch-e894e924",
+    "title": "MSOP-10 EP package, 3 x 3 mm, 0.5 mm pitch",
+    "category": "ic-packages",
+    "fileHash": "fe1b17aabbf486c6afa05f34abdaabb54112bcf70c3143514a4426b2d60ba540",
+    "size": 102908
+  },
+  {
+    "id": "soic-8-so-8-ep-and-dfn-8-ep-compared-on-a-board-9e14c92f",
+    "title": "SOIC-8, SO-8 EP and DFN-8 EP compared on a board",
+    "category": "ic-packages",
+    "fileHash": "e95cc313698aa44358e60b53ee831d1d69881765f98ac4739294503d1a48beb3",
+    "size": 364544
+  },
+  {
+    "id": "quartz-crystal-smd-3-2-x-2-5-mm-four-pads-637fc451",
+    "title": "Quartz crystal, SMD 3.2 x 2.5 mm, four pads",
+    "category": "crystals",
+    "fileHash": "58c13a8e71c213510a447dc7ed677405a4a57586578ce9f16edb87a97f57af56",
+    "size": 133320
+  },
+  {
+    "id": "quartz-crystal-smd-2-5-x-2-0-mm-four-pads-0ec86e84",
+    "title": "Quartz crystal, SMD 2.5 x 2.0 mm, four pads",
+    "category": "crystals",
+    "fileHash": "628baa8820531d2232370cd517c9d55955668a247b677ffe851d16017230a0b9",
+    "size": 133316
+  },
+  {
+    "id": "quartz-crystal-smd-2-0-x-1-6-mm-four-pads-08de5c90",
+    "title": "Quartz crystal, SMD 2.0 x 1.6 mm, four pads",
+    "category": "crystals",
+    "fileHash": "d5f92437d5dd86e4f36b14ddde5fe78ffd7bb36c4157404142983a7ab074b506",
+    "size": 133316
+  },
+  {
+    "id": "abs-wheel-speed-sensor-straight-with-1-m-lead-and-2-pin-conn-84eba53c",
+    "title": "ABS wheel speed sensor, straight, with 1 m lead and 2-pin connector",
+    "category": "sensors",
+    "fileHash": "5a0c00ac58a02cdaee8b7d7d717a5c8b5d6848d8a6c75519d6a368907f079107",
+    "size": 706444
+  },
+  {
+    "id": "hdmi-switch-3-in-1-out-77353f8f",
+    "title": "HDMI switch, 3 in 1 out",
+    "category": "connectors",
+    "fileHash": "f6a698dcbe63298c6230885db0646db6d8c8c939408f831aedd5d61d776deb3f",
+    "size": 308756
+  },
+  {
+    "id": "fibreglass-collinear-antenna-5-8-dbi-600-mm-n-connector-426d3567",
+    "title": "Fibreglass collinear antenna 5.8 dBi, 600 mm, N connector",
+    "category": "radio",
+    "fileHash": "c4d740a4805804f6850968103ed335301088fb9f369179bdba367596d464876b",
+    "size": 741180
+  },
+  {
+    "id": "18650-battery-holder-board-with-usb-c-charging-dcfbd4aa",
+    "title": "18650 battery holder board with USB-C charging",
+    "category": "power",
+    "fileHash": "d00515a4a92155ae3f50ad59e3d7c0904cbd18e3a262e01774eb6a9a90b0ac09",
+    "size": 684564
+  },
+  {
+    "id": "pt100-probe-with-m12-connector-6-x-100-mm-g1-4-633c7a4c",
+    "title": "Pt100 probe with M12 connector, 6 x 100 mm, G1/4",
+    "category": "sensors",
+    "fileHash": "f710583b6fecb91ea69b7fb165c1fcb04b13d8c6d98c7c2fb86557cfe093778b",
+    "size": 895792
+  },
+  {
+    "id": "circular-connector-pair-4-pin-mated-on-a-panel-piece-ec01c625",
+    "title": "Circular connector pair 4 pin, mated on a panel piece",
+    "category": "connectors",
+    "fileHash": "3dfe9ec80433843c03f9e6e3c1df486589c74ce42c1542ec3f5cca8c268aee20",
+    "size": 1962932
+  },
+  {
+    "id": "dust-cap-with-ball-chain-for-16-mm-circular-panel-connector-91697b9c",
+    "title": "Dust cap with ball chain for 16 mm circular panel connector",
+    "category": "connectors",
+    "fileHash": "997d5b6e6c90f3a5ebfb2cee4d83ec7a4b29845dcdc82c50d1c926124e167e86",
+    "size": 1055504
+  },
+  {
+    "id": "usb-in-circuit-debug-probe-with-10-pin-1-27-mm-debug-ribbon-efaceb1e",
+    "title": "USB in-circuit debug probe with 10-pin 1.27 mm debug ribbon",
+    "category": "tools",
+    "fileHash": "e2bf856b8c747377628b3cf663bc0a23cf193c4076ccbf097d433d444f2764a4",
+    "size": 1138280
+  },
+  {
+    "id": "jtag-debug-pod-with-20-pin-2-54-mm-idc-ribbon-eeb7c6f4",
+    "title": "JTAG debug pod with 20-pin 2.54 mm IDC ribbon",
+    "category": "tools",
+    "fileHash": "cc11a2fc4f2e5c4a08d7e395dafe012231c98436d2d9b367558e3f3ca6937a09",
+    "size": 1621140
+  },
+  {
+    "id": "shrouded-idc-box-header-2x5-2-54-mm-pitch-08e087ed",
+    "title": "Shrouded IDC box header 2x5, 2.54 mm pitch",
+    "category": "connectors",
+    "fileHash": "cd7f9246700abaf7e4a9cfcfdb62331ed935612b580d36ac03d22ab2e3ad8845",
+    "size": 88324
+  },
+  {
+    "id": "shrouded-idc-box-header-2x5-1-27-mm-pitch-45e9e34a",
+    "title": "Shrouded IDC box header 2x5, 1.27 mm pitch",
+    "category": "connectors",
+    "fileHash": "47a659da33cab2745a9c6f38144931b6e02c9f437c62f9cc520cd3ac30b745cc",
+    "size": 88320
+  },
+  {
+    "id": "shrouded-idc-box-header-2x10-2-54-mm-pitch-52863321",
+    "title": "Shrouded IDC box header 2x10, 2.54 mm pitch",
+    "category": "connectors",
+    "fileHash": "a4929109298a81072364cc006cdec3c1ecf6217e3ad86ec89d236a219c32ae76",
+    "size": 96728
+  },
+  {
+    "id": "photoelectric-sensor-rectangular-50-x-50-x-18-with-m12-conne-e3d61186",
+    "title": "Photoelectric sensor, rectangular 50 x 50 x 18 with M12 connector",
+    "category": "sensors",
+    "fileHash": "20a682170c23214eeb05273c1158d8432dcfbf8b3076b4fb0c1533acbe8ea12d",
+    "size": 572832
+  },
+  {
+    "id": "inductive-proximity-sensor-m8x1-non-flush-head-m8-connector-e5480c4a",
+    "title": "Inductive proximity sensor M8x1, non-flush head, M8 connector",
+    "category": "sensors",
+    "fileHash": "1c4b3eb17bd1cf7414c66c548a0529f7f8a203263eaa24160f5375725a940857",
+    "size": 1092952
+  },
+  {
+    "id": "inductive-proximity-sensor-m8x1-flush-head-m8-connector-9641b970",
+    "title": "Inductive proximity sensor M8x1, flush head, M8 connector",
+    "category": "sensors",
+    "fileHash": "f111baf69a5c3a2d892e2b90166b9b4c0f1e61fbbb67e330205f3565bb629f38",
+    "size": 1092952
+  },
+  {
+    "id": "inductive-proximity-sensor-m30x1-5-non-flush-head-m12-connec-5f6ff22d",
+    "title": "Inductive proximity sensor M30x1.5, non-flush head, M12 connector",
+    "category": "sensors",
+    "fileHash": "5a976245255407edabe2a3a64b60d5f3e34afdec7b7d4c5e7c08d512a931eb3d",
+    "size": 1759200
+  }
+]

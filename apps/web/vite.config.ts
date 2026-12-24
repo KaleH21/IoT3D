@@ -31,5 +31,5 @@ export default defineConfig({
   },
   preview: { headers },
   worker: { format: 'es' },
-  build: { target: 'es2022',rollupOptions:{input:['index.html','runner.html']} }
+  build: { target: 'es2022',rollupOptions:{input:['index.html','runner.html','review.html']} }
 })
